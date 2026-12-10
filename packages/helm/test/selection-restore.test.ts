@@ -30,7 +30,7 @@ interface Delivery {
   state: HelmState | null;
   failure: HelmCommandFailure | null;
   refused: boolean;
-  readonly listeners: Set<() => void>;
+  readonly listeners: Set<(streamed: boolean) => void>;
 }
 
 function fakeChannel(): {
@@ -82,7 +82,7 @@ function fakeChannel(): {
     deliver(conversationId, change) {
       const entry = delivery(conversationId);
       Object.assign(entry, change);
-      for (const listener of [...entry.listeners]) listener();
+      for (const listener of [...entry.listeners]) listener(false);
     },
   };
 }

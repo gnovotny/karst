@@ -54,7 +54,7 @@ import {
   type PagePort,
   type PageStreamFetch,
 } from "./page-channel";
-import { helmInputOfSseRecord, reduceHelm, type HelmState } from "./state";
+import { helmInputOfSseRecord, reduceHelm, type HelmState, type HelmStateInput } from "./state";
 import { readHelmSse } from "./sse";
 import { announceKarstKeysChanged } from "./settings-events";
 
@@ -204,8 +204,12 @@ export interface ConversationView {
    * other `failure` is a transient one, requested again after backoff.
    */
   refused(): boolean;
-  /** Runs after every change of this conversation. Returns the unsubscribe. */
-  onChange(listener: () => void): () => void;
+  /**
+   * Runs after every change of this conversation, with `streamed` true when the change applied a
+   * streamed delta (`isStreamedDelta`): a view may draw those once per animation frame. Returns
+   * the unsubscribe.
+   */
+  onChange(listener: (streamed: boolean) => void): () => void;
   /** Drops this reference. The last release unsubscribes the conversation. Idempotent. */
   release(): void;
 }
@@ -321,7 +325,7 @@ interface Entry {
   failure: HelmCommandFailure | null;
   /** `failure` says the conversation is gone (`isGone`). */
   refused: boolean;
-  readonly listeners: Set<() => void>;
+  readonly listeners: Set<(streamed: boolean) => void>;
   /** A subscribe (fresh snapshot) must be posted once the stream is open. */
   pending: boolean;
   /** The service may hold this id: an events request or a posted subscribe named it. */
@@ -376,6 +380,20 @@ async function responseText(response: Response): Promise<string> {
   }
 }
 
+/**
+ * A streamed delta: a reply's text, thinking or tool call growing (`message_update` with a
+ * `*_delta` event) or a running tool's partial result (`tool_execution_update`). The replay
+ * delivers hundreds a second; every other record changes what a reader acts on.
+ */
+export function isStreamedDelta(input: HelmStateInput): boolean {
+  if (input.kind !== "pi") return false;
+  const event = input.event;
+  return (
+    event.type === "tool_execution_update" ||
+    (event.type === "message_update" && event.assistantMessageEvent.type.endsWith("_delta"))
+  );
+}
+
 function deliver<T>(listeners: Iterable<(value: T) => void>, value: T): void {
   for (const listener of [...listeners]) {
     try {
@@ -424,7 +442,7 @@ export function createConversationsChannel(
     deliver(linkListeners, linkView);
   };
 
-  const changed = (entry: Entry): void => {
+  const changed = (entry: Entry, streamed = false): void => {
     try {
       options.onConversation?.(entry.conversationId, entry.state);
     } catch {
@@ -432,7 +450,7 @@ export function createConversationsChannel(
     }
     for (const listener of [...entry.listeners]) {
       try {
-        listener();
+        listener(streamed);
       } catch {
         // One subscriber cannot stop delivery to the others.
       }
@@ -768,7 +786,7 @@ export function createConversationsChannel(
     entry.state = reduceHelm(entry.state, input);
     entry.cursor = cursor;
     entry.failure = null;
-    changed(entry);
+    changed(entry, isStreamedDelta(input));
     if (
       input.kind === "action" &&
       input.action.type === "karst-key-switch" &&
@@ -1102,7 +1120,7 @@ export function createConversationsChannel(
     }
     entry.refs += 1;
     const held = entry;
-    const own = new Set<() => void>();
+    const own = new Set<(streamed: boolean) => void>();
     let released = false;
     return Object.freeze({
       conversationId,
@@ -1110,8 +1128,8 @@ export function createConversationsChannel(
       cursor: () => held.cursor,
       failure: () => held.failure,
       refused: () => held.refused,
-      onChange(listener: () => void): () => void {
-        const wrapped = (): void => listener();
+      onChange(listener: (streamed: boolean) => void): () => void {
+        const wrapped = (streamed: boolean): void => listener(streamed);
         held.listeners.add(wrapped);
         own.add(wrapped);
         return () => {

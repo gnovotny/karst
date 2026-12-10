@@ -32,6 +32,12 @@ import type { ConversationSelection } from "./selection";
 import { createSnapshotFields, createSnapshotSignal } from "@karst/chat/snapshot-signal";
 import { HELM_STATE_KEYS } from "@karst/chat/state-fields";
 
+/**
+ * How long a streamed delta waits for an animation frame before it publishes anyway: frames pause
+ * in a hidden tab.
+ */
+export const STREAMED_PUBLISH_FALLBACK_MS = 100;
+
 /** A message's images and text files (`HelmImageAttachmentV1`, `HelmFileAttachmentV1`). */
 interface HelmInputAttachments {
   readonly images?: readonly HelmImageAttachmentV1[];
@@ -171,9 +177,32 @@ export function useHelmBinding(
     commandFailure: null,
   });
   let publish: ((next: HelmBindingView) => void) | undefined;
-  const update = (changes: Partial<HelmBindingView>): void => {
-    current = Object.freeze({ ...current, ...changes });
+  // A streamed delta updates `current` at once and publishes at the next animation frame: the
+  // replay delivers about 400 deltas a second, a screen shows about 60. Any other change publishes
+  // at once, with the deltas pending before it, and the frame then has nothing left to publish.
+  // Animation frames pause in a hidden tab, so a timer publishes after
+  // `STREAMED_PUBLISH_FALLBACK_MS` if no frame came first.
+  let frame: number | undefined;
+  let fallback: ReturnType<typeof setTimeout> | undefined;
+  const cancelPending = (): void => {
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    clearTimeout(fallback);
+    frame = undefined;
+    fallback = undefined;
+  };
+  const publishNow = (): void => {
+    cancelPending();
     publish?.(current);
+  };
+  const update = (changes: Partial<HelmBindingView>, streamed = false): void => {
+    current = Object.freeze({ ...current, ...changes });
+    if (!streamed || publish === undefined || typeof requestAnimationFrame !== "function") {
+      publishNow();
+      return;
+    }
+    if (fallback !== undefined) return;
+    frame = requestAnimationFrame(publishNow);
+    fallback = setTimeout(publishNow, STREAMED_PUBLISH_FALLBACK_MS);
   };
 
   let held: ConversationView | undefined;
@@ -210,11 +239,11 @@ export function useHelmBinding(
       if (selection.current() === conversationId) selection.select(null);
       if (held === next) follow(selection.current());
     };
-    stopHeld = next.onChange(() => {
+    stopHeld = next.onChange((streamed) => {
       // A listener the channel had already copied may run after this conversation was left.
       if (held !== next) return;
       if (next.refused()) forget();
-      else update(read());
+      else update(read(), streamed);
     });
     if (next.refused()) {
       forget();
@@ -246,6 +275,7 @@ export function useHelmBinding(
   );
   onCleanup(channel.onLink((next) => update({ link: next.link, linkFailure: next.linkFailure })));
   onCleanup(() => {
+    cancelPending();
     stopHeld?.();
     held?.release();
   });

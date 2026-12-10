@@ -24,6 +24,10 @@ const CHUNK = 4;
 // With KARST_STREAM_CAUSES=1, each top scope also lists the writes that set off its runs, by the
 // first frames of each write's stack (slow: every write captures its stack).
 const CAUSES = process.env.KARST_STREAM_CAUSES === "1";
+// With KARST_STREAM_RATE=<records per second>, records arrive at that rate (the Pondr replay at 2x
+// delivers about 400 a second), so a publish per animation frame shows as it would on a page.
+const RATE =
+  process.env.KARST_STREAM_RATE === undefined ? undefined : Number(process.env.KARST_STREAM_RATE);
 
 interface Attribution {
   readonly attribution: {
@@ -201,7 +205,19 @@ test.skipIf(!RECORD || SESSION === undefined)(
     const { attribution } = (await import(ATTRIBUTION)) as Attribution;
     const scopes = new Map<string, Scope>();
     let streaming = false;
+    // Flushes that re-ran anything: one per publish of Helm's view, whatever record it carries.
+    let flushes = 0;
+    let all = 0;
+    let inFlush = false;
     const stop = OBSERVE!.records.subscribe("rerun", (event, live) => {
+      all += 1;
+      if (!inFlush) {
+        flushes += 1;
+        inFlush = true;
+        queueMicrotask(() => {
+          inFlush = false;
+        });
+      }
       if (!streaming) return;
       const key = `${ownersOf(live)} | ${event.nodeKind} ${event.nodeName}`;
       const scope = scopes.get(key) ?? {
@@ -227,6 +243,12 @@ test.skipIf(!RECORD || SESSION === undefined)(
     const started = performance.now();
     let streamed = 0;
     for (const [index, event] of events.entries()) {
+      // Paced at RATE records a second (the replay's delivery rate), else as fast as the page reads.
+      if (RATE !== undefined) {
+        const due = started + (index * 1000) / RATE;
+        const wait = due - performance.now();
+        if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+      }
       streaming = deltas.has(index);
       if (streaming) streamed += 1;
       await page.push(event);
@@ -270,7 +292,8 @@ test.skipIf(!RECORD || SESSION === undefined)(
     const total = rows.reduce((sum, scope) => sum + scope.runs, 0);
     const report = [
       `session ${SESSION!} · ${String(events.length)} events, ${String(streamed)} deltas · ${(wallMs / 1000).toFixed(0)} s · dock ${String(dock)}`,
-      `re-runs during deltas: ${String(total)}, ${(total / streamed).toFixed(1)} per delta`,
+      `re-runs during deltas: ${String(total)}, ${(total / streamed).toFixed(1)} per delta; all re-runs ${String(all)}, ${(all / streamed).toFixed(1)} per delta`,
+      `flushes: ${String(flushes)}, ${(flushes / (wallMs / 1000)).toFixed(1)} per second, ${(flushes / events.length).toFixed(2)} per record${RATE === undefined ? "" : ` · paced at ${String(RATE)} records/s`}`,
       table((scope) => scope.runs, "by runs"),
       table((scope) => scope.selfMs, "by self ms"),
       causes,
