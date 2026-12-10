@@ -13,6 +13,7 @@ import {
   piArgumentRepetitionDiagnostic,
   PiArgumentRepetition,
   PI_ARGUMENT_REPEATED_TOKEN_MAX,
+  PI_ARGUMENT_BARE_VALUE_RUN_LIMIT,
   PI_ARGUMENT_REPETITION_LIMIT,
   piArgumentRepetitionLimit,
 } from "../src/project/pi-argument-repetition.js";
@@ -195,6 +196,103 @@ describe("repeated-token argument guard", () => {
       for (let at = 0; at < args.length; at += 5)
         expect(split.push(args.slice(at, at + 5))).toBeUndefined();
     }
+  });
+});
+
+describe("repeated-token argument guard on JSON arguments", () => {
+  // The t2.s26 stream (Karst explainer run, gpt-6.1-terra, 2026-12-10): a `source_edit` whose
+  // `files` array degenerated into `false`/`null`/`0` values, then 5,544 zeros, for 608 s until the
+  // person stopped it. Its raw spacing was not recorded; zeros with constant spacing stop the raw
+  // guard, so these are the shapes that passed it.
+  const head = '{"files":[{"kind":"replace","path":"src/site.tsx","replacements":[]},';
+  /** Deterministic spacing: 0 to 2 spaces, or a newline and 4 to 6 spaces, per value. */
+  const spacing = (n: number) => (n % 5 === 0 ? `\n${" ".repeat(4 + (n % 3))}` : " ".repeat(n % 3));
+
+  it("stops zeros whose spacing varies within about 2 KB of the run", () => {
+    const guard = new PiArgumentRepetition({ json: true });
+    expect(guard.push(head)).toBeUndefined();
+    let values = 0;
+    let token: string | undefined;
+    while (token === undefined && values < 20_000) {
+      token = guard.push(`0,${spacing(values)}`);
+      values += 1;
+    }
+    // The run of bare values stops it first; without that rule, `0,` without its spacing fills
+    // the 2,048-character limit at 1,024 repeats.
+    expect(token).toBe("0");
+    expect(values).toBe(PI_ARGUMENT_BARE_VALUE_RUN_LIMIT);
+    expect(
+      new PiArgumentRepetition().push(
+        head + Array.from({ length: 6000 }, (_, n) => `0,${spacing(n)}`).join(""),
+      ),
+    ).toBeUndefined();
+  });
+
+  it("matches a repeated token across varying whitespace between JSON values", () => {
+    // Strings, so the bare-value rule does not apply: only the repetition match can stop it.
+    const piece = (n: number) => `"x",${spacing(n)}`;
+    const raw = new PiArgumentRepetition();
+    expect(
+      raw.push(head + Array.from({ length: 4000 }, (_, n) => piece(n)).join("")),
+    ).toBeUndefined();
+    const guard = new PiArgumentRepetition({ json: true });
+    expect(guard.push(head)).toBeUndefined();
+    let sent = 0;
+    let token: string | undefined;
+    while (token === undefined && sent < 4000) {
+      token = guard.push(piece(sent));
+      sent += 1;
+    }
+    expect(token).toBeDefined();
+    expect('"x","x",').toContain(token);
+    // `"x",` without its spacing: 512 repeats fill the 2,048-character limit.
+    expect(sent).toBeLessThanOrEqual(PI_ARGUMENT_REPETITION_LIMIT / 4 + 1);
+  });
+
+  it("stops a run of mixed bare values (numbers, true, false, null) in an array", () => {
+    const guard = new PiArgumentRepetition({ json: true });
+    expect(guard.push(head)).toBeUndefined();
+    const values = ["false", "0", "null", "0", "false", "true", "0", "null", "0", "-1.5e3"];
+    let sent = 0;
+    let token: string | undefined;
+    while (token === undefined && sent < 20_000) {
+      token = guard.push(`${values[sent % values.length]!},${spacing(sent)}`);
+      sent += 1;
+    }
+    expect(token).toBeDefined();
+    expect(sent).toBe(PI_ARGUMENT_BARE_VALUE_RUN_LIMIT);
+  });
+
+  it("passes JSON arguments with bare values among strings or objects, and short value arrays", async () => {
+    const write = (path: string, source: string) =>
+      JSON.stringify({ files: [{ kind: "write", path, source }] });
+    const seed = Array.from({ length: 600 }, (_, id) => ({ id, score: 0, done: false, tag: null }));
+    const series = Array.from({ length: PI_ARGUMENT_BARE_VALUE_RUN_LIMIT - 1 }, (_, n) => n % 7);
+    const source = await readFile(
+      new URL("../src/project/pi-mcp-extension.ts", import.meta.url),
+      "utf8",
+    );
+    for (const args of [
+      JSON.stringify({ operations: seed.map((row) => ({ op: "insert", row })) }, null, 2),
+      JSON.stringify({ rows: seed.map((row) => [row.id, row.score, row.done, row.tag, "x"]) }),
+      JSON.stringify({ series }, null, 1),
+      write("src/a.ts", `// ${"=".repeat(200)}\n${source}`),
+    ]) {
+      expect(new PiArgumentRepetition({ json: true }).push(args)).toBeUndefined();
+      const split = new PiArgumentRepetition({ json: true });
+      for (let at = 0; at < args.length; at += 5)
+        expect(split.push(args.slice(at, at + 5))).toBeUndefined();
+    }
+  });
+
+  it("still stops the captured `]}` stream", async () => {
+    const stream = await lunaStream();
+    const guard = new PiArgumentRepetition({ json: true });
+    for (const delta of stream.deltas) expect(guard.push(delta)).toBeUndefined();
+    let token: string | undefined;
+    for (let sent = 0; token === undefined && sent < stream.times; sent += 1)
+      token = guard.push(stream.repeated);
+    expect(token).toBe("]}");
   });
 });
 
@@ -530,6 +628,25 @@ describe("repeated-token generation stop", () => {
       );
     },
   );
+
+  it("reads a JSON tool's arguments as JSON and a raw grammar tool's raw", async () => {
+    // Zeros with irregular spacing (no period under 32 characters), as a `files` array
+    // degenerated in t2.s26.
+    let seed = 1;
+    const zeros = Array.from({ length: 2_000 }, () => {
+      seed = (seed * 48_271) % 2_147_483_647;
+      return `0,${" ".repeat(seed % 3)}`;
+    });
+    for (const [options, stopped] of [
+      [{}, true],
+      [{ rawGrammar: true }, false],
+    ] as const) {
+      const h = await harness(options);
+      await h.start(0, "zeros", "source_edit", '{"files":[');
+      for (const delta of zeros) await h.delta(0, delta);
+      expect(h.aborts()).toBe(stopped ? 1 : 0);
+    }
+  });
 
   it("reads a raw snapshot that coalesced the deltas", async () => {
     const h = await harness();

@@ -479,17 +479,17 @@ discardedPaths?}]}` (`source-target-results.schemas.ts`):
   the person's next message (`before_agent_start` with `messageType` `user`), so an automatic continuation keeps it.
   A call the stop fences is answered, not thrown: an error result with the refusal text and `details.notSent`
   `mutation-stopped` (`SOURCE_MUTATION_STOPPED_V1`), since Pi drops a thrown error's `details`.
-  Two guards read each streamed call's argument deltas once, in constant work per character: a
-  JSON `apply_patch` or `source_edit` call stops after 16,384 consecutive whitespace characters
-  outside strings (`pi-json-whitespace-stall.ts`, KST_TOOL_ARGUMENT_WHITESPACE_STALL), and any
-  call, raw grammar tools included, stops when a delta leaves its arguments ending in one
-  non-whitespace token of n = 1–32 characters repeated over max(2,048, 128 × n) characters, at
-  least 128 repeats (`pi-argument-repetition.ts`, KST_TOOL_ARGUMENT_REPEATED_TOKEN, whose text
-  also says to write long repeated text as code, such as `.repeat(n)`). Pi cannot abort one call
-  mid-stream, so a stop aborts the turn (`context.abort()`), fences that call id at `tool_call`
-  and `execute`, cancels its preview, and after `agent_settled` appends the diagnostic as a
-  displayed `karst-source-generation-diagnostic` message with `triggerTurn: false`. A Helm or
-  application chat continues once from it ([Helm](helm.md#automatic-continuation)).
+  Two guards read each streamed call's argument deltas once, in constant work per character: a JSON `apply_patch` or
+  `source_edit` call stops after 16,384 consecutive whitespace characters outside strings
+  (`pi-json-whitespace-stall.ts`, KST_TOOL_ARGUMENT_WHITESPACE_STALL), and any call stops when a delta leaves its
+  arguments ending in one non-whitespace token of n = 1–32 characters repeated over max(2,048, 128 × n) characters
+  (`pi-argument-repetition.ts`, KST_TOOL_ARGUMENT_REPEATED_TOKEN, whose text says to write repeated text as code, such
+  as `.repeat(n)`); on JSON input (any tool but a raw grammar tool) that match skips whitespace between values, and
+  512 array elements in a row that are bare numbers, `true`, `false` or `null` also stop the call, the last value as
+  its token. Pi cannot abort one call, so a stop aborts the turn (`context.abort()`), fences that call id at
+  `tool_call` and `execute`, cancels its preview, and after `agent_settled` appends the diagnostic as a displayed
+  `karst-source-generation-diagnostic` message (`triggerTurn: false`), from which a Helm or application chat continues
+  once ([Helm](helm.md#automatic-continuation)).
 - **Provider web search** (`pi-web-search.ts`). Under `agent.network: "full"` the bridge appends one server tool last
   to each model request's `tools`: `openrouter:web_search` with `exa` on `karst` and `openrouter`, `web_search` on an
   `anthropic` API key (`_20260209` from Opus and Sonnet 4.6, Fable and Mythos, else `_20250305`), both with

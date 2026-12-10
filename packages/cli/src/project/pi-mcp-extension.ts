@@ -2280,6 +2280,8 @@ export function createPiMcpExtension(
     /** The roster is a source-target surface: recover_write beside a source grammar or bash. */
     let sourceTargetSurface = false;
     const jsonSourceTools = new Set<string>();
+    /** Tools whose input is a raw grammar (Lark), not JSON: the repetition guard reads it raw. */
+    const rawInputTools = new Set<string>();
     /**
      * One streaming call's argument guards: every call reads repetition, a JSON source tool's
      * call whitespace too.
@@ -2371,7 +2373,7 @@ export function createPiMcpExtension(
           callId: block.id,
           toolName,
           whitespace: jsonSourceTools.has(toolName) ? new PiJsonWhitespaceStall() : undefined,
-          repetition: new PiArgumentRepetition(),
+          repetition: new PiArgumentRepetition({ json: !rawInputTools.has(toolName) }),
         };
         jsonStreams.set(index, stream);
         // Pi's partial content is mutable: it can already include queued deltas
@@ -2884,7 +2886,10 @@ export function createPiMcpExtension(
 
       try {
         jsonSourceTools.clear();
+        rawInputTools.clear();
         for (const { spec } of verified) {
+          if (spec.privateBridgeMetadata?.[TOOL_INPUT_LARK_META_KEY] !== undefined)
+            rawInputTools.add(spec.name);
           if (
             ["apply_patch", "source_edit"].includes(spec.name) &&
             spec.privateBridgeMetadata?.[TOOL_INPUT_LARK_META_KEY] === undefined

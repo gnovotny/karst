@@ -18,10 +18,21 @@
  * and a raw grammar tool's source may hold it at any length. An escaped `\n` or `\t` run in a JSON
  * string is not whitespace and stops like any other token.
  *
+ * JSON arguments (`{json: true}`, every tool whose input is not a raw grammar) are read without the
+ * whitespace between their values, so a token whose spacing varies still repeats exactly: a
+ * `source_edit` stopped by the person after 608 s streamed 5,544 zeros into its `files` array, and
+ * zeros with varying spaces and newlines passed the raw match. JSON arguments also stop at
+ * {@link PI_ARGUMENT_BARE_VALUE_RUN_LIMIT} array elements in a row that are bare values (numbers,
+ * `true`, `false`, `null`): that stream began as a mix of `false`, `null` and `0`, which repeats no
+ * token. Real arguments put source in strings and rows in objects; a value array that long is a
+ * data literal, which belongs in source.
+ *
  * Cost: per character, one comparison and one counter update for each period up to
  * {@link PI_ARGUMENT_REPEATED_TOKEN_MAX} (32), and per delta one check of the 32 counters.
  */
 export const PI_ARGUMENT_REPETITION_LIMIT = 2_048;
+/** Bare values in a row, as elements of one JSON array, that stop JSON arguments. */
+export const PI_ARGUMENT_BARE_VALUE_RUN_LIMIT = 512;
 /** The longest token the guard reads as repeated. */
 export const PI_ARGUMENT_REPEATED_TOKEN_MAX = 32;
 /** The characters of repetition that stop a stream ending in a `period`-character token. */
@@ -33,14 +44,32 @@ const LIMITS = Array.from({ length: PI_ARGUMENT_REPEATED_TOKEN_MAX }, (_, at) =>
 );
 
 const WHITESPACE = /^\s+$/u;
+const JSON_SPACE = new Set([" ", "\t", "\r", "\n"]);
+/** Characters of a bare JSON value: numbers, `true`, `false`, `null`. */
+const BARE = /^[0-9a-z.+-]$/iu;
 
 export class PiArgumentRepetition {
+  private readonly json: boolean;
+  /** JSON only: inside a string, and after its backslash. */
+  private inString = false;
+  private escaped = false;
+  /** JSON only: the current array element held a bare value, or anything else. */
+  private bare = false;
+  private other = false;
+  /** JSON only: the current element's bare text, up to 32 characters. */
+  private value = "";
+  /** JSON only: bare-value elements in a row. */
+  private bareRun = 0;
   /** The last {@link PI_ARGUMENT_REPEATED_TOKEN_MAX} characters, as a ring indexed by position. */
   private readonly recent = new Array<string>(PI_ARGUMENT_REPEATED_TOKEN_MAX).fill("");
   /** `runs[p - 1]`: how many characters in a row ended equal to the character `p` before them. */
   private readonly runs = new Array<number>(PI_ARGUMENT_REPEATED_TOKEN_MAX).fill(0);
   private seen = 0;
   private stopped: string | undefined;
+
+  constructor(options: { readonly json?: boolean } = {}) {
+    this.json = options.json === true;
+  }
 
   /**
    * Reads only the new delta, in constant work per character, and checks once at its end: the
@@ -50,6 +79,7 @@ export class PiArgumentRepetition {
   push(delta: string): string | undefined {
     if (this.stopped !== undefined) return this.stopped;
     for (const char of delta) {
+      if (this.json && !this.lexJson(char)) continue;
       for (let period = 1; period <= PI_ARGUMENT_REPEATED_TOKEN_MAX; period += 1) {
         const before = this.recent[(this.seen - period) % PI_ARGUMENT_REPEATED_TOKEN_MAX];
         this.runs[period - 1] =
@@ -57,6 +87,10 @@ export class PiArgumentRepetition {
       }
       this.recent[this.seen % PI_ARGUMENT_REPEATED_TOKEN_MAX] = char;
       this.seen += 1;
+    }
+    if (this.bareRun >= PI_ARGUMENT_BARE_VALUE_RUN_LIMIT) {
+      this.stopped = this.value;
+      return this.stopped;
     }
     // The shortest period first: `aaaa` is `a` repeated, not `aa`.
     for (let period = 1; period <= PI_ARGUMENT_REPEATED_TOKEN_MAX; period += 1) {
@@ -69,6 +103,37 @@ export class PiArgumentRepetition {
       return token;
     }
     return undefined;
+  }
+
+  /**
+   * Advances the JSON state by `char`, counting bare-value elements; false for whitespace between
+   * values, which the repetition match does not read.
+   */
+  private lexJson(char: string): boolean {
+    if (this.inString) {
+      if (this.escaped) this.escaped = false;
+      else if (char === "\\") this.escaped = true;
+      else if (char === '"') this.inString = false;
+      return true;
+    }
+    if (JSON_SPACE.has(char)) return false;
+    if (char === ",") {
+      this.bareRun = this.bare && !this.other ? this.bareRun + 1 : 0;
+      this.bare = this.other = false;
+    } else if (char === "[") {
+      this.bareRun = 0;
+      this.bare = this.other = false;
+    } else if (BARE.test(char)) {
+      if (!this.bare) this.value = "";
+      this.bare = true;
+      if (this.value.length < PI_ARGUMENT_REPEATED_TOKEN_MAX) this.value += char;
+    } else {
+      // `"`, `{`, `}`, `]`, `:`: a string, object, closed array or member is not a bare value.
+      if (char === '"') this.inString = true;
+      if (char === "]" || char === "}") this.bareRun = 0;
+      this.other = true;
+    }
+    return true;
   }
 }
 
