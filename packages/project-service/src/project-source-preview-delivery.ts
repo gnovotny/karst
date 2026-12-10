@@ -614,7 +614,7 @@ export function previewComponentOfV1(
 
 /**
  * The empty props of component `name` of module `path` among `files`, typed by the source type
- * lookup over every module's text; null when a required prop has no empty value or the props
+ * lookup over every module's text, a project type's sample const standing in for its empty value; null when a required prop has no empty value or the props
  * exceed `PREVIEW_FOCUS_PROPS_MAX_BYTES` as JSON. Throws when the lookup cannot read the module.
  */
 export function previewEmptyPropsV1(
@@ -632,6 +632,7 @@ export function previewEmptyPropsV1(
     path,
     name,
     PREVIEW_PROPS_FUNCTION_V1,
+    PREVIEW_FOCUS_PROPS_MAX_BYTES,
   );
   return props === null || Buffer.byteLength(JSON.stringify(props)) > PREVIEW_FOCUS_PROPS_MAX_BYTES
     ? null

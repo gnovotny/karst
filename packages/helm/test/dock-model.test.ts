@@ -144,7 +144,7 @@ const FOLLOW: AgentOverlayDetail = {
 const PANEL: AgentOverlayDetail = {
   frame: null,
   follow: {
-    text: "TaskRow · src/TaskRow.tsx · not on a page yet · empty props",
+    text: "TaskRow · src/TaskRow.tsx · not on a page yet · sample props",
     title: "TaskRow",
     stay: stop,
     showPage: stop,
@@ -195,7 +195,7 @@ describe("dockLine", () => {
     });
     expect(line(finished, PANEL)).toEqual({
       mark: "follow",
-      text: "TaskRow · src/TaskRow.tsx · not on a page yet · empty props",
+      text: "TaskRow · src/TaskRow.tsx · not on a page yet · sample props",
       actions: ["show-page", "stay"],
     });
   });

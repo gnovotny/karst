@@ -589,7 +589,7 @@ describe("pre-acceptance compiler refusal adaptation", () => {
     });
   });
 
-  it("names the admitted form of a nested JSX condition, an import() and an ownership overlap", () => {
+  it("names the admitted form of a JSX && under ||, an import() and an ownership overlap", () => {
     // The rows of three refused live-brief writes (2026-11-27): support-dashboard and tool-library.
     const row = (modulePath: string, params: Record<string, unknown>) => ({
       code: "KST_EXECUTION_PROFILE_UNSUPPORTED" as const,
@@ -603,18 +603,6 @@ describe("pre-acceptance compiler refusal adaptation", () => {
         (diagnostic) => diagnostic.message,
       );
     const nodeId = "b3:904857ab0e65a87f3b259b21e3371ca9";
-    expect(
-      messages({
-        kind: "jsx-condition-in-conditional-branch",
-        nodeId,
-        reason: "unsupported-construct",
-      }),
-    ).toEqual([
-      "KST_EXECUTION_PROFILE_UNSUPPORTED unsupported-construct: src/routes/index.tsx (jsx-condition-in-conditional-branch): " +
-        "a JSX condition inside a branch of another condition, such as {a ? (b && <X />) : null} or " +
-        "{a ? <X /> : b ? <Y /> : null}. Write the inner condition as <Show when={b}><X /></Show>, " +
-        "and a ? : chain as <Switch fallback={…}> with one <Match when={…}> per case; the last else is the fallback.",
-    ]);
     expect(
       messages({ kind: "jsx-and-condition-under-or", nodeId, reason: "unsupported-construct" }),
     ).toEqual([
@@ -691,7 +679,25 @@ describe("pre-acceptance compiler refusal adaptation", () => {
       ),
     ).toEqual([
       "KST_EXECUTION_PROFILE_UNSUPPORTED ownership-overlap: src/operations.ts. src/routes/index.tsx runs as an ES module " +
-        'and imports src/operations.ts, which is interpreted. Add "use esm" as the first line of src/operations.ts.',
+        "and imports src/operations.ts, which is interpreted. When src/routes/index.tsx has " +
+        '"use esm" only for a construct the interpreter refused, rewrite that construct and remove its ' +
+        '"use esm"; otherwise add "use esm" as the first line of src/operations.ts.',
+    ]);
+    expect(
+      messages(
+        {
+          binding: "src/market/tickers.ts",
+          reason: "ownership-overlap",
+          users: ["src/market/ledger.ts", "src/market/engine.ts"],
+        },
+        "src/market/tickers.ts",
+      ),
+    ).toEqual([
+      "KST_EXECUTION_PROFILE_UNSUPPORTED ownership-overlap: src/market/tickers.ts. src/market/ledger.ts, " +
+        "src/market/engine.ts run as an ES module and import src/market/tickers.ts, which is interpreted. " +
+        'When src/market/ledger.ts, src/market/engine.ts have "use esm" only for a construct the ' +
+        'interpreter refused, rewrite that construct and remove its "use esm"; otherwise add "use esm" ' +
+        "as the first line of src/market/tickers.ts.",
     ]);
   });
 

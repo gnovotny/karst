@@ -501,7 +501,7 @@ test("a static inherited from an imported base reaches the base through the subc
   }
 });
 
-test("interpreted linked analysis admits class receiver writes and refuses object writes", async () => {
+test("interpreted linked analysis admits class receiver writes and local object writes", async () => {
   const counter =
     "export class Counter { value = 0; increment() { this.value++; return this.value; } }";
   expect(await linkedRows({ "src/a.tsx": counter }, "reject")).toEqual({ Counter: [] });
@@ -532,12 +532,35 @@ test("interpreted linked analysis admits class receiver writes and refuses objec
   );
   expect(rows.Repo).toEqual([WRITES_SAVED]);
   expect(rows.run).toEqual([WRITES_SAVED]);
-  await expect(
-    linkedRows(
+  expect(
+    await linkedRows(
       { "src/a.tsx": "export function make() { const o = { n: 0 }; o.n = 1; return o; }" },
       "reject",
     ),
-  ).rejects.toMatchObject({ code: "KST_UNSUPPORTED_SOURCE_FORM" });
+  ).toEqual({ make: [] });
+  // HypeDAQ's market engine (#6624): a helper fills a local record by a computed key.
+  expect(
+    await linkedRows(
+      {
+        "src/a.tsx": `export function quotes(s: string) {
+          const out = {} as Record<string, { price: number }>;
+          out[s] = { price: 1 };
+          return out;
+        }`,
+      },
+      "reject",
+    ),
+  ).toEqual({ quotes: [] });
+  // A function stored into a local object runs where the object's member is called.
+  const stored = await linkedRows(
+    {
+      "src/a.tsx":
+        SAVED +
+        "function save() { saved = 1; }\nexport function run(k: string) { const o: Record<string, () => void> = {}; o[k] = save; o.x(); }",
+    },
+    "reject",
+  );
+  expect(stored.run).toEqual([WRITES_SAVED]);
 });
 
 const DB = 'import { drizzle } from "karst/db";\nimport { task } from "karst/db/schema";\n';

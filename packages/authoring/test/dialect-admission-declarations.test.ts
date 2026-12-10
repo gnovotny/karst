@@ -740,9 +740,8 @@ export function App() { return <main>{new Store<number>("c", [1]).describe()}</m
 
   it.each([
     ["ESM", async () => (await runEsm(iteratorFiles, "app/main.tsx", "probe")).result],
-    // The relaxed server unit's effects analysis refuses this route (KST_UNSUPPORTED_SOURCE_FORM "local container
-    // member assignment is outside the analyzable slice") with public members too; without the
-    // analysis, every route holds every capability.
+    // The relaxed server unit's effects analysis refuses this route (KST_UNSUPPORTED_SOURCE_FORM "abstract value
+    // work budget exceeded"); without the analysis, every route holds every capability.
     [
       "the relaxed interpreter",
       () =>

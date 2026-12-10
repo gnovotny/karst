@@ -396,6 +396,12 @@ class TypeQueryV1 {
   readonly #program: ts.Program;
   readonly #checker: ts.TypeChecker;
   readonly #files: SourceTypeFilesV1;
+  /** Each project type's sample initializers, in path then source order; built on first use. */
+  #samples: Map<ts.Symbol, ts.Expression[]> | undefined;
+  /** Each project type's sample value, or {@link UNFILLABLE}, once read. */
+  readonly #sampleValues = new Map<ts.Symbol, unknown>();
+  /** The JSON length past which a sample is not used. */
+  #sampleMaxBytes = Number.POSITIVE_INFINITY;
 
   constructor(files: SourceTypeFilesV1) {
     this.#files = files;
@@ -485,8 +491,144 @@ class TypeQueryV1 {
    * The empty value of a parameter's type (`SourceTypeProjectV1.emptyPropsOf` states the rules);
    * {@link UNFILLABLE} when a required part of it has none.
    */
-  emptyValue(parameter: ts.ParameterDeclaration, fn: unknown): unknown {
+  emptyValue(parameter: ts.ParameterDeclaration, fn: unknown, sampleMaxBytes: number): unknown {
+    this.#sampleMaxBytes = sampleMaxBytes;
     return this.#empty(this.#checker.getTypeAtLocation(parameter), parameter.type, fn, 0);
+  }
+
+  /**
+   * The value of the first `const` of a non-generic project type alias or interface `type` whose
+   * annotation (`const x: T`) or `satisfies T` names it and whose initializer is static
+   * (`#static`) and at most `#sampleMaxBytes` as JSON; {@link UNFILLABLE} when there is none.
+   */
+  #sampleOf(type: ts.Type): unknown {
+    const symbol = type.aliasSymbol ?? type.symbol;
+    if (
+      symbol === undefined ||
+      (type.aliasSymbol !== undefined && type.aliasTypeArguments !== undefined) ||
+      !(symbol.flags & (ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Interface)) ||
+      symbol.declarations?.every(
+        (declaration) =>
+          declaration.getSourceFile().fileName.startsWith(SOURCE_TYPE_ROOT) &&
+          (declaration as { typeParameters?: unknown[] }).typeParameters === undefined,
+      ) !== true
+    )
+      return UNFILLABLE;
+    if (this.#sampleValues.has(symbol)) return this.#sampleValues.get(symbol);
+    let value: unknown = UNFILLABLE;
+    for (const initializer of this.#sampleInitializers().get(symbol) ?? []) {
+      const read = this.#static(initializer, 0);
+      if (
+        read !== UNFILLABLE &&
+        new TextEncoder().encode(JSON.stringify(read)).length <= this.#sampleMaxBytes
+      ) {
+        value = read;
+        break;
+      }
+    }
+    this.#sampleValues.set(symbol, value);
+    return value;
+  }
+
+  #sampleInitializers(): Map<ts.Symbol, ts.Expression[]> {
+    if (this.#samples !== undefined) return this.#samples;
+    const checker = this.#checker;
+    const samples = new Map<ts.Symbol, ts.Expression[]>();
+    for (const fileName of this.#files.fileNames) {
+      for (const statement of this.#program.getSourceFile(fileName)?.statements ?? []) {
+        if (
+          !ts.isVariableStatement(statement) ||
+          !(statement.declarationList.flags & ts.NodeFlags.Const)
+        )
+          continue;
+        for (const { type, initializer } of statement.declarationList.declarations) {
+          if (initializer === undefined) continue;
+          const written =
+            type ?? (ts.isSatisfiesExpression(initializer) ? initializer.type : undefined);
+          if (written === undefined || !ts.isTypeReferenceNode(written)) continue;
+          let symbol = checker.getSymbolAtLocation(written.typeName);
+          if (symbol === undefined) continue;
+          if (symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+          const list = samples.get(symbol);
+          if (list === undefined) samples.set(symbol, [initializer]);
+          else list.push(initializer);
+        }
+      }
+    }
+    this.#samples = samples;
+    return samples;
+  }
+
+  /**
+   * The value an initializer states without running anything: a string, number, boolean or `null`
+   * literal, a template literal without substitutions, a negated number, an array or object literal
+   * of such values, under `as`, `satisfies` or parentheses, or a project module-level `const` with
+   * one, at most {@link EMPTY_VALUE_MAX_DEPTH} references deep; {@link UNFILLABLE} for anything else.
+   */
+  #static(node: ts.Expression, depth: number): unknown {
+    while (
+      ts.isParenthesizedExpression(node) ||
+      ts.isAsExpression(node) ||
+      ts.isSatisfiesExpression(node)
+    )
+      node = node.expression;
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+    if (ts.isNumericLiteral(node)) return Number(node.text);
+    if (
+      ts.isPrefixUnaryExpression(node) &&
+      node.operator === ts.SyntaxKind.MinusToken &&
+      ts.isNumericLiteral(node.operand)
+    )
+      return -Number(node.operand.text);
+    if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
+    if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+    if (node.kind === ts.SyntaxKind.NullKeyword) return null;
+    if (ts.isIdentifier(node))
+      return this.#constValue(this.#checker.getSymbolAtLocation(node), depth);
+    if (ts.isArrayLiteralExpression(node)) {
+      const items: unknown[] = [];
+      for (const element of node.elements) {
+        const value = this.#static(element, depth);
+        if (value === UNFILLABLE) return UNFILLABLE;
+        items.push(value);
+      }
+      return items;
+    }
+    if (!ts.isObjectLiteralExpression(node)) return UNFILLABLE;
+    const fields: Record<string, unknown> = {};
+    for (const property of node.properties) {
+      let value: unknown = UNFILLABLE;
+      if (
+        ts.isPropertyAssignment(property) &&
+        (ts.isIdentifier(property.name) ||
+          ts.isStringLiteral(property.name) ||
+          ts.isNumericLiteral(property.name))
+      )
+        value = this.#static(property.initializer, depth);
+      else if (ts.isShorthandPropertyAssignment(property))
+        value = this.#constValue(this.#checker.getShorthandAssignmentValueSymbol(property), depth);
+      const name = (property.name as ts.Identifier | ts.StringLiteral | undefined)?.text;
+      if (value === UNFILLABLE || name === undefined || name === "__proto__") return UNFILLABLE;
+      fields[name] = value;
+    }
+    return fields;
+  }
+
+  /** The static value of a project module-level `const` (`#static`). */
+  #constValue(symbol: ts.Symbol | undefined, depth: number): unknown {
+    if (depth >= EMPTY_VALUE_MAX_DEPTH || symbol === undefined) return UNFILLABLE;
+    if (symbol.flags & ts.SymbolFlags.Alias) symbol = this.#checker.getAliasedSymbol(symbol);
+    const declaration = symbol.valueDeclaration;
+    if (
+      declaration === undefined ||
+      !ts.isVariableDeclaration(declaration) ||
+      declaration.initializer === undefined ||
+      !(declaration.parent.flags & ts.NodeFlags.Const) ||
+      !ts.isSourceFile(declaration.parent.parent.parent) ||
+      !declaration.getSourceFile().fileName.startsWith(SOURCE_TYPE_ROOT)
+    )
+      return UNFILLABLE;
+    return this.#static(declaration.initializer, depth + 1);
   }
 
   /** `node`: the type's written form when the caller has it, which orders a union's members. */
@@ -513,7 +655,12 @@ class TypeQueryV1 {
     }
     if (!(flags & ts.TypeFlags.Object) && !type.isIntersection()) return UNFILLABLE;
     if (type.getCallSignatures().length > 0) return fn;
-    if (checker.isArrayType(type)) return [];
+    const sample = this.#sampleOf(type);
+    if (sample !== UNFILLABLE) return sample;
+    if (checker.isArrayType(type)) {
+      const item = this.#sampleOf(checker.getTypeArguments(type as ts.TypeReference)[0]!);
+      return item === UNFILLABLE ? [] : [item];
+    }
     if (checker.isTupleType(type)) {
       if (depth >= EMPTY_VALUE_MAX_DEPTH) return UNFILLABLE;
       const required = (type as ts.TupleTypeReference).target.elementFlags;
@@ -852,14 +999,23 @@ export class SourceTypeProjectV1 {
    *   that has an empty value;
    * - an object is filled field by field, at most 4 levels deep;
    * - `any`, `unknown`, `never`, `bigint`, `symbol`, a template literal, a type parameter, a class
-   *   instance and an object of the ES or DOM library (`Date`, `Map`, `Element`) have none.
+   *   instance and an object of the ES or DOM library (`Date`, `Map`, `Element`) have none;
+   * - a non-generic project type alias or interface `T` is its first sample instead, when it has
+   *   one: by path then source order, the first module-level `const` annotated `: T` or initialized
+   *   `… satisfies T` whose initializer is a literal value (references to such consts included) at
+   *   most `sampleMaxBytes` as JSON; an array of `T` is `[sample]`.
    */
-  emptyPropsOf(path: string, component: string, fn: unknown): Record<string, unknown> | null {
+  emptyPropsOf(
+    path: string,
+    component: string,
+    fn: unknown,
+    sampleMaxBytes = Number.POSITIVE_INFINITY,
+  ): Record<string, unknown> | null {
     const query = new TypeQueryV1(this.files);
     const parameter = query.propsParameter(path, component);
     if (parameter === undefined) return null;
     if (parameter === null) return {};
-    const value = query.emptyValue(parameter, fn);
+    const value = query.emptyValue(parameter, fn, sampleMaxBytes);
     return typeof value === "object" && value !== null && !Array.isArray(value) && value !== fn
       ? (value as Record<string, unknown>)
       : null;

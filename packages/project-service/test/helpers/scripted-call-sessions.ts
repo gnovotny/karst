@@ -30,6 +30,7 @@ export function scriptedCallSessions(
   withPreparedCandidate: (
     request: any,
     consume: (preview: any) => Promise<unknown>,
+    step: { readonly key?: unknown },
   ) => Promise<unknown>,
 ) {
   /** Every session opened, by invocation id, closed ones included. */
@@ -69,6 +70,7 @@ export function scriptedCallSessions(
                   answers,
                 );
               }) as never,
+              step,
             )) as string | undefined;
           } catch (error) {
             return step.fault(error);

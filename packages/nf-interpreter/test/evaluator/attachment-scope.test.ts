@@ -13,7 +13,7 @@ import type {
   RelaxedJsxProp,
   RelaxedJsxValue,
 } from "../../src/evaluator/index";
-import { caught, frameFixture, relaxedHarness } from "./relaxed-harness";
+import { caught, frameFixture, relaxedHarness, selectCondition } from "./relaxed-harness";
 
 interface Seen {
   readonly tag: string;
@@ -57,8 +57,7 @@ function attachmentJsx(options: { hooks?: boolean; onElement?: (seen: Seen) => v
   };
   const materialize = (value: RelaxedJsxValue): unknown => {
     if (value.kind === "static") return value.value;
-    if (value.condition !== undefined)
-      return value.condition.test() ? value.condition.whenTrue() : value.condition.whenFalse();
+    if (value.condition !== undefined) return selectCondition(value.condition);
     return value.read();
   };
   const host: RelaxedJsxHost = {

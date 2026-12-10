@@ -414,6 +414,83 @@ describe("empty props from a component's declared type", () => {
     ).toBeNull();
   });
 
+  describe("a prop typed by a project type takes the project's first sample of it", () => {
+    const TYPES = 'import type { Pet } from "./pets/types";\n';
+    const PETS = "export type Pet = { name: string; age: number; tags: string[] };\n";
+    const sample = (
+      others: Record<string, string>,
+      parameter = "props: { pet: Pet }",
+      max?: number,
+    ) =>
+      new SourceTypeProjectV1([
+        [PAGE, `${TYPES}export function Card(${parameter}) { return <p />; }\n`],
+        ["src/pets/types.ts", PETS],
+        ...Object.entries(others),
+      ]).emptyPropsOf(PAGE, "Card", FN, max);
+
+    it("reads an annotated or satisfies const, by path then source order", () => {
+      const rex = { name: "Rex", age: -3, tags: ["dog", "good"] };
+      expect(
+        sample({
+          "src/pets/b.ts": `import type { Pet } from "./types";
+            export const later: Pet = { name: "Later", age: 1, tags: [] };`,
+          "src/pets/a.ts": `import type { Pet } from "./types";
+            const untyped = { name: "Untyped", age: 0, tags: [] };
+            const rex: Pet = { name: "Rex", age: -3, tags: ["dog", \`good\`] } as const;
+            export const other: Pet = { name: "Other", age: 2, tags: [] };`,
+        }),
+      ).toEqual({ pet: rex });
+      expect(
+        sample({
+          "src/pets/a.ts": `import type { Pet } from "./types";
+            export const rex = { name: "Rex", age: -3, tags: ["dog", "good"] } satisfies Pet;`,
+        }),
+      ).toEqual({ pet: rex });
+    });
+
+    it("follows module-level consts, local or imported, and fills an array of the type with one", () => {
+      expect(
+        sample(
+          {
+            "src/pets/names.ts": 'export const NAME = "Rex";\nexport const TAGS = ["dog"];\n',
+            "src/pets/a.ts": `import type { Pet } from "./types";
+              import { NAME, TAGS } from "./names";
+              const AGE = 3;
+              export const rex: Pet = { name: NAME, age: AGE, tags: TAGS };`,
+          },
+          "props: { pets: Pet[]; first: Pet }",
+        ),
+      ).toEqual({
+        pets: [{ name: "Rex", age: 3, tags: ["dog"] }],
+        first: { name: "Rex", age: 3, tags: ["dog"] },
+      });
+    });
+
+    it("keeps the empty value for a computed initializer or a sample over the byte limit", () => {
+      const empty = { pet: { name: "", age: 0, tags: [] } };
+      expect(
+        sample({
+          "src/pets/a.ts": `import type { Pet } from "./types";
+            const base = { name: "Rex", age: 3, tags: [] };
+            export const spread: Pet = { ...base };
+            export const called: Pet = make();
+            export const all: Pet[] = [spread];
+            function make(): Pet { return base; }`,
+        }),
+      ).toEqual(empty);
+      expect(
+        sample(
+          {
+            "src/pets/a.ts": `import type { Pet } from "./types";
+              export const rex: Pet = { name: "${"x".repeat(64)}", age: 3, tags: [] };`,
+          },
+          undefined,
+          64,
+        ),
+      ).toEqual(empty);
+    });
+  });
+
   it("fills an object four levels deep and a recursive type that ends in an array or an optional", () => {
     expect(
       empty(

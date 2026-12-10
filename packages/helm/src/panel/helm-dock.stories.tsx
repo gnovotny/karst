@@ -642,7 +642,7 @@ const STATES: readonly DockState[] = [
     framed: true,
     line: {
       mark: "follow",
-      text: "TaskRow · src/components/TaskRow.tsx · not on a page yet · empty props",
+      text: "TaskRow · src/components/TaskRow.tsx · not on a page yet · sample props",
       actions: ["show-page", "stay"],
     },
   },

@@ -61,6 +61,8 @@ export type {
   RelaxedAttachmentHooks,
   RelaxedControls,
   RelaxedElementScope,
+  RelaxedJsxCondition,
+  RelaxedJsxConditionBranch,
   RelaxedJsxHost,
   RelaxedJsxProp,
   RelaxedJsxValue,

@@ -605,8 +605,15 @@ export async function drive({ scenario, output, options }) {
     );
   }
 
-  /** Replay mode's Play, once it shows `prompt` as the next one, with Autoplay turned off. */
+  /**
+   * Replay mode's Play, once it shows `prompt` as the next one, with Autoplay turned off. An
+   * expanded dock card (a question that waited expands it, and a later turn keeps it) rests the
+   * composer with its Autoplay row off screen: the dock collapses first, as a person's Collapse.
+   */
   async function sendPrompt(prompt, number) {
+    const collapse = page.locator('[data-helm-dock-action="collapse"]:visible');
+    if ((await collapse.count()) > 0)
+      await collapse.first().click({ timeout: COMMAND_DEADLINE_MS });
     const composer = page.locator(REPLAY_COMPOSER).first();
     await composer
       .locator('[data-helm-action="replay-autoplay"] input')

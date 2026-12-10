@@ -11,7 +11,7 @@ A terminal attachment: the standard policy without a question host.
 - Policy: `standard`, role `project`
 - Protocols: `bash`, `patch`, `source-edit`
 - Project facts: starter `empty`
-- Prompt: 24727 bytes, `sha256:4b9ad19c5cefc35d1bb1931849f350a22e0ded8548f65afe279356c4786f0881` (the name of its `.karst/logs/agent-prompts/` file)
+- Prompt: 24754 bytes, `sha256:5ae1c1be75938dd03931e17afb22a2bd98a8c9cd1c778416869dba793bbde268` (the name of its `.karst/logs/agent-prompts/` file)
 - Tools (40, descriptions and input schemas in [tools.md](tools.md); a deferred tool shows its group): [`accept_draft`](tools.md#accept_draft), [`application_read`](tools.md#application_read), [`application_write`](tools.md#application_write), [`apply_patch`](tools.md#apply_patch), [`assembly_list`](tools.md#assembly_list) (`template-instances`), [`assembly_read`](tools.md#assembly_read) (`template-instances`), [`bash`](tools.md#bash), [`cleanup_database`](tools.md#cleanup_database) (`cleanup-database`), [`data_aggregate`](tools.md#data_aggregate) (`data`), [`data_count`](tools.md#data_count) (`data`), [`data_create`](tools.md#data_create) (`data`), [`data_distinct`](tools.md#data_distinct) (`data`), [`data_find`](tools.md#data_find) (`data`), [`data_remove`](tools.md#data_remove) (`data`), [`data_schema`](tools.md#data_schema) (`data`), [`data_update`](tools.md#data_update) (`data`), [`dependency_add`](tools.md#dependency_add) (`dependencies`), [`dependency_remove`](tools.md#dependency_remove) (`dependencies`), [`dependency_update`](tools.md#dependency_update) (`dependencies`), [`discard_draft`](tools.md#discard_draft), [`explain_diagnostic`](tools.md#explain_diagnostic), [`get_guidance`](tools.md#get_guidance), [`read_history`](tools.md#read_history) (`history`), [`read_programs`](tools.md#read_programs), [`recover_write`](tools.md#recover_write), [`reprint`](tools.md#reprint) (`reprint`), [`restore_program`](tools.md#restore_program) (`programs-admin`), [`restore_revision`](tools.md#restore_revision) (`history`), [`save_program`](tools.md#save_program), [`set_program_profile`](tools.md#set_program_profile) (`programs-admin`), [`source_edit`](tools.md#source_edit), [`source_list`](tools.md#source_list), [`source_read`](tools.md#source_read), [`source_search`](tools.md#source_search), [`template_instance_list`](tools.md#template_instance_list) (`template-instances`), [`template_instance_read`](tools.md#template_instance_read) (`template-instances`), [`template_read`](tools.md#template_read), [`template_search`](tools.md#template_search), [`update_history`](tools.md#update_history) (`history`), [`view_revision`](tools.md#view_revision) (`history`)
 - Declared: 19 tools with [`load_tools`](tools.md#load_tools) and [`update_plan`](tools.md#update_plan), 42204 bytes; deferred until `load_tools` loads their group: 23 tools in 7 groups, 19938 bytes (measured as [tools.md](tools.md) says)
 
@@ -19,7 +19,7 @@ A terminal attachment: the standard policy without a question host.
 | --- | ---: |
 | `core:identity` | 445 |
 | `core:completion` | 1184 |
-| `core:building` | 3145 |
+| `core:building` | 3172 |
 | `core:repair` | 1241 |
 | `core:tools` | 154 |
 | `core:history` | 288 |
@@ -73,7 +73,7 @@ Scaffold, then finish by hand. Scaffold: create with application_write what temp
 
 Check: template_search ran before your first write, and every collection, list page, record page and dashboard an item covers is scaffolded. Example, a class-booking app with its classes table on the home page: one application_write with assembly.create CRUD (collection "classes", its fields, titleField "name", its main part placed at /), then a source edit for the About page the request asks for, with the story it gives, which no item covers.
 
-Write a source edit top-down: each new file the sections import values from, then the page file with its layout and a component tag for each section, then each section's file in page order, then files the page does not use yet. Start each component's markup after a few lines of setup.
+Write a source edit top-down: each file the sections import values from that is new or gains an export, then the page file with its layout and a component tag for each section, then each section's file in page order, then files the page does not use yet. Start each component's markup after a few lines of setup.
 
 State as fact only what the user supplied: names, contact details, prices, metrics, testimonials, certifications, addresses and business claims. Omit a missing fact. Sample records may demonstrate a feature; a sample record the user asked for fills a required field they did not give with a plain example value, such as name@example.com or 0, without asking. Visible copy reads as real product text, with words such as "placeholder", "sample", "demo", "TBD" or "lorem ipsum" only when the user asked for them.
 

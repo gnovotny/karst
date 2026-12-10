@@ -215,17 +215,27 @@ export type RelaxedJsxValue =
       readonly jsx?: true;
       /**
        * Present exactly where the compiler memoizes the condition: a dynamic
-       * test with a dynamic branch (`utils.ts` condition transform). The host
-       * builds `memo(() => !!test())` and selects `whenTrue`/`whenFalse` lazily.
-       * For `a && b`, `whenTrue` reads `b` and `whenFalse` re-reads `a`, as
-       * compiled output does. Each part runs under a fresh `enter`.
+       * test with a dynamic branch (`utils.ts` condition transform).
        */
-      readonly condition?: {
-        readonly test: () => unknown;
-        readonly whenTrue: () => unknown;
-        readonly whenFalse: () => unknown;
-      };
+      readonly condition?: RelaxedJsxCondition;
     };
+
+/**
+ * A memoized JSX condition. The host builds `memo(() => !!test())` and selects
+ * `whenTrue`/`whenFalse` lazily. For `a && b`, `whenTrue` reads `b` and `whenFalse`
+ * re-reads `a`, as compiled output does. Each read runs under a fresh `enter`.
+ */
+export interface RelaxedJsxCondition {
+  readonly test: () => unknown;
+  readonly whenTrue: RelaxedJsxConditionBranch;
+  readonly whenFalse: RelaxedJsxConditionBranch;
+}
+
+/**
+ * A condition branch: a read, or a nested condition the compiler rewrote inline, whose memo
+ * the host creates each time the branch is selected (`memo(() => !!b)() ? <X /> : b`).
+ */
+export type RelaxedJsxConditionBranch = (() => unknown) | RelaxedJsxCondition;
 
 export type RelaxedJsxProp =
   | {

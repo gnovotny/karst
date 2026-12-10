@@ -1809,6 +1809,58 @@ test("eager computed factories store returned callables instead of invoking them
   ]);
 });
 
+test("a module store's draft takes writes through a computed key and through a const alias (#6624)", async () => {
+  // HypeDAQ's market engine: a module-level store whose setter callbacks write one quote by its
+  // ticker, directly and through an alias, then push to the alias's history.
+  const market = await nf(`
+    import { createStore } from "solid-js";
+    const SYMBOLS = ["a", "b"];
+    const [state, setState] = createStore({ now: 0, quotes: {} as Record<string, { price: number; history: number[] }> });
+    export function restore(saved: Record<string, number>) {
+      setState((d) => { for (const s of SYMBOLS) { d.quotes[s].price = saved[s]; } });
+    }
+    export function tick(next: number) {
+      setState((d) => {
+        d.now = next;
+        for (const s of SYMBOLS) {
+          const q = d.quotes[s];
+          q.price = next;
+          q.history.push(next);
+          if (q.history.length > 10) q.history.splice(0, 1);
+        }
+      });
+    }
+    export function App() { return <p>{state.now}</p>; }
+  `);
+  const effects = analyzeModule(market, { foreignImports: [STORE], grants: [] }).functions;
+  expect(effects.restore!.effects.map(renderEffect)).toEqual([]);
+  expect(effects.tick!.effects.map(renderEffect)).toEqual([]);
+});
+
+test("a draft write through a computed key or an alias of one keeps the written authority", async () => {
+  for (const write of [
+    "d[i].handler = run;",
+    "const row = d[i]; row.handler = run;",
+    "const rows = d; const row = rows[i]; row.handler = run;",
+  ]) {
+    const root = await nf(`
+      import { createStore } from "solid-js";
+      import { run } from "pkg";
+      export function App(props: { i: number }) {
+        const i = props.i;
+        const [store, setStore] = createStore([{}, {}]);
+        setStore((d) => { ${write} });
+        store[1].handler();
+        return <main />;
+      }
+    `);
+    expect(effectsOf(root, [STORE, RUN]), write).toEqual([
+      "calls foreign:pkg#run (envelope)",
+      "calls foreign:solid-js#createStore (envelope)",
+    ]);
+  }
+});
+
 test("owned draft aliases and helper parameters update the underlying store", async () => {
   const alias = await nf(`
     import { createStore } from "solid-js";

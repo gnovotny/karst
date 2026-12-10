@@ -443,7 +443,7 @@ describe("the overlay", () => {
     follow.painted("call-1", unmounted("Card", { rows: [], onPick: noop }), library);
     expect(panel()?.getAttribute("role")).toBe("dialog");
     expect(panel()?.querySelector("[role=status]")?.textContent).toBe(
-      "Card · src/card.tsx · not on a page yet · empty props",
+      "Card · src/card.tsx · not on a page yet · sample props",
     );
     expect(body()?.hasAttribute("inert")).toBe(true);
     expect(body()?.textContent).toBe("rendered src/card.tsx#Card");
@@ -642,7 +642,7 @@ describe("the overlay", () => {
     const { follow, library, panel, bar, stopped } = overlaying();
     follow.painted("call-1", route("/contacts"), library);
     follow.painted("call-1", unmounted(), library);
-    const card = "Card · src/card.tsx · not on a page yet · empty props";
+    const card = "Card · src/card.tsx · not on a page yet · sample props";
     expect(seen.at(-1)).toMatchObject({ text: card, title: card });
     // The page comes back under its navigation's bar, with no detail between the two.
     seen.at(-1)!.showPage!();
@@ -662,7 +662,7 @@ describe("the overlay", () => {
       "Following the agent to /contacts",
       card,
       "Following the agent to /contacts",
-      "Editor · src/card.tsx · not on a page yet · empty props",
+      "Editor · src/card.tsx · not on a page yet · sample props",
       null,
     ]);
   });
@@ -674,8 +674,8 @@ describe("the overlay", () => {
     follow.painted("call-1", unmounted("Editor"), library);
     follow.painted("call-1", route("/contacts"), library);
     expect(seen.map((part) => part?.text ?? null)).toEqual([
-      "Card · src/card.tsx · not on a page yet · empty props",
-      "Editor · src/card.tsx · not on a page yet · empty props",
+      "Card · src/card.tsx · not on a page yet · sample props",
+      "Editor · src/card.tsx · not on a page yet · sample props",
       "Following the agent to /contacts",
     ]);
   });

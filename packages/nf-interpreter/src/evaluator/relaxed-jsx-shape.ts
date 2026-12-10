@@ -165,19 +165,23 @@ function containsDynamic(
   return false;
 }
 
-/** Closed refusal kinds: shapes whose compiled form nests a second memo. */
-export type RelaxedJsxConditionRefusalKind =
-  | "jsx-condition-in-conditional-branch"
-  | "jsx-and-condition-under-or";
+/** Closed refusal kinds: shapes whose compiled form the evaluator does not reproduce. */
+export type RelaxedJsxConditionRefusalKind = "jsx-and-condition-under-or";
+
+/**
+ * A memoized condition. A branch that is itself a memoized condition (`a ? (b && <X />) : null`)
+ * is one the compiler rewrites inline: its memo is created each time the outer branch runs.
+ */
+export interface RelaxedJsxMemoCondition {
+  readonly kind: "memo";
+  readonly test: NormNode;
+  readonly whenTrue: NormNode | RelaxedJsxMemoCondition;
+  /** `false` when a statically boolean `&&` left keeps `c() && b`. */
+  readonly whenFalse: NormNode | RelaxedJsxMemoCondition | false;
+}
 
 export type RelaxedJsxConditionShape =
-  | {
-      readonly kind: "memo";
-      readonly test: NormNode;
-      readonly whenTrue: NormNode;
-      /** `false` when a statically boolean `&&` left keeps `c() && b`. */
-      readonly whenFalse: NormNode | false;
-    }
+  | RelaxedJsxMemoCondition
   | {
       readonly kind: "refused";
       readonly refusal: RelaxedJsxConditionRefusalKind;
@@ -203,21 +207,17 @@ export function relaxedJsxCondition(
     const whenFalse = Cond.alternate(expr);
     if (!dynamic(whenTrue, true) && !dynamic(whenFalse, true)) return undefined;
     if (!dynamic(test, false)) return undefined;
-    for (const branch of [whenTrue, whenFalse]) {
-      if (branch.kind !== "Cond" && branch.kind !== "Logical") continue;
-      const nested = relaxedJsxCondition(branch, propReadIsMember, isNamespaceImport);
-      if (nested?.kind === "refused") return nested;
-      if (nested !== undefined) {
-        return {
-          kind: "refused",
-          refusal: "jsx-condition-in-conditional-branch",
-          node: branch,
-          detail:
-            "a memoized JSX condition nested in a conditional branch is not supported by the relaxed profile",
-        };
-      }
-    }
-    return { kind: "memo", test, whenTrue, whenFalse };
+    // The compiler transforms a conditional or logical branch inline (`transformCondition(…, true)`):
+    // `memo(() => !!b)() ? <X /> : …` in place of the branch, when that branch memoizes.
+    const branch = (node: NormNode): NormNode | RelaxedJsxConditionShape =>
+      node.kind === "Cond" || node.kind === "Logical"
+        ? (relaxedJsxCondition(node, propReadIsMember, isNamespaceImport) ?? node)
+        : node;
+    const nestedTrue = branch(whenTrue);
+    if (nestedTrue.kind === "refused") return nestedTrue;
+    const nestedFalse = branch(whenFalse);
+    if (nestedFalse.kind === "refused") return nestedFalse;
+    return { kind: "memo", test, whenTrue: nestedTrue, whenFalse: nestedFalse };
   }
   if (expr.kind === "Logical") {
     // `a && b || c`: the compiler rewrites the innermost left `&&`.

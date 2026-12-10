@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
   assertStrictInstalledSource,
+  parity,
   runNativeBrowserDifferential,
 } from "./native-browser-differential";
 
@@ -199,4 +200,88 @@ test("an open Show branch re-creates on a direct read; keyed and function childr
     "fallback-element=<em>3</em>",
     "props=3<span>.</span><span>.</span>",
   ]);
+}, 60_000);
+
+const nestedConditionSource = `import { createSignal } from "solid-js";
+function Item(props: { label: string }) { return <i>{props.label}</i>; }
+export function App() {
+  const [open, setOpen] = createSignal(true);
+  const [count, setCount] = createSignal(2);
+  const [label, setLabel] = createSignal("x");
+  return <main>
+    <p id="and-in-branch">{open() ? count() > 1 && <b>{count()}</b> : null}</p>
+    <p id="value-and">{open() ? (label() && <b>{label()}</b>) : <s>shut</s>}</p>
+    <p id="chain">{count() > 3 ? <b>many</b> : count() > 1 ? <b>some {count()}</b> : <b>one</b>}</p>
+    <p id="component">{open() ? (count() > 1 ? <Item label={label()} /> : null) : null}</p>
+    <p id="prop"><Item label={open() ? (label() ? label() : "-") : "shut"} /></p>
+    <button id="toggle" onClick={() => setOpen(!open())}>Toggle</button>
+    <button id="inc" onClick={() => setCount(count() + 1)}>Inc</button>
+    <button id="dec" onClick={() => setCount(count() - 1)}>Dec</button>
+    <button id="label" onClick={() => setLabel(label() ? "" : "x")}>Label</button>
+  </main>;
+}`;
+
+test("a condition nested in a conditional branch memoizes inline, under stock, ESM and interpreted clients", async () => {
+  // `transformCondition(…, true)`: the inner condition's memo is created as its branch runs, so a
+  // change that keeps the inner condition's value keeps the branch's elements (`kept`).
+  const ids = ["and-in-branch", "value-and", "chain", "component", "prop"];
+  const stock = await parity({
+    source: nestedConditionSource,
+    projectId: "nested-condition",
+    observe: async (page) => {
+      const read = () =>
+        page.evaluate((names) => {
+          const views = names.map((id) => {
+            const node = document.getElementById(id)!;
+            const kept = [...node.querySelectorAll("b, i, s")].map((element) =>
+              (element as { mark?: true }).mark === true ? "kept" : "new",
+            );
+            for (const element of node.querySelectorAll("b, i, s"))
+              (element as { mark?: true }).mark = true;
+            return `${id}=${node.innerHTML.replace(/<!--[^>]*-->|\s+/gu, "")}|${kept.join(",")}`;
+          });
+          return views;
+        }, ids);
+      const seen = [await read()];
+      for (const id of ["inc", "inc", "dec", "dec", "dec", "label", "toggle", "toggle", "inc"]) {
+        await page.locator(`#${id}`).click();
+        seen.push(await read());
+      }
+      return seen;
+    },
+  });
+  const [initial, three, four, , two, one, cleared, closed, , reopened] = stock;
+  expect(initial).toEqual([
+    "and-in-branch=<b>2</b>|new",
+    "value-and=<b>x</b>|new",
+    "chain=<b>some2</b>|new",
+    "component=<i>x</i>|new",
+    "prop=<i>x</i>|new",
+  ]);
+  // 2 -> 3: every inner condition keeps its value, so no branch is re-created.
+  expect(three).toEqual([
+    "and-in-branch=<b>3</b>|kept",
+    "value-and=<b>x</b>|kept",
+    "chain=<b>some3</b>|kept",
+    "component=<i>x</i>|kept",
+    "prop=<i>x</i>|kept",
+  ]);
+  expect(four[2]).toBe("chain=<b>many</b>|new");
+  expect(two[2]).toBe("chain=<b>some2</b>|kept");
+  expect(one.slice(0, 4)).toEqual([
+    "and-in-branch=|",
+    "value-and=<b>x</b>|kept",
+    "chain=<b>one</b>|new",
+    "component=|",
+  ]);
+  expect(cleared[1]).toBe("value-and=|");
+  expect(cleared[4]).toBe("prop=<i>-</i>|kept");
+  expect(closed).toEqual([
+    "and-in-branch=|",
+    "value-and=<s>shut</s>|new",
+    "chain=<b>one</b>|kept",
+    "component=|",
+    "prop=<i>shut</i>|kept",
+  ]);
+  expect(reopened[0]).toBe("and-in-branch=<b>2</b>|new");
 }, 60_000);

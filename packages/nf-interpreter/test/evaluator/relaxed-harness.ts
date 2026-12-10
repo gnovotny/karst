@@ -26,6 +26,8 @@ import {
   type RelaxedAmbientTable,
   type RelaxedAmbientOptions,
   type RelaxedInterpreterInstance,
+  type RelaxedJsxCondition,
+  type RelaxedJsxConditionBranch,
   type RelaxedJsxHost,
   type RelaxedJsxProp,
   type RelaxedJsxValue,
@@ -239,8 +241,7 @@ export function eagerJsx(): {
   const later: (() => void)[] = [];
   const materialize = (value: RelaxedJsxValue): unknown => {
     if (value.kind === "static") return value.value;
-    if (value.condition !== undefined)
-      return value.condition.test() ? value.condition.whenTrue() : value.condition.whenFalse();
+    if (value.condition !== undefined) return selectCondition(value.condition);
     return value.read();
   };
   const host: RelaxedJsxHost = {
@@ -448,6 +449,16 @@ export function dynamic(
 ): Extract<RelaxedJsxValue, { kind: "dynamic" }> {
   expect(value?.kind).toBe("dynamic");
   return value as Extract<RelaxedJsxValue, { kind: "dynamic" }>;
+}
+
+/** A condition's value as the host selects it, nested conditions inline (no memo). */
+export function selectCondition(condition: RelaxedJsxCondition): unknown {
+  return condition.test() ? readBranch(condition.whenTrue) : readBranch(condition.whenFalse);
+}
+
+/** A condition branch's value: its read, or its nested condition selected. */
+export function readBranch(branch: RelaxedJsxConditionBranch): unknown {
+  return typeof branch === "function" ? branch() : selectCondition(branch);
 }
 
 export function staticValue(value: RelaxedJsxValue | undefined): unknown {

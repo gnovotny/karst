@@ -92,7 +92,7 @@ titleField "name", its main part placed at /), then a source edit for the About 
 asks for, with the story it gives, which no item covers.
 
 <!-- when: role=project -->
-Write a source edit top-down: each new file the sections import values from, then the page file with its layout and a component tag for each section, then each section's file in page
+Write a source edit top-down: each file the sections import values from that is new or gains an export, then the page file with its layout and a component tag for each section, then each section's file in page
 order, then files the page does not use yet. Start each component's markup after a few lines of
 setup.
 

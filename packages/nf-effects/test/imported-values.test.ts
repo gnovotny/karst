@@ -194,6 +194,23 @@ describe("an imported const a route reaches", () => {
     expect(await reading(declarations, "X", body)).toEqual({ effects: [], capabilities: [] });
   });
 
+  // HypeDAQ (t1.s27): a page's `SYMBOLS.filter(…).map(…)` was read as storing in `SYMBOLS`.
+  it.each([
+    ["filter(…).map(…)", 'SYMBOLS.filter((s) => s !== "A").map(() => act())'],
+    ["slice().forEach(…)", "SYMBOLS.slice().forEach(() => act())"],
+    ["toSorted().map(…)", "SYMBOLS.toSorted().map(() => act())"],
+    ["concat(…).map(…)", 'SYMBOLS.concat(["C"]).map(() => act())'],
+  ])("reads an array another module chains %s on as data", async (_form, chain) => {
+    expect(
+      await closureOf({
+        "app/u.ts": 'export const SYMBOLS = ["A", "B"];',
+        "app/w.ts":
+          imports("SYMBOLS", "./u") + imports("act", "./a") + `export const rows = () => ${chain};`,
+        "app/main.ts": imports("SYMBOLS", "./u") + route("return SYMBOLS[0];"),
+      }),
+    ).toEqual({ effects: [], capabilities: [] });
+  });
+
   it("reads a computed value as the export function form", async () => {
     const declared = await reading(
       "export function rows() { return Object.freeze([1, 2]); }",
@@ -360,6 +377,20 @@ describe("an imported const a route cannot follow", () => {
         "app/main.ts": `enum E { A = 1 }\n${route("return E.A + E[1].length;")}`,
       }),
     ).toEqual({ effects: [], capabilities: [] });
+  });
+
+  // An element is no copy: a method of its own, built-in name or not, may store in it.
+  it("refuses an element of a list whose own method a route calls with a function", async () => {
+    expect(
+      await refusal({
+        "app/u.ts": "export const list: any[] = [{ forEach(f) { this.k = f; } }];",
+        "app/w.ts":
+          imports("list", "./u") +
+          imports("act", "./a") +
+          'export async function put() { "use server"; list.at(0).forEach(() => act()); }',
+        "app/main.ts": imports("list", "./u") + route("return list[0].k();"),
+      }),
+    ).toMatchObject({ code: "KST_VALUE_HELD_IN_MODULE_STATE", cell: "list" });
   });
 
   it("refuses plain data built on a value a module stores a function in", async () => {

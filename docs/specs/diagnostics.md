@@ -326,10 +326,10 @@ parameters are `entry`, `binding`, `executionProfileId`, `replacement`, `moduleP
 reason, when an analyzer refusal became `unsupported-construct` or `unsupported-external-binding`).
 
 A preparation refusal's row message names the reason, the binding or module and the `kind` or `cause`
-(`coded-diagnostic-rows.ts`). Four row shapes add the admitted form as the next write:
-`jsx-condition-in-conditional-branch` (the inner condition as `<Show>`, a `? :` chain as `<Switch fallback>`/`<Match>`),
+(`coded-diagnostic-rows.ts`). Three row shapes add the admitted form as the next write:
 `jsx-and-condition-under-or` (`a ? <X /> : c`), `DynamicImport` with a `specifier` (a static import of it), and
-the publication `ownership-overlap` with `users` (`"use esm"` as the first line of `binding`). The message names
+the publication `ownership-overlap` with `users` (removing `"use esm"` from the users when only a refused construct
+needed it, else `"use esm"` as the first line of `binding`). The message names
 no line: the row carries an NF node id, not a source position.
 
 Closed `reason` (`NfQualificationReason`, `@karst/nf-core` `nf.ts`):
@@ -413,7 +413,7 @@ client `globalThis`) are called and constructed natively, and their members are 
 assigning a row itself refuses. Other program kinds: `fragment-intrinsic-child` (a fragment as an
 intrinsic element's child, which the installed Solid compiler also rejects;
 `replacement: "inline-fragment-children"`),
-`ref-expression`, `jsx-condition-in-conditional-branch` and `jsx-and-condition-under-or`.
+`ref-expression` and `jsx-and-condition-under-or`.
 `DynamicImport` with `replacement: "use-static-import"` (`{kind, replacement, specifier, nodeId}`,
 no `specifier` for a computed one) refuses an `import()` whose specifier is a package or computed
 one or whose target is outside the partition; with `{kind, replacement, specifier, binding}` it

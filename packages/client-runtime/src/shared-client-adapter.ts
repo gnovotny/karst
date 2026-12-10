@@ -292,6 +292,7 @@ export type ClientInterpreterHostDiagnosticReader = (
 
 type Dynamic = Extract<RelaxedJsxValue, { readonly kind: "dynamic" }>;
 type Condition = NonNullable<Dynamic["condition"]>;
+type ConditionBranch = Condition["whenTrue"];
 type AnyFn = (...args: unknown[]) => unknown;
 
 // ── Diagnostics ──────────────────────────────────────────────────────────────
@@ -1222,14 +1223,18 @@ function createJsxHost(context: JsxHostContext): RelaxedJsxHost {
 
   // ── value helpers ──
 
-  /** Compiled `transformCondition` inline form (component props/children). */
+  /** Compiled `transformCondition` inline form (component props/children, nested branches). */
   const inlineCondition = (condition: Condition): unknown =>
-    web.memo(() => !!condition.test())() ? condition.whenTrue() : condition.whenFalse();
+    web.memo(() => !!condition.test())() ? branch(condition.whenTrue) : branch(condition.whenFalse);
+
+  /** A selected branch: a read, or a nested condition whose memo is created as it runs. */
+  const branch = (selected: ConditionBranch): unknown =>
+    typeof selected === "function" ? selected() : inlineCondition(selected);
 
   /** Compiled element-child condition: memo built at bind time, branches lazy. */
   const conditionAccessor = (condition: Condition): (() => unknown) => {
     const test = web.memo(() => !!condition.test());
-    return () => (test() ? condition.whenTrue() : condition.whenFalse());
+    return () => (test() ? branch(condition.whenTrue) : branch(condition.whenFalse));
   };
 
   const readValue = (value: RelaxedJsxValue): unknown =>

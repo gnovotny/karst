@@ -58,12 +58,6 @@ function rowMessage(
  */
 function admittedForm(params: Readonly<Record<string, unknown>>): string | undefined {
   switch (params.kind) {
-    case "jsx-condition-in-conditional-branch":
-      return (
-        "a JSX condition inside a branch of another condition, such as {a ? (b && <X />) : null} or " +
-        "{a ? <X /> : b ? <Y /> : null}. Write the inner condition as <Show when={b}><X /></Show>, " +
-        "and a ? : chain as <Switch fallback={…}> with one <Match when={…}> per case; the last else is the fallback."
-      );
     case "jsx-and-condition-under-or":
       return "a JSX && condition under || or ??, such as a && <X /> || c. Write it as a ? <X /> : c.";
     case "DynamicImport": {
@@ -95,10 +89,13 @@ function admittedForm(params: Readonly<Record<string, unknown>>): string | undef
   const users = Array.isArray(params.users) ? params.users.filter((user) => text(user)) : [];
   if (params.reason !== "ownership-overlap" || binding === undefined || users.length === 0)
     return undefined;
-  const importers = users.length === 1 ? `${users[0]} runs` : `${users.join(", ")} run`;
+  const one = users.length === 1;
+  const importers = one ? `${users[0]} runs` : `${users.join(", ")} run`;
+  const holders = one ? `${users[0]} has` : `${users.join(", ")} have`;
   return (
-    `${importers} as an ES module and import${users.length === 1 ? "s" : ""} ${binding}, which is ` +
-    `interpreted. Add "use esm" as the first line of ${binding}.`
+    `${importers} as an ES module and import${one ? "s" : ""} ${binding}, which is interpreted. ` +
+    `When ${holders} "use esm" only for a construct the interpreter refused, rewrite that construct ` +
+    `and remove its "use esm"; otherwise add "use esm" as the first line of ${binding}.`
   );
 }
 

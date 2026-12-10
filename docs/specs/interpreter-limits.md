@@ -117,7 +117,7 @@ method does, and an async-generator one refuses.
 | JSX `children` attribute, `textContent` with children | uc `children-attribute`, `text-content-with-children` |
 | JSX fragment as an intrinsic element's child | uc `fragment-intrinsic-child` |
 | JSX `ref` outside the admitted kinds: `ref={c ? a : b}` | uc `ref-expression` |
-| JSX memoized condition inside a branch; `&&` under `\|\|` or `??` | uc `jsx-condition-in-conditional-branch`, `jsx-and-condition-under-or` |
+| JSX memoized `&&` under `\|\|` or `??` (a condition in a branch memoizes inline, as compiled) | uc `jsx-and-condition-under-or` |
 | JSX forms the Solid compiler folds and the evaluator does not: `{String(1)}`, `{Math.max(1, 2)}`, a constant `let` | uc `jsx-compiler-fold`, `jsx-let-confidence` |
 | JSX source order, deopt, computed style order, empty class key | uc `jsx-source-order-confidence`, `jsx-compiler-deopt`, `jsx-style-computed-order`, `jsx-class-empty-key` |
 | A component tag with no binding | `missing-binding` |

@@ -389,7 +389,7 @@ export function createPreviewFollower(input: {
       code(focus.name!),
       " · ",
       code(focus.path),
-      " · not on a page yet · empty props",
+      " · not on a page yet · sample props",
     );
     status.title = status.textContent ?? "";
     /** Show page: closed for this slot for the rest of the call, while this panel is open. */

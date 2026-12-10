@@ -968,6 +968,36 @@ describe("a source call's save adopts its complete candidate", () => {
     }
   });
 
+  it("a complete entry importing an unwritten module paints through its stand-in, and its save prepares its own candidate", async () => {
+    const h = await adopting({ partialComponentPreviews: true });
+    const source =
+      'import { Later } from "./later";\nexport function Card() { return <main><Later /></main>; }\n';
+    const request = { files: [{ kind: "write", path: PATH, source }] };
+    const text = JSON.stringify(request);
+    const call = context(68);
+    await h.previews.event(call, { phase: "start", toolName: "source_edit" }, scope);
+    await h.previews.event(call, { phase: "delta", delta: text.slice(0, -1) });
+    await h.previews.idle();
+    await h.previews.event(call, { phase: "delta", delta: "}" });
+    await h.previews.event(call, { phase: "arguments-end" });
+    await h.previews.idle();
+    const painted = h.deliver.mock.calls.at(-1)![0]!.candidate!.files;
+    expect(painted.map((file) => file.path)).toEqual([PATH, "karst-programs/demo/later.tsx"]);
+    expect(painted[1]!.source).toContain('data-karst-stand-in="Later"');
+    const prepares = h.seen.prepares;
+    await h.coordinator.mutate({
+      invocationId: call.invocationId,
+      attachmentKey: "session-a",
+      adapter: SOURCE_EDIT_ADAPTER_V2,
+      request,
+    });
+    // The candidate held a stand-in module the save does not: the save prepares its own.
+    expect(h.seen.prepares).toBe(prepares + 1);
+    expect((await h.adapter.snapshot()).files.some((file) => file.path.endsWith("later.tsx"))).toBe(
+      false,
+    );
+  });
+
   it("a source call whose entry and arguments close in different deltas prepares once when its stream ends without a save", async () => {
     const h = await adopting();
     const call = context(66);
@@ -1697,18 +1727,19 @@ describe("a streaming stylesheet write previews its complete statements after th
       async withPreparedCandidate(
         request: { project?: (input: unknown) => unknown },
         consume: (value: unknown) => Promise<unknown>,
+        step: { readonly key?: unknown },
       ) {
-        projected.push(
-          await request.project?.({
-            basis: { kind: "project", snapshot: null },
-            files: [
-              { path: "src/routes/index.tsx", source: "" },
-              { path: "src/app.css", source: saved },
-            ],
-            draft: { generation: 0, dirty: false },
-            execution: { admissionConfiguration: {}, programProfile: null, modules: [] },
-          }),
-        );
+        const projection = await request.project?.({
+          basis: { kind: "project", snapshot: null },
+          files: [
+            { path: "src/routes/index.tsx", source: "" },
+            { path: "src/app.css", source: saved },
+          ],
+          draft: { generation: 0, dirty: false },
+          execution: { admissionConfiguration: {}, programProfile: null, modules: [] },
+        });
+        // Projections only: the closed page's own candidate has a key.
+        if (step.key === undefined) projected.push(projection);
         return consume({ kind: "result", result: { status: "refused", diagnostics: [] } });
       },
       get session() {
@@ -2111,7 +2142,7 @@ describe("a streaming source_edit replace paints its closed replacements and its
 /**
  * Previews over a scripted coordinator whose working files are `files`: a step whose projection
  * shows nothing is unchanged, any other prepares and paints its request's files. `steps` records
- * each step's request, and whether it was a projection; `hold` holds each preparation until the
+ * each step's request, and whether it was a projection (keyless); `hold` holds each preparation until the
  * function it returns is called.
  */
 function projectingHarness(files: readonly { path: string; source: string }[]) {
@@ -2121,6 +2152,7 @@ function projectingHarness(files: readonly { path: string; source: string }[]) {
     async withPreparedCandidate(
       request: { request: unknown; project?: (input: unknown) => unknown },
       consume: (value: unknown) => Promise<unknown>,
+      step: { readonly key?: unknown },
     ) {
       await gate;
       const projected =
@@ -2141,7 +2173,8 @@ function projectingHarness(files: readonly { path: string; source: string }[]) {
                 modules: [],
               },
             });
-      steps.push({ projection: request.project !== undefined, request: projected });
+      // A projection has no key; a closed entry's candidate has one, read once it projected.
+      steps.push({ projection: step.key === undefined, request: projected });
       if (projected === undefined)
         return consume({ kind: "result", result: { status: "unchanged", diagnostics: [] } });
       return consume({

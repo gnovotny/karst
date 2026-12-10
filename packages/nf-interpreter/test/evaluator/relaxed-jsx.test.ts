@@ -16,6 +16,7 @@ import {
   eagerJsx,
   EQUAL_OCCURRENCES,
   fakeJsx,
+  readBranch,
   relaxedHarness,
   staticValue,
   type ComponentCall,
@@ -137,12 +138,12 @@ describe("relaxed component classification", () => {
 
     const andCondition = dynamic(andHole).condition!;
     expect(andCondition.test()).toBe(true);
-    expect((andCondition.whenTrue() as Rendered).tag).toBe("b");
-    expect(andCondition.whenFalse()).toBe(false);
+    expect((readBranch(andCondition.whenTrue) as Rendered).tag).toBe("b");
+    expect(readBranch(andCondition.whenFalse)).toBe(false);
     const ternary = dynamic(ternaryJsx).condition!;
     expect(ternary.test()).toBe(2);
-    expect((ternary.whenTrue() as Rendered).tag).toBe("b");
-    expect((ternary.whenFalse() as Rendered).tag).toBe("i");
+    expect((readBranch(ternary.whenTrue) as Rendered).tag).toBe("b");
+    expect((readBranch(ternary.whenFalse) as Rendered).tag).toBe("i");
     expect(dynamic(ternaryText).condition).toBeUndefined();
     expect(dynamic(ternaryText).read()).toBe("odd");
 
@@ -765,8 +766,8 @@ describe("relaxed reactive reads", () => {
 
     for (const part of [
       condition.test,
-      condition.whenTrue,
-      condition.whenFalse,
+      () => readBranch(condition.whenTrue),
+      () => readBranch(condition.whenFalse),
       () => assign({}),
     ]) {
       const refused = caught(part);
@@ -820,26 +821,55 @@ describe("relaxed reactive reads", () => {
     expect(staticValue(div.children[2])).toBe("Ada");
   });
 
-  test("condition shapes that would nest a second memo refuse", async () => {
-    const nested = await relaxedHarness(
-      `import { count } from "app-state";
-      export function View() { return <div>{count() ? count() > 1 && <b /> : null}</div>; }`,
-      { count: () => 1 },
+  test("a condition in a conditional branch is a nested condition, as the compiler rewrites it", async () => {
+    // `@solidjs/babel-plugin` `transformCondition(…, true)`: `c() ? memo(() => !!(c() > 1))() ? <b /> : c() > 1 : null`
+    // for the boolean-left `&&` keeps `c() > 1 && <b />`; a chain nests in the alternate.
+    const count = { value: 2 };
+    const harness = await relaxedHarness(
+      `import { count, label } from "app-state";
+      export function View() {
+        return <div>{count() ? count() > 1 && <b /> : null}{count() ? <b /> : label() ? <i /> : null}{count() ? (label() && <u />) : <s />}</div>;
+      }`,
+      { count: () => count.value, label: () => (count.value > 2 ? "x" : "") },
     );
-    const nestedRefusal = caught(() => nested.invoke("View"));
-    expect(isInterpError(nestedRefusal) && nestedRefusal.code).toBe(
-      "KST_INTERPRETER_EVALUATION_INVALID",
-    );
-    expect((nestedRefusal as Error).message).toMatch(/memoized JSX condition nested/);
+    const div = harness.invoke("View") as Rendered;
+    const [andInBranch, chain, andValue] = div.children.map((child) => dynamic(child).condition!);
 
-    const underOr = await relaxedHarness(
-      `import { count } from "app-state";
-      export function View() { return <div>{(count() && <b />) || "none"}</div>; }`,
-      { count: () => 1 },
-    );
-    const orRefusal = caught(() => underOr.invoke("View"));
-    expect(isInterpError(orRefusal) && orRefusal.code).toBe("KST_INTERPRETER_EVALUATION_INVALID");
-    expect((orRefusal as Error).message).toMatch(/memoized `&&` condition under/);
+    const inner = andInBranch.whenTrue;
+    expect(typeof inner).toBe("object");
+    expect((readBranch(inner) as Rendered).tag).toBe("b");
+    count.value = 1;
+    expect(readBranch(inner)).toBe(false);
+    expect(readBranch(andInBranch.whenFalse)).toBe(null);
+
+    expect(typeof chain.whenTrue).toBe("function");
+    expect(typeof chain.whenFalse).toBe("object");
+    expect(readBranch(chain.whenFalse)).toBe(null);
+    count.value = 3;
+    expect((readBranch(chain.whenFalse) as Rendered).tag).toBe("i");
+
+    // A non-boolean left: `memo(() => !!label())() ? <u /> : label()`.
+    expect((readBranch(andValue.whenTrue) as Rendered).tag).toBe("u");
+    count.value = 2;
+    expect(readBranch(andValue.whenTrue)).toBe("");
+    // Scoped after the rewrite: the `<u />` branch is an element.
+    expect(dynamic(div.children[2]).scoped).toBe(true);
+  });
+
+  test("a memoized `&&` under `||` refuses, also in a branch", async () => {
+    for (const body of [
+      `{(count() && <b />) || "none"}`,
+      `{count() ? (count() && <b />) || "none" : null}`,
+    ]) {
+      const underOr = await relaxedHarness(
+        `import { count } from "app-state";
+        export function View() { return <div>${body}</div>; }`,
+        { count: () => 1 },
+      );
+      const orRefusal = caught(() => underOr.invoke("View"));
+      expect(isInterpError(orRefusal) && orRefusal.code).toBe("KST_INTERPRETER_EVALUATION_INVALID");
+      expect((orRefusal as Error).message).toMatch(/memoized `&&` condition under/);
+    }
   });
 });
 

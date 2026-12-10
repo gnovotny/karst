@@ -1167,6 +1167,9 @@ A system-fault row, and KST_AUTHORING_COORDINATION_FAILED, KST_HISTORY_INTEGRITY
   Stored parameters (below), methods of module state but non-storing built-ins, and calls given module state first or of
   an unmodelled function made from it (`box.push.bind(box)`) write there; other unmodelled calls pass the mark to the
   local containers they are given.
+- A Solid store setter's draft takes `=` writes along a path from its parameter (`d.quotes.a.price = x`), through a
+  computed key (`d.quotes[s].price = x`, which then any key of the draft may read) and through a `const` naming such a
+  path while its root stays in scope (`const q = d.quotes[s]; q.price = x`).
 - An exported `let` imported by another module, directly or through re-exports, is plain data only when its module
   provably stores primitives there: its initializer and every value that module assigns to the name with `=` are
   primitive expressions (literals, templates, unary, arithmetic and comparison results, the identifier `undefined` when
@@ -1257,8 +1260,8 @@ A system-fault row, and KST_AUTHORING_COORDINATION_FAILED, KST_HISTORY_INTEGRITY
   whose refusals hold on both executors. Project-callable analysis resolves an imported class as a callable, and every
   other definition's module view drops the module's classes as it drops its sibling functions. Writes to a class
   receiver (field definitions and `this.x = …`) admit in linked analysis, interpreted units that reject free call roots
-  included, and in ordinary analysis; generic callable analysis refuses them, and a plain local object write keeps the
-  local container tier gate.
+  included, and in ordinary analysis; generic callable analysis refuses them. Linked analysis also admits a write into
+  a plain local object, by a literal or computed key (`out[s] = v`); generic callable analysis keeps refusing it.
 - The analysis assumes the engine's own built-in prototypes and globals. An installed package that
   replaces one when it loads (`Array.prototype.map = …`) is outside the threat model: installed
   packages are trusted code on the permissive tier and already hold ambient authority at load.
@@ -1295,7 +1298,7 @@ A system-fault row, and KST_AUTHORING_COORDINATION_FAILED, KST_HISTORY_INTEGRITY
   (`list.push(fn())`, or a helper's returning it); it may store when it writes a value naming its own bindings, `this`
   or `arguments` into a module value (own or imported) or a local, destructured or module alias of one (by assignment
   bar a primitive `let` rewrite, a call through it, through a function made from it or given it first, or a method but a
-  built-in value's own non-storing one), or passes such a value at a kept position to any module's storing function, or
+  built-in value's own non-storing one, also on a copy one returns: `list.filter(f).map(g)`), or passes such a value at a kept position to any module's storing function, or
   to a method of an import, top-level class or method-holding `const` or an instance of one, which keeps arguments in
   its holder only by writing `this` or letting it escape. Another module's function, class or value, and callback data
   given to project code, go only to a proven consumer, also iterated into one (`refuseDataPassedOn`: Karst capability,

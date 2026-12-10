@@ -2988,26 +2988,42 @@ function literalKeyText(n: NormNode): string | undefined {
   return undefined;
 }
 
-/** Ident-rooted Member/Index assignment path (`d.nested[0].handler`). */
-function ownedDraftAssignPath(n: NormNode): { root: string; path: string[] } | null {
+/** A computed key of an owned draft path (`d.quotes[s]`): any of the draft's keys. */
+const ANY_DRAFT_KEY = Symbol("any draft key");
+type OwnedDraftKey = string | typeof ANY_DRAFT_KEY;
+type OwnedDraftPath = { readonly root: string; readonly path: readonly OwnedDraftKey[] };
+
+/**
+ * Ident-rooted Member/Index assignment path (`d.nested[0].handler`, `d.quotes[s].price`). A name
+ * `alias` resolves stands for the path it aliases (`const q = d.quotes[s]`).
+ */
+function ownedDraftAssignPath(
+  n: NormNode,
+  alias: (name: string) => OwnedDraftPath | undefined = () => undefined,
+): OwnedDraftPath | null {
   if (n.kind === "This") return { root: THIS_BINDING, path: [] };
-  if (n.kind === "Ident") return { root: Ident.name(n), path: [] };
+  if (n.kind === "Ident") return alias(Ident.name(n)) ?? { root: Ident.name(n), path: [] };
   if (n.kind === "Member") {
-    const base = ownedDraftAssignPath(Member.object(n));
+    const base = ownedDraftAssignPath(Member.object(n), alias);
     if (!base) return null;
     return { root: base.root, path: [...base.path, Member.name(n)] };
   }
   if (n.kind === "Index") {
-    const key = literalKeyText(Index.index(n));
-    if (key === undefined) return null;
-    const base = ownedDraftAssignPath(Index.object(n));
+    const base = ownedDraftAssignPath(Index.object(n), alias);
     if (!base) return null;
-    return { root: base.root, path: [...base.path, key] };
+    return {
+      root: base.root,
+      path: [...base.path, literalKeyText(Index.index(n)) ?? ANY_DRAFT_KEY],
+    };
   }
   return null;
 }
 
-function writeOwnedDraftPath(obj: Abs, path: readonly string[], value: Abs): Abs {
+/**
+ * `obj` with `value` written at `path`. A computed key writes weakly: every field and the residual
+ * join the write, so a later read by any key sees the value.
+ */
+function writeOwnedDraftPath(obj: Abs, path: readonly OwnedDraftKey[], value: Abs): Abs {
   if (path.length === 0) return asOwnedNestedDraft(value);
   if (obj.t === "alt") {
     return joinAbs(...flattenAlts(obj).map((atom) => writeOwnedDraftPath(atom, path, value)));
@@ -3021,14 +3037,18 @@ function writeOwnedDraftPath(obj: Abs, path: readonly string[], value: Abs): Abs
     const next = ownedDraftFromSeed(obj);
     draft = next.t === "struct" ? next : structAbs(new Map(), false, next, "owned-draft");
   }
-  const fields = new Map(draft.fields);
-  fields.set(
-    key,
+  const write = (current: Abs | undefined) =>
     rest.length === 0
       ? asOwnedNestedDraft(value)
-      : writeOwnedDraftPath(fields.get(key) ?? ownedDraftFromSeed(undefined), rest, value),
-  );
-  return copyStruct(draft, fields);
+      : writeOwnedDraftPath(current ?? ownedDraftFromSeed(undefined), rest, value);
+  const fields = new Map(draft.fields);
+  if (key !== ANY_DRAFT_KEY) {
+    fields.set(key, write(fields.get(key)));
+    return copyStruct(draft, fields);
+  }
+  for (const [name, field] of draft.fields) fields.set(name, joinAbs(field, write(field)));
+  const residual = draft.residual.t === "bottom" ? undefined : draft.residual;
+  return copyStruct(draft, fields, joinAbs(draft.residual, write(residual)), false);
 }
 
 function isStoreVoidReturn(a: Abs): boolean {
@@ -7536,6 +7556,11 @@ interface Completion {
 class FnWalk {
   /** Lexical environment stack (innermost last): name → LocId. */
   private readonly scopes: Map<string, LocId>[] = [];
+  /** `const` bindings of an owned draft's part (`const q = d.quotes[s]`), by binding location. */
+  private readonly draftAliases = new Map<
+    LocId,
+    { readonly root: string; readonly rootLoc: LocId; readonly path: readonly OwnedDraftKey[] }
+  >();
   /** Abstract store for this activation (shared cells with caller for captures). */
   private store: Map<LocId, Abs>;
   /** kind|subject → tier (strongest wins on dedupe). */
@@ -8234,6 +8259,32 @@ class FnWalk {
     return undefined;
   }
 
+  /**
+   * Records `name`, declared with `init` (`constant` when by `const`), as an alias of the owned draft
+   * path `init` reads (`const q = d.quotes[s]`), so a write through it writes that path; forgets
+   * any earlier alias at its location otherwise.
+   */
+  private noteDraftAlias(name: string, init: NormNode, constant: boolean): void {
+    const loc = this.envLoc(name);
+    if (loc === undefined) return;
+    this.draftAliases.delete(loc);
+    if (!constant) return;
+    const path = this.ownedDraftPath(init);
+    const rootLoc = path === null ? undefined : this.envLoc(path.root);
+    if (path === null || rootLoc === undefined) return;
+    if (!flattenAlts(this.store.get(rootLoc) ?? BOTTOM).some(isOwnedDraftStruct)) return;
+    this.draftAliases.set(loc, { root: path.root, rootLoc, path: path.path });
+  }
+
+  /** `ownedDraftAssignPath` with this walk's draft aliases, while their roots are in scope. */
+  private ownedDraftPath(n: NormNode): OwnedDraftPath | null {
+    return ownedDraftAssignPath(n, (name) => {
+      const loc = this.envLoc(name);
+      const alias = loc === undefined ? undefined : this.draftAliases.get(loc);
+      return alias !== undefined && this.envLoc(alias.root) === alias.rootLoc ? alias : undefined;
+    });
+  }
+
   private envGet(name: string): Abs | undefined {
     const loc = this.envLoc(name);
     if (loc === undefined) return undefined;
@@ -8486,6 +8537,8 @@ class FnWalk {
         this.observe(v);
         const initThrown = this.takeExprThrown();
         this.bindPattern(target, v);
+        if (target.kind === "Ident")
+          this.noteDraftAlias(Ident.name(target), init, VarDecl.declKind(n) === "const");
         return this.withExprThrown({ normal: this.cloneState() }, initThrown);
       }
       case "ExprStmt": {
@@ -9918,10 +9971,15 @@ class FnWalk {
     );
   }
 
-  /** Whether every target is a class receiver whose writes this walk admits. */
+  /**
+   * Whether this walk admits writes into these local objects. Linked analysis admits every
+   * local object write on the same alias model as local arrays; generic callable analysis
+   * admits only class receivers outside the native slice.
+   */
   private admitsObjectWritesTo(atoms: readonly Abs[]): boolean {
     return (
       this.admitsNativeLocalObjectWrites() ||
+      this.host.isLinkedAnalysis() ||
       (this.admitsClassReceiverWrites() &&
         atoms.every((atom) => atom.t === "struct" && atom.classMark !== undefined))
     );
@@ -11460,7 +11518,7 @@ class FnWalk {
           ? Ident.name(objectNode)
           : undefined;
     const ownedDraftKey = targetKey;
-    const assignPath = !contextualPropTarget && op === "=" ? ownedDraftAssignPath(target) : null;
+    const assignPath = !contextualPropTarget && op === "=" ? this.ownedDraftPath(target) : null;
     const ownedRootAbs =
       assignPath !== null && assignPath.path.length > 0 ? this.envGet(assignPath.root) : undefined;
     const ownedRootWrite =

@@ -345,7 +345,8 @@ interface ModuleStore {
  * an import local, keyed with `undefined`): an assignment to it or a member of it, a call through it
  * (`box.set(k, v)`, `box[k](v)`, `add(v)` with `add = box.push.bind(box)`) other than a
  * {@link NON_STORING_METHODS} method that is the realm's own on that value (`builtinMethodOf`; on
- * an import local, `unlessBuiltin` leaves it to what the import holds), and a call given it first
+ * an import local, `unlessBuiltin` leaves it to what the import holds) or on a copy such a method
+ * returns (`list.filter(f).map(g)`), and a call given it first
  * (`Object.assign(box, v)`). A local or top-level alias of a module value (`const a = box`,
  * `const { hooks } = CFG`) is that value. The check is syntactic and conservative.
  */
@@ -403,6 +404,14 @@ function forEachModuleStore(
     };
     /** Whether `receiver.method` is the realm's own method of the module value it reads. */
     const builtinMethod = (receiver: NormNode, method: string): boolean | string => {
+      // A realm's own copying array method returns a fresh array: its methods are the realm's.
+      const copied = unwrapAsExpr(receiver);
+      if (Call.is(copied)) {
+        const callee: NormNode = Call.callee(copied);
+        return Member.is(callee) && COPYING_ARRAY_METHODS.has(Member.name(callee))
+          ? builtinMethod(Member.object(callee), Member.name(callee))
+          : false;
+      }
       const path = memberPath(receiver);
       if (path === undefined) return false;
       const [root, ...keys] = path;
@@ -1990,6 +1999,20 @@ export const NON_STORING_METHODS: ReadonlySet<string> = new Set([
   "toString",
   "valueOf",
   "values",
+  "with",
+]);
+
+/** {@link NON_STORING_METHODS} that return a fresh array rather than their receiver or a part of it. */
+const COPYING_ARRAY_METHODS: ReadonlySet<string> = new Set([
+  "concat",
+  "filter",
+  "flat",
+  "flatMap",
+  "map",
+  "slice",
+  "toReversed",
+  "toSorted",
+  "toSpliced",
   "with",
 ]);
 

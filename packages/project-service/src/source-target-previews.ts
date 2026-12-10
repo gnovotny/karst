@@ -862,6 +862,27 @@ export function createSourceTargetPreviewsV1(ports: {
     };
   }
   /**
+   * `files` and a stand-in module for each project module their writes import but neither they nor
+   * the working source hold (`createPartialImportStandInsV1`); `files` itself when none is missing.
+   */
+  function withImportStandIns(
+    call: Call,
+    files: readonly Readonly<Record<string, unknown>>[],
+    workingFiles: readonly { readonly path: string }[],
+  ): readonly Readonly<Record<string, unknown>>[] {
+    const known = new Set(workingFiles.map((file) => file.path));
+    for (const file of files) if (typeof file.path === "string") known.add(file.path);
+    const standIns = call.importStandIns(
+      files.filter(
+        (file): file is { kind: "write"; path: string; source: string } =>
+          file.kind === "write" && typeof file.path === "string" && typeof file.source === "string",
+      ),
+      known,
+    );
+    if (standIns.length === 0) return files;
+    return [...files, ...standIns.map((file) => ({ kind: "write", ...file }))];
+  }
+  /**
    * One source candidate prepared on a step of the call's session and delivered. A candidate that
    * started prepares and delivers even if a newer one arrived meanwhile: the session steps in
    * order, so the newer one paints next. Were it dropped, a file arriving faster than one
@@ -900,9 +921,20 @@ export function createSourceTargetPreviewsV1(ports: {
       if (stylesheet !== undefined)
         call.deliveredProjections.set(stylesheet.destination, stylesheet.sourceId);
     };
+    /** A closed-entry candidate holding stand-ins: no save adopts it (`key`). */
+    let standingIn = false;
     const project =
       partial === undefined
-        ? undefined
+        ? async ({
+            files: workingFiles,
+          }: Parameters<NonNullable<SourceTargetCallSourceStepV1["request"]["project"]>>[0]) => {
+            const files = intent.request.files;
+            if (!Array.isArray(files)) return intent.request;
+            const standIns = withImportStandIns(call, files, workingFiles);
+            if (standIns === files) return intent.request;
+            standingIn = true;
+            return { ...intent.request, files: standIns };
+          }
         : async ({
             basis,
             files: workingFiles,
@@ -1059,32 +1091,21 @@ export function createSourceTargetPreviewsV1(ports: {
               ),
               { kind: "write", path, source: retained.source },
             ];
-            // Modules the call imports but has not written yet stand in for their components.
-            const known = new Set(workingFiles.map((file) => file.path));
-            for (const file of files) if (typeof file.path === "string") known.add(file.path);
-            const standIns = call.importStandIns(
-              files.filter(
-                (file): file is { kind: "write"; path: string; source: string } =>
-                  file.kind === "write" &&
-                  typeof file.path === "string" &&
-                  typeof file.source === "string",
-              ),
-              known,
-            );
-            return {
-              ...partial.request,
-              files: [...files, ...standIns.map((file) => ({ kind: "write", ...file }))],
-            };
+            return { ...partial.request, files: withImportStandIns(call, files, workingFiles) };
           };
     const step: SourceTargetCallSourceStepV1 = {
-      ...(partial === undefined ? { key: intent.key } : {}),
+      // A closed-entry candidate is its input's, so a save of the same input adopts it; one that
+      // holds stand-ins, and a projection, are no save's.
+      get key() {
+        return partial === undefined && !standingIn ? intent.key : undefined;
+      },
       request: {
         attachmentKey: call.attachmentKey,
         ...(intent.basis === undefined ? {} : { basis: intent.basis }),
         adapter: intent.adapter,
         request: intent.request,
         ...(intent.renames === undefined ? {} : { renames: intent.renames }),
-        ...(project === undefined ? {} : { project }),
+        project,
       },
       async consume(prepared, answers) {
         if (prepared.kind === "cancelled") return undefined;

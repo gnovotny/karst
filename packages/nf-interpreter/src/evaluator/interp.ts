@@ -167,17 +167,19 @@ import type { ExposedClosureForm } from "./instance-runtime";
 import type {
   RelaxedAttachmentHooks,
   RelaxedElementScope,
+  RelaxedJsxCondition,
+  RelaxedJsxConditionBranch,
   RelaxedJsxProp,
   RelaxedJsxValue,
   RelaxedProfileOptions,
 } from "./relaxed";
 import {
-  isBooleanExpression,
   relaxedJsxClassSplit,
   relaxedJsxCondition,
   relaxedJsxStyleObjectSplits,
   relaxedJsxStyleSplitIsExact,
   relaxedJsxIsDynamic,
+  type RelaxedJsxMemoCondition,
   type RelaxedJsxPosition,
 } from "./relaxed-jsx-shape";
 import {
@@ -10415,20 +10417,17 @@ export class Interpreter {
         isJsxNode(expr),
       );
     }
-    const condition =
-      position === "attr" || position === "spread" ? undefined : this.jsxCondition(expr, scope);
-    // The compiler decides `scope()` after the condition transform: a memoized
-    // `a && b` with a non-boolean left has become `c() ? b : a`.
-    const rewrittenAnd =
-      condition !== undefined &&
-      expr.kind === "Logical" &&
-      !isBooleanExpression(Logical.left(expr));
+    const shape =
+      position === "attr" || position === "spread"
+        ? undefined
+        : this.jsxConditionShape(expr, scope);
+    const condition = shape === undefined ? undefined : this.jsxCondition(shape, scope);
+    // The compiler decides `scope()` after the condition transform.
     const scoped =
       position === "element-child" &&
-      (rewrittenAnd
-        ? this.jsxCanReturnHydratableChild(Logical.right(expr), scope) ||
-          this.jsxCanReturnHydratableChild(Logical.left(expr), scope)
-        : this.jsxCanReturnHydratableChild(expr, scope));
+      (shape === undefined
+        ? this.jsxCanReturnHydratableChild(expr, scope)
+        : this.jsxConditionHydratable(shape, scope));
     const lifetime = this.mintLifetime();
     return Object.freeze({
       kind: "dynamic" as const,
@@ -10609,21 +10608,11 @@ export class Interpreter {
 
   /**
    * Babel `transformCondition` (`wrapConditionals`): the condition is memoized
-   * only for a dynamic test with a dynamic (tag-checked) branch. Shapes whose
-   * compiled form nests a second memo refuse rather than approximate.
+   * only for a dynamic test with a dynamic (tag-checked) branch. A branch that
+   * memoizes is a nested condition the host builds inline; the one shape whose
+   * compiled form the evaluator does not reproduce (`&&` under `||`) refuses.
    */
-  private jsxCondition(
-    expr: NormNode,
-    scope: Scope,
-  ):
-    | {
-        readonly test: () => unknown;
-        readonly whenTrue: () => unknown;
-        readonly whenFalse: () => unknown;
-      }
-    | undefined {
-    const lifetime = this.mintLifetime();
-    const read = (node: NormNode) => (): unknown => this.relaxedRead(node, scope, lifetime);
+  private jsxConditionShape(expr: NormNode, scope: Scope): RelaxedJsxMemoCondition | undefined {
     const shape = relaxedJsxCondition(
       expr,
       (node) => this.propReadIsMember(node, scope),
@@ -10633,12 +10622,41 @@ export class Interpreter {
     // Program qualification refuses these shapes statically; this stays defensive.
     if (shape.kind === "refused")
       return err("KST_INTERPRETER_EVALUATION_INVALID", shape.detail, shape.node);
-    const whenFalse = shape.whenFalse;
-    return Object.freeze({
-      test: read(shape.test),
-      whenTrue: read(shape.whenTrue),
-      whenFalse: whenFalse === false ? (): unknown => false : read(whenFalse),
-    });
+    return shape;
+  }
+
+  /** The host's condition parts for `shape`, a nested branch as a nested condition. */
+  private jsxCondition(shape: RelaxedJsxMemoCondition, scope: Scope): RelaxedJsxCondition {
+    const lifetime = this.mintLifetime();
+    const part = (branch: NormNode | RelaxedJsxMemoCondition): RelaxedJsxConditionBranch => {
+      if (branch.kind === "memo") return convert(branch);
+      return (): unknown => this.relaxedRead(branch, scope, lifetime);
+    };
+    const convert = (memo: RelaxedJsxMemoCondition): RelaxedJsxCondition => {
+      const whenFalse = memo.whenFalse;
+      return Object.freeze({
+        test: (): unknown => this.relaxedRead(memo.test, scope, lifetime),
+        whenTrue: part(memo.whenTrue),
+        whenFalse: whenFalse === false ? (): unknown => false : part(whenFalse),
+      });
+    };
+    return convert(shape);
+  }
+
+  /**
+   * Babel `canReturnHydratableChild` over the condition-transformed tree: a memoized
+   * non-boolean `a && b` has become `c() ? b : a`, and so has each nested one.
+   */
+  private jsxConditionHydratable(
+    branch: NormNode | RelaxedJsxMemoCondition | false,
+    scope: Scope,
+  ): boolean {
+    if (branch === false) return false;
+    if (branch.kind !== "memo") return this.jsxCanReturnHydratableChild(branch, scope);
+    return (
+      this.jsxConditionHydratable(branch.whenTrue, scope) ||
+      this.jsxConditionHydratable(branch.whenFalse, scope)
+    );
   }
 
   /**

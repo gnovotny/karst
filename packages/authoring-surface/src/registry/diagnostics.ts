@@ -364,7 +364,7 @@ export const DIAGNOSTICS = {
   },
   KST_EXECUTION_PROFILE_UNSUPPORTED: {
     fault: "user",
-    fix: 'Rewrite the construct the `reason` names (see `replacement`), keep one executor directive per module, or add `"use esm"` to the named module unless it is a program module. For an `import()` of a package or a known npm CDN URL, add the package with `dependency_add` and import its name statically; import any other URL statically, which vendors it.',
+    fix: 'Rewrite the construct the row names, in the form its message or `replacement` gives; an interpreted module keeps its live preview while you write it. Add `"use esm"` to the named module only for code with no interpreted form, such as server code that writes Drizzle `` sql`...` ``: a `"use esm"` module shows no live preview until it saves, and each project module it imports on the server needs `"use esm"` too. Keep one executor directive per module; a program module takes no `"use esm"`. For an `import()` of a package or a known npm CDN URL, add the package with `dependency_add` and import its name statically; import any other URL statically, which vendors it.',
     repairId: "choose-supported-execution-profile",
     requires: null, // taught at every posture: NF qualification can refuse at every deployment posture; always teach the selected-profile repair
     meaning:

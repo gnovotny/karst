@@ -3871,7 +3871,13 @@ export function createSourceTargetAuthoringCoordinatorV1(input: {
       if (ended !== null) throw Object.assign(new Error(ended.message), ended);
       const basis = current.basis ?? step.request.basis;
       const pinned = basis === undefined ? {} : { basis };
-      const own: StepContext = { session: current, key: step.key };
+      // The key is read as the candidate is kept: a step's preparation may leave it keyless.
+      const own: StepContext = {
+        session: current,
+        get key() {
+          return step.key;
+        },
+      };
       outcome = isApplicationStep(step)
         ? await withPreparedApplicationWrite(
             { ...step.request, ...pinned },

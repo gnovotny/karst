@@ -2288,17 +2288,12 @@ export function View(props: { y: string }) {
 
 describe("Program JSX condition refusals", () => {
   it.each([
+    { label: "a memoized && condition under ||", body: `{(store.count && <b />) || "none"}` },
     {
-      label: "a memoized condition nested in a conditional branch",
-      body: "{store.count ? store.count > 1 && <b /> : null}",
-      kind: "jsx-condition-in-conditional-branch",
+      label: "a memoized && condition under || in a conditional branch",
+      body: `{store.count ? (store.count > 1 && <b />) || "none" : null}`,
     },
-    {
-      label: "a memoized && condition under ||",
-      body: `{(store.count && <b />) || "none"}`,
-      kind: "jsx-and-condition-under-or",
-    },
-  ])("refuses $label", async ({ body, kind }) => {
+  ])("refuses $label", async ({ body }) => {
     const diagnostics = diagnosticsOf(
       await qualifyProgram(
         `import { store } from "./app";
@@ -2309,96 +2304,72 @@ export function View() { return <div>${body}</div>; }`,
     expect(diagnostics).toEqual([
       expect.objectContaining({
         reason: "unsupported-construct",
-        repair: expect.objectContaining({ params: expect.objectContaining({ kind }) }),
+        repair: expect.objectContaining({
+          params: expect.objectContaining({ kind: "jsx-and-condition-under-or" }),
+        }),
       }),
     ]);
   });
 
-  it("admits the forms the refusal message names", async () => {
-    // KST_EXECUTION_PROFILE_UNSUPPORTED names these rewrites (coded-diagnostic-rows.ts): an inner
-    // condition as `<Show>`, a `? :` chain as `<Switch>`/`<Match>`, `a && <X /> || c` as `a ? <X /> : c`.
+  it("admits a condition nested in a conditional branch, a ? : chain, and the rewrite the refusal names", async () => {
+    // A nested condition compiles to an inline memo in the branch (`transformCondition(…, true)`),
+    // which the evaluator reproduces; KST_EXECUTION_PROFILE_UNSUPPORTED names `a ? <X /> : c` for
+    // `a && <X /> || c` (coded-diagnostic-rows.ts).
     for (const body of [
-      "{store.count ? <Show when={store.count > 1}><b /></Show> : null}",
-      "<Switch fallback={<p />}><Match when={store.count > 1}><b /></Match><Match when={store.count}><i /></Match></Switch>",
+      "{store.count ? (store.count > 1 && <b />) : null}",
+      "{store.count > 1 ? <b /> : store.count ? <i /> : null}",
       `{store.count ? <b /> : "none"}`,
     ]) {
       expect(
         await qualifyProgram(
-          `import { Match, Show, Switch } from "solid-js";
-import { store } from "./app";
+          `import { store } from "./app";
 export function View() { return <div>${body}</div>; }`,
           { live: ["store"] },
         ),
       ).toMatchObject({ ok: true });
     }
-    for (const body of [
-      "{store.count ? (store.count > 1 && <b />) : null}",
-      "{store.count > 1 ? <b /> : store.count ? <i /> : null}",
+  });
+
+  it("admits a namespace-member condition the compiler does not memoize; a shadowing local refuses", async () => {
+    // `@solidjs/babel-plugin` rc.21: a whole `ns.flag` on `import * as ns` is not dynamic, so
+    // `ns.flag && <i /> || <b />` takes no memo. A local `ns` is dynamic: the `&&` memoizes
+    // under `||`, which refuses.
+    const imports = `import * as ns from "kit";\nimport { c } from "kit2";\n`;
+    const andUnderOr = "{ns.flag && <i /> || <b />}";
+    expect(
+      await qualifyProgram(`${imports}export function View() { return <div>${andUnderOr}</div>; }`),
+    ).toMatchObject({ ok: true });
+    for (const view of [
+      `export function View() { const ns = { flag: c() }; return <div>${andUnderOr}</div>; }`,
+      `export function view(ns: { flag: boolean }) { return <div>${andUnderOr}</div>; }`,
     ]) {
-      expect(
-        diagnosticsOf(
-          await qualifyProgram(
-            `import { store } from "./app";
-export function View() { return <div>${body}</div>; }`,
-            { live: ["store"] },
-          ),
-        ),
-      ).toEqual([
+      expect(diagnosticsOf(await qualifyProgram(`${imports}${view}`))).toEqual([
         expect.objectContaining({
           repair: expect.objectContaining({
-            params: expect.objectContaining({ kind: "jsx-condition-in-conditional-branch" }),
+            params: expect.objectContaining({ kind: "jsx-and-condition-under-or" }),
           }),
         }),
       ]);
     }
   });
 
-  it("admits a namespace-member condition the compiler does not memoize; a shadowing local refuses", async () => {
-    // `@solidjs/babel-plugin` rc.21: a whole `ns.flag` on `import * as ns` is not dynamic, so
-    // `ns.flag && <i /> || <b />` and the inner `ns.flag ? … : …` take no memo. A local `ns`
-    // is dynamic: the inner condition memoizes (`_$memo(() => !!ns.flag)`), which refuses.
-    const imports = `import * as ns from "kit";\nimport { c } from "kit2";\n`;
-    const andUnderOr = "{ns.flag && <i /> || <b />}";
-    const inBranch = "{c() ? (ns.flag ? <i /> : <b />) : null}";
-    for (const body of [andUnderOr, inBranch]) {
-      expect(
-        await qualifyProgram(`${imports}export function View() { return <div>${body}</div>; }`),
-      ).toMatchObject({ ok: true });
-    }
-    for (const [body, kind] of [
-      [andUnderOr, "jsx-and-condition-under-or"],
-      [inBranch, "jsx-condition-in-conditional-branch"],
-    ] as const) {
-      for (const view of [
-        `export function View() { const ns = { flag: c() }; return <div>${body}</div>; }`,
-        `export function view(ns: { flag: boolean }) { return <div>${body}</div>; }`,
-      ]) {
-        expect(diagnosticsOf(await qualifyProgram(`${imports}${view}`))).toEqual([
-          expect.objectContaining({
-            repair: expect.objectContaining({ params: expect.objectContaining({ kind }) }),
-          }),
-        ]);
-      }
-    }
-  });
-
   it("classifies a root PropRead by the component's props form", async () => {
-    // `props.n` is a member read (dynamic), so the nested memo refuses; a
+    // `props.n` is a member read (dynamic), so the `&&` memoizes under `||` and refuses; a
     // destructured `n` is a bare local (static), so there is no memo at all.
     const annotated = diagnosticsOf(
       await qualifyProgram(
-        "export function View(props: { n: number }) { return <div>{props.n ? props.n > 1 && <b /> : null}</div>; }",
+        'export function View(props: { n: number }) { return <div>{(props.n && <b />) || "none"}</div>; }',
       ),
     );
     expect(annotated).toEqual([
       expect.objectContaining({
         repair: expect.objectContaining({
-          params: expect.objectContaining({ kind: "jsx-condition-in-conditional-branch" }),
+          params: expect.objectContaining({ kind: "jsx-and-condition-under-or" }),
         }),
       }),
     ]);
     const destructured = await qualifyProgram(
-      "export function View({ n }: { n: number }) { return <div>{n ? n > 1 && <b /> : null}</div>; }",
+      'export function View({ n }: { n: number }) { return <div>{(n && <b />) || "none"}</div>; }',
     );
     expect(destructured.ok).toBe(true);
   });

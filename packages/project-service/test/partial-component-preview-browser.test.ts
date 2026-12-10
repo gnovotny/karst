@@ -284,6 +284,28 @@ export default function App() {
         .poll(() => page.locator("#label").textContent(), { timeout: 60_000 })
         .toBe("Final");
 
+      // The same route, complete in the delta that starts its section file with code before any
+      // component: only the route's own complete preview can paint, through the stand-in.
+      agent.notify({ phase: "start", toolName: "source_edit" }, 108);
+      agent.notify(
+        {
+          phase: "delta",
+          delta:
+            opening(ROUTE.replace("Layout", "Complete layout")) +
+            '"},{"kind":"write","path":"src/sections/Section.tsx","source":"' +
+            append('const rows = ["a", "b"];\n'),
+        },
+        108,
+      );
+      await expect
+        .poll(() => page.locator("#label").textContent(), { timeout: 60_000 })
+        .toBe("Complete layout");
+      expect(await page.locator('[data-karst-stand-in="Section"]').textContent()).toBe("Section");
+      agent.notify({ phase: "cancel" }, 108);
+      await expect
+        .poll(() => page.locator("#label").textContent(), { timeout: 60_000 })
+        .toBe("Final");
+
       // A value imported from an unwritten file gets no stand-in: its step paints nothing.
       const steps: string[] = [];
       const workGlobal = globalThis as typeof globalThis & { __karstWorkSinkV1?: WorkSinkV1 };

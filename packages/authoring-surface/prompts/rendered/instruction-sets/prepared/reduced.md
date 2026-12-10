@@ -12,7 +12,7 @@ The reduced policy: an application chat whose row stores the reduced preset.
 - Policy: `reduced`, role `project`
 - Protocols: `bash`, `patch`, `source-edit`
 - Project facts: starter `empty`
-- Prompt: 41158 bytes, `sha256:3d3496612e7ab39826aa659c595ff2b0fd81ac089312258228d3ab2a2286ab55` (the name of its `.karst/logs/agent-prompts/` file)
+- Prompt: 41185 bytes, `sha256:8bb8e31c6c44177d9368ed2b3b910569a5a23a63064e4d38e18db1e680a576da` (the name of its `.karst/logs/agent-prompts/` file)
 - Tools (28, descriptions and input schemas in [tools.md](../../tools.md); a deferred tool shows its group): [`accept_draft`](../../tools.md#accept_draft), [`app_act`](../../tools.md#app_act), [`app_observe`](../../tools.md#app_observe), [`application_read`](../../tools.md#application_read), [`application_write`](../../tools.md#application_write), [`apply_patch`](../../tools.md#apply_patch), [`ask_questions`](../../tools.md#ask_questions), [`assembly_list`](../../tools.md#assembly_list) (`template-instances`), [`assembly_read`](../../tools.md#assembly_read) (`template-instances`), [`await_program`](../../tools.md#await_program), [`bash`](../../tools.md#bash), [`discard_draft`](../../tools.md#discard_draft), [`explain_diagnostic`](../../tools.md#explain_diagnostic), [`get_guidance`](../../tools.md#get_guidance), [`read_page_context`](../../tools.md#read_page_context), [`read_programs`](../../tools.md#read_programs), [`read_server_failures`](../../tools.md#read_server_failures) (`server-failures`), [`recover_write`](../../tools.md#recover_write), [`reprint`](../../tools.md#reprint) (`reprint`), [`save_program`](../../tools.md#save_program), [`source_edit`](../../tools.md#source_edit), [`source_list`](../../tools.md#source_list), [`source_read`](../../tools.md#source_read), [`source_search`](../../tools.md#source_search), [`template_instance_list`](../../tools.md#template_instance_list) (`template-instances`), [`template_instance_read`](../../tools.md#template_instance_read) (`template-instances`), [`template_read`](../../tools.md#template_read), [`template_search`](../../tools.md#template_search)
 - Declared: 24 tools with [`load_tools`](../../tools.md#load_tools) and [`update_plan`](../../tools.md#update_plan), 51204 bytes; deferred until `load_tools` loads their group: 6 tools in 3 groups, 2966 bytes (measured as [tools.md](../../tools.md) says)
 
@@ -21,7 +21,7 @@ The reduced policy: an application chat whose row stores the reduced preset.
 | `core:identity` | 445 |
 | `core:completion` | 1184 |
 | `core:rendered-evidence` | 968 |
-| `core:building` | 3145 |
+| `core:building` | 3172 |
 | `core:repair` | 1241 |
 | `core:tools` | 154 |
 | `core:programs` | 336 |
@@ -78,7 +78,7 @@ Scaffold, then finish by hand. Scaffold: create with application_write what temp
 
 Check: template_search ran before your first write, and every collection, list page, record page and dashboard an item covers is scaffolded. Example, a class-booking app with its classes table on the home page: one application_write with assembly.create CRUD (collection "classes", its fields, titleField "name", its main part placed at /), then a source edit for the About page the request asks for, with the story it gives, which no item covers.
 
-Write a source edit top-down: each new file the sections import values from, then the page file with its layout and a component tag for each section, then each section's file in page order, then files the page does not use yet. Start each component's markup after a few lines of setup.
+Write a source edit top-down: each file the sections import values from that is new or gains an export, then the page file with its layout and a component tag for each section, then each section's file in page order, then files the page does not use yet. Start each component's markup after a few lines of setup.
 
 State as fact only what the user supplied: names, contact details, prices, metrics, testimonials, certifications, addresses and business claims. Omit a missing fact. Sample records may demonstrate a feature; a sample record the user asked for fills a required field they did not give with a plain example value, such as name@example.com or 0, without asking. Visible copy reads as real product text, with words such as "placeholder", "sample", "demo", "TBD" or "lorem ipsum" only when the user asked for them.
 
