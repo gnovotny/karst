@@ -1212,7 +1212,12 @@ this start serves, or null), `export-status`, `backup-status`, `replay-status` (
   rules. A resumption that finds a request still set throws `InvocationLeakError` and clears it. A
   generator, sync or async, refuses as `unsupported-function-form`: a sync caller resumes it with
   `next()`, so it has no single request. A `using` or `await using` declaration refuses the same
-  way, since its disposal is a suspension the rewrite does not place. Destructuring a package
+  way, since its disposal is a suspension the rewrite does not place. The package rules here govern
+  `@solidjs/web`, `@solidjs/router`, `drizzle-orm` and `drizzle-orm/pg-core`; any other package import
+  publishes unchecked: package code is not rewritten and reads no capability, so an authored callback
+  it runs during the call keeps the caller's request, and one it runs later has none, where a
+  capability read refuses KST_CAPABILITY_USED_OUTSIDE_REQUEST (Node keeps the request that passed
+  it). Destructuring a package
   import, a key named `then`, `catch`, `finally` or a scheduler, and a default holding a package
   import, a scheduler or a promise method refuse as `opaque-callback-boundary`. An object whose
   shape only the run time knows (a literal with a computed key, a spread or `__proto__`,
@@ -1245,7 +1250,7 @@ this start serves, or null), `export-status`, `backup-status`, `replay-status` (
   refuse KST_UNSUPPORTED_SOURCE_FORM). A source pattern whose request context the rewrite cannot
   preserve refuses KST_BROWSER_RUNTIME_REQUEST_CONTEXT_UNSUPPORTED (`rewrite-browser-context-flow`)
   before activation, naming the source module, with `reason` `unsupported-function-form` ·
-  `opaque-callback-boundary` (for example a callback handed to a package import) ·
+  `opaque-callback-boundary` (for example a callback handed to a drizzle import) ·
   `opaque-thenable-boundary` · `unsupported-server-render`. Node admission is unchanged.
 
 ### Pi
@@ -1659,6 +1664,9 @@ this start serves, or null), `export-status`, `backup-status`, `replay-status` (
   had to lower or refuse every statement form; a fallback to the enclosing call for every function, which ran a method a
   job called as the request that created it; and fixing stream callbacks to their creator, which pulled for request B as
   request A.
+- A browser server module imports any package, as on Node, because package code reads no capability and so never needs
+  the request; only a callback a package defers loses it, and refuses on its capability read (Pondr's js-chess-engine was
+  refused). Rejected: an allowlist of packages without callbacks, and admitting only data-only calls.
 - Under `denyPrivateRanges` the agent fetch refuses every redirect, because a page `fetch` follows
   one without showing the target first, and sends a public name unchecked, because nothing here can
   resolve it. Rejected: following and checking `response.url` afterwards (the hop was already sent),

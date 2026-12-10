@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   browserInvocationContextModule,
@@ -32,10 +32,18 @@ type MainModule = {
 };
 
 /** `source` as `app/main.js`, through the browser rewrite unless it is already published bytes. */
-async function loadedModule<T = MainModule>(source: string, published = false): Promise<T> {
+async function loadedModule<T = MainModule>(
+  source: string,
+  published = false,
+  files: Readonly<Record<string, string>> = {},
+): Promise<T> {
   const root = await mkdtemp(join(tmpdir(), "karst-browser-context-"));
   temporary.push(root);
   await mkdir(join(root, "app"));
+  for (const [path, text] of Object.entries(files)) {
+    await mkdir(dirname(join(root, path)), { recursive: true });
+    await writeFile(join(root, path), text);
+  }
   await mkdir(join(root, "__karst", "capabilities"), { recursive: true });
   await writeFile(join(root, "package.json"), '{"type":"module"}\n');
   await writeFile(
@@ -1034,6 +1042,16 @@ export function App() { const value = createAsync(() => orders("a")); return <ma
     expect(module.c).toBe(4);
   });
 
+  it("publishes any other package's imports unchecked, as Node runs them", () => {
+    for (const source of [
+      "import { ai } from 'js-chess-engine'; export async function run(fen) { const res = ai(fen, { level: 2 }); return Object.entries(res.move)[0]; }",
+      "import { EventEmitter } from 'node:events'; export function run() { return new EventEmitter(); }",
+      "import debounce from 'debounce'; export function run(f) { return debounce(() => f(), 10); }",
+      "import * as pkg from 'pkg'; const { load } = pkg; export async function run() { return await load(); }",
+    ])
+      expect(() => browserInvocationContextModule(source, "app/main.js"), source).not.toThrow();
+  });
+
   it("publishes a default that only calls a package function", () => {
     expect(() =>
       browserInvocationContextModule(
@@ -1212,7 +1230,7 @@ export function App() { const value = createAsync(() => orders("a")); return <ma
   it("refuses source forms whose callback or request provenance is unproved", () => {
     const cases = [
       [
-        "import { EventEmitter } from 'node:events'; export function run() { return new EventEmitter(); }",
+        "import { asc } from 'drizzle-orm'; export function run(f) { return asc(() => f()); }",
         "opaque-callback-boundary",
       ],
       [
@@ -1555,6 +1573,43 @@ export function App() { const value = createAsync(() => orders("a")); return <ma
       runtime.withInvocation(USER_B, () => module.make()),
     ]);
     expect([a, b]).toEqual(["A", "B"]);
+  });
+
+  // Pondr's shark-brain.ts calls js-chess-engine with plain data. Package code is not rewritten and
+  // reads no capability: a callback it runs during the call is the caller's, one it runs later has
+  // no request, so a capability read there refuses.
+  it("runs a package's calls of authored callbacks in the calling request, or with none later", async () => {
+    const module = await loadedModule<{
+      data(): number;
+      now(): string;
+      later(): Promise<string>;
+    }>(
+      `
+      import { twice, callNow, callLater } from "fake-pkg";
+      import { currentUser } from "../__karst/capabilities/auth.js";
+      export function data() { return twice(21); }
+      export function now() { return callNow(() => currentUser()); }
+      export async function later() {
+        try { return await callLater(() => currentUser()); } catch (error) { return error.code; }
+      }
+    `,
+      false,
+      {
+        "node_modules/fake-pkg/package.json": '{"type":"module","main":"index.js"}',
+        "node_modules/fake-pkg/index.js": `
+          export const twice = (n) => n * 2;
+          export const callNow = (f) => f();
+          export const callLater = (f) =>
+            new Promise((resolve, reject) => setTimeout(() => { try { resolve(f()); } catch (error) { reject(error); } }, 0));
+        `,
+      },
+    );
+    const runtime = await loadedRuntime();
+    expect(runtime.withInvocation(USER_A, () => module.data())).toBe(42);
+    expect(runtime.withInvocation(USER_A, () => module.now())).toBe("A");
+    expect(await runtime.withInvocation(USER_A, () => module.later())).toBe(
+      "KST_CAPABILITY_USED_OUTSIDE_REQUEST",
+    );
   });
 
   it("borrows no request: a job runs a stored method with none, a default's callback in the caller's", async () => {

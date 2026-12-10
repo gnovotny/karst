@@ -313,7 +313,18 @@ function inlineSchedulerCallbacks(file: ts.SourceFile): ReadonlySet<ts.Node> {
   return found;
 }
 
-/** The only external call forms with a browser request handoff in this cut. */
+/**
+ * Packages whose calls the boundary checks below govern: Solid's and the Router's server APIs, and
+ * drizzle, whose queries run through the database capability when awaited.
+ */
+const CHECKED_PACKAGES: ReadonlySet<string> = new Set([
+  "@solidjs/web",
+  "@solidjs/router",
+  "drizzle-orm",
+  "drizzle-orm/pg-core",
+]);
+
+/** The package, scheduler and thenable boundary checks of a browser server module. */
 function inspectExternalBoundary(
   file: ts.SourceFile,
   outputPath: string,
@@ -348,22 +359,11 @@ function inspectExternalBoundary(
       }
       continue;
     }
-    // `karst/catalog/logic` is synchronous and pure (`catalog/test/logic-purity.test.ts`): it keeps
-    // no callback, so a call into it runs inside the caller's frame.
-    if (
-      ![
-        "@solidjs/web",
-        "@solidjs/router",
-        "drizzle-orm",
-        "drizzle-orm/pg-core",
-        "karst/catalog/logic",
-      ].includes(specifier)
-    ) {
-      refuse(
-        "opaque-callback-boundary",
-        `package ${JSON.stringify(specifier)} has no request handoff, so its callbacks would run outside the request`,
-      );
-    }
+    // Any other package is not rewritten and reads no capability, as on Node: an authored
+    // callback it runs during the call keeps the caller's request (the frame enters the current
+    // one), and one it runs later has none, so a capability read there refuses
+    // KST_CAPABILITY_USED_OUTSIDE_REQUEST. Only these have rules of their own below.
+    if (!CHECKED_PACKAGES.has(specifier)) continue;
     const bindings = statement.importClause?.namedBindings;
     if (statement.importClause?.name !== undefined) {
       imports.set(statement.importClause.name.text, { specifier, imported: "default" });
