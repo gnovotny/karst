@@ -1,0 +1,52 @@
+{
+ "trial": "bab75f hand-written.stargazing.1 frame 1867",
+ "request": {
+  "files": [
+   {
+    "kind": "replace",
+    "path": "src/app-config.ts",
+    "replacements": [
+     {
+      "oldText": "export const app: AppConfig = {};",
+      "newText": "export const app: AppConfig = { navLayout: \"header\" };"
+     }
+    ]
+   },
+   {
+    "kind": "replace",
+    "path": "src/routes/index.tsx",
+    "replacements": [
+     {
+      "oldText": "Join the next observing night",
+      "newText": "Join our next night",
+      "replaceAll": true
+     }
+    ]
+   },
+   {
+    "kind": "replace",
+    "path": "src/app.css",
+    "replacements": [
+     {
+      "oldText": "@import \"karst/catalog/theme.css\";",
+      "newText": "@import \"karst/catalog/theme.css\";\n\n/* Keep the shared site navigation in view while visitors browse. */\nheader { position: sticky; top: 0; z-index: 50; }"
+     }
+    ]
+   }
+  ]
+ },
+ "draft": [
+  {
+   "path": "src/app-config.ts",
+   "source": "import type { AppConfig } from \"karst/catalog\";\n\nexport const app: AppConfig = {\n  name: \"Acme Observatory\",\n  description: \"Join a friendly Bristol community stargazing club for practical, welcoming nights under the stars.\",\n  navLayout: \"header\",\n};\n"
+  },
+  {
+   "path": "src/app.css",
+   "source": "@import \"tailwindcss\";\n@import \"karst/catalog/theme.css\";\n"
+  },
+  {
+   "path": "src/routes/index.tsx",
+   "source": "import { Button } from \"karst/catalog\";\n\nexport default function Home() {\n  return <main class=\"min-h-screen bg-background text-foreground\">\n    <section class=\"mx-auto max-w-6xl px-6 py-20 md:py-28\">\n      <p class=\"mb-5 font-semibold uppercase tracking-[0.2em] text-primary\">Bristol · Community astronomy</p>\n      <h1 class=\"max-w-3xl text-5xl font-bold tracking-tight md:text-7xl\">The night sky is better together.</h1>\n      <p class=\"mt-6 max-w-2xl text-lg text-muted-foreground\">Curious about the stars? Acme Observatory is a friendly community stargazing club for practical astronomy, shared discoveries and evenings under the Bristol sky.</p>\n      <div class=\"mt-8 flex flex-wrap gap-4\"><a href=\"#events\"><Button>Join the next observing night</Button></a><a class=\"rounded-md border border-border px-5 py-2.5\" href=\"#membership\">How membership works</a></div>\n    </section>\n    <section id=\"events\" class=\"border-y border-border bg-card\"><div class=\"mx-auto max-w-6xl px-6 py-14\"><p class=\"text-sm font-semibold uppercase tracking-widest text-primary\">Look up with us</p><h2 class=\"mt-2 text-3xl font-bold\">Upcoming observing nights</h2><p class=\"mt-3 text-muted-foreground\">Dates and plans are announced here. Check back for the next clear-sky gathering.</p>\n      <div class=\"mt-8 grid gap-4 md:grid-cols-2\"><article class=\"rounded-xl border border-border bg-background p-6\"><p class=\"text-primary font-semibold\">Next date to be announced</p><h3 class=\"mt-2 text-xl font-bold\">Moon & planets</h3><p class=\"mt-2 text-muted-foreground\">Bring your curiosity; we’ll share telescopes and help you find your way around the night sky.</p></article><article class=\"rounded-xl border border-border bg-background p-6\"><p class=\"text-primary font-semibold\">Next date to be announced</p><h3 class=\"mt-2 text-xl font-bold\">Deep-sky evening</h3><p class=\"mt-2 text-muted-foreground\">Explore star clusters and distant galaxies together, weather permitting.</p></article></div><p class=\"mt-6 text-sm text-muted-foreground\">Meeting place: [Add observing venue and meeting instructions]</p>\n    </div></section>\n    <section id=\"membership\" class=\"mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-2\"><div><p class=\"font-semibold uppercase tracking-widest text-primary\">A club for the curious</p><h2 class=\"mt-2 text-3xl font-bold\">No telescope required.</h2><p class=\"mt-4 leading-7 text-muted-foreground\">We’re a welcoming community for beginners and experienced observers alike. Learn the constellations, try observing equipment and enjoy practical, friendly science together.</p></div><div class=\"rounded-xl border border-border bg-card p-7\"><h3 class=\"text-xl font-bold\">Come along and see</h3><p class=\"mt-3 text-muted-foreground\">Start by joining an observing night. Membership details and any fees: [Add membership information].</p><a class=\"mt-5 inline-block font-semibold text-primary underline\" href=\"/contact\">Ask us about joining →</a></div></section>\n    <footer class=\"border-t border-border\"><div class=\"mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-6 py-8 text-sm text-muted-foreground\"><span>Acme Observatory · Bristol</span><a class=\"text-primary underline\" href=\"/contact\">Contact the club</a></div></footer>\n  </main>;\n}\n"
+  }
+ ]
+}

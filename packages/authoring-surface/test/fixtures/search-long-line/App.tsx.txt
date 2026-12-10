@@ -1,0 +1,50 @@
+import { create, find, update } from "karst/db";
+import { collection } from "karst/db";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { createMemo, createSignal, For, Loading } from "solid-js";
+import { withLiveRefresh } from "karst/reactive-data";
+import "./App.css";
+
+export const records = collection("workspace_records", {
+  kind: { type: "text", required: true },
+  name: { type: "text", required: true },
+  data: { type: "text", required: true },
+});
+
+async function listRecords() {
+  "use server";
+  return find({ collection: "workspace_records", select: { id: true, kind: true, name: true, data: true }, limit: null });
+}
+async function saveRecord(kind: string, name: string, data: string) {
+  "use server";
+  if (!kind.trim() || !name.trim()) throw new Error("Enter a name.");
+  const found = await find({ collection: "workspace_records", where: { name: { equals: name }, kind: { equals: kind } }, select: { id: true }, limit: 1 });
+  if (found.length) await update({ collection: "workspace_records", id: found[0].id, data: { data } });
+  else await create({ collection: "workspace_records", data: { kind, name, data } });
+  return true;
+}
+const recordsQuery = withLiveRefresh(query(listRecords, "workspace-records"));
+export const save = action(saveRecord);
+
+function Workspace() {
+  const rows = createMemo(() => recordsQuery());
+  const runSave = useAction(save);
+  const [kind, setKind] = createSignal("location");
+  const [name, setName] = createSignal("");
+  const [data, setData] = createSignal("");
+  const [search, setSearch] = createSignal("");
+  const [filter, setFilter] = createSignal("all");
+  const [message, setMessage] = createSignal("");
+  async function submit() {
+    try { await runSave(kind(), name(), data()); setName(""); setData(""); setMessage("Saved durably."); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Save failed."); }
+  }
+  function exportCsv() {
+    const escaped = (value: string | null) => `"${(value ?? "").replaceAll('"', '""')}"`;
+    const content = ["kind,name,data", ...rows().filter(row => (filter() === "all" || row.kind === filter()) && `${row.name ?? ""} ${row.data ?? ""}`.toLowerCase().includes(search().toLowerCase())).map(row => [row.kind, row.name, row.data].map(escaped).join(","))].join("\n");
+    const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([content], { type: "text/csv" })); link.download = "workspace-bookings.csv"; link.click(); URL.revokeObjectURL(link.href);
+  }
+  return <main class="min-h-screen bg-slate-50 text-slate-900"><header class="bg-slate-950 px-8 py-6 text-white"><p class="text-sm uppercase tracking-[0.25em] text-cyan-300">Shared workspace</p><h1 class="mt-2 text-3xl font-bold">Room & resource planner</h1></header><div class="mx-auto grid max-w-7xl gap-6 p-6 lg:grid-cols-[320px_1fr]"><section class="h-fit rounded-2xl bg-white p-5 shadow"><h2 class="text-xl font-semibold">Add workspace data</h2><p class="mt-1 text-sm text-slate-500">Resources, members and bookings are saved on the server.</p><label class="mt-5 block text-sm font-medium">Record type<select class="mt-1 w-full rounded-lg border p-2" value={kind()} onChange={event => setKind(event.currentTarget.value)}><option value="location">Location</option><option value="room">Room</option><option value="equipment">Equipment pool</option><option value="member">Member</option><option value="booking">Booking</option><option value="history">Change history</option></select></label><label class="mt-3 block text-sm font-medium">Name<input class="mt-1 w-full rounded-lg border p-2" value={name()} onInput={event => setName(event.currentTarget.value)} placeholder="Name" /></label><label class="mt-3 block text-sm font-medium">Details / booking data<textarea class="mt-1 min-h-28 w-full rounded-lg border p-2" value={data()} onInput={event => setData(event.currentTarget.value)} placeholder="For a booking: member, room, equipment quantities, start/end, timezone, state, recurrence end date" /></label><button class="mt-4 w-full rounded-lg bg-cyan-700 p-3 font-semibold text-white hover:bg-cyan-800" onClick={submit}>Save record</button><p role="status" class="mt-3 text-sm">{message()}</p></section><section class="space-y-6"><div class="grid gap-4 sm:grid-cols-3"><Metric label="Locations" value={rows().filter(row => row.kind === "location").length} /><Metric label="Rooms" value={rows().filter(row => row.kind === "room").length} /><Metric label="Bookings" value={rows().filter(row => row.kind === "booking").length} /></div><div class="rounded-2xl bg-white p-5 shadow"><div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-xl font-semibold">Bookings & workspace</h2><p class="text-sm text-slate-500">Search records and filter by type.</p></div><button class="rounded-lg border px-4 py-2 text-sm font-semibold" onClick={exportCsv}>Export filtered CSV</button></div><div class="mt-4 flex flex-wrap gap-3"><input aria-label="Search members and resources" class="min-w-52 flex-1 rounded-lg border p-2" placeholder="Search members and resources" value={search()} onInput={event => setSearch(event.currentTarget.value)} /><select aria-label="Filter by type" class="rounded-lg border p-2" value={filter()} onChange={event => setFilter(event.currentTarget.value)}><option value="all">All types</option><option value="booking">Bookings</option><option value="location">Locations</option><option value="room">Rooms</option><option value="equipment">Equipment</option><option value="member">Members</option><option value="history">History</option></select></div><Loading fallback={<p class="p-6">Loading saved workspace…</p>}><div class="mt-4 divide-y"> <For each={rows().filter(row => (filter() === "all" || row.kind === filter()) && `${row.name ?? ""} ${row.data ?? ""}`.toLowerCase().includes(search().toLowerCase()))} fallback={<p class="py-8 text-center text-slate-500">No matching records yet.</p>}>{row => <article class="flex flex-wrap items-start justify-between gap-3 py-4"><div><div class="flex items-center gap-2"><h3 class="font-semibold">{row.name ?? "Untitled"}</h3><span class="rounded-full bg-cyan-50 px-2 py-1 text-xs text-cyan-800">{row.kind ?? "item"}</span></div><p class="mt-1 whitespace-pre-wrap text-sm text-slate-600">{row.data ?? ""}</p></div>{row.kind === "booking" && <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">Booking</span>}</article>}</For></div></Loading></div><div class="rounded-2xl bg-white p-5 shadow"><h2 class="text-xl font-semibold">Weekly calendar</h2><p class="mt-1 text-sm text-slate-500">Use booking details to record local start/end time and an IANA timezone (for example Europe/London).</p><div class="mt-4 grid grid-cols-7 gap-2">{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day => <div class="min-h-24 rounded-xl bg-slate-50 p-3"><p class="text-xs font-semibold text-slate-500">{day}</p><For each={rows().filter(row => row.kind === "booking" && row.data.includes(day))}>{row => <p class="mt-2 truncate rounded bg-cyan-100 p-2 text-xs">{row.name}</p>}</For></div>)}</div></div></section></div></main>;
+}
+function Metric(props: { label: string; value: number }) { return <div class="rounded-2xl bg-white p-5 shadow"><p class="text-sm text-slate-500">{props.label}</p><p class="mt-2 text-3xl font-bold">{props.value}</p></div>; }
+export const routes = defineRoutes([{ path: "/", component: Workspace }]);

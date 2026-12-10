@@ -1,0 +1,6 @@
+[
+ ["agent:state-backing", "project-service/src/atomic-store\\.ts"],
+ ["agent:adapter", "project-service/src/project-source-target\\.ts"],
+ ["agent:mcp", "project-service/src/(source-target-tool-host|agent-server|mcp-framing|mcp-socket|mcp-server-module)\\.ts|authoring-surface/src/(source-target-tools|mcp-server-for-surface)\\.ts|@modelcontextprotocol/"],
+ ["agent:coordinator", "project-service/src/source-target-authoring\\.ts"]
+]

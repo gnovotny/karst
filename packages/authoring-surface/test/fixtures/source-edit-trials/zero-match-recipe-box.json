@@ -1,0 +1,35 @@
+{
+ "trial": "6cf4c5 ask-first.recipe-box.1 frame 2522",
+ "request": {
+  "files": [
+   {
+    "kind": "replace",
+    "path": "src/routes/index.tsx",
+    "replacements": [
+     {
+      "oldText": "import { A } from \"@solidjs/router\";\n\n",
+      "newText": ""
+     },
+     {
+      "oldText": "<A",
+      "newText": "<a",
+      "replaceAll": true,
+      "expectedMatches": 4
+     },
+     {
+      "oldText": "</A>",
+      "newText": "</a>",
+      "replaceAll": true,
+      "expectedMatches": 4
+     }
+    ]
+   }
+  ]
+ },
+ "draft": [
+  {
+   "path": "src/routes/index.tsx",
+   "source": "import { A } from \"@solidjs/router\";\n\nexport default function Home() {\n  return <main class=\"mx-auto max-w-4xl space-y-6 p-8\"><header><p class=\"text-sm font-medium uppercase tracking-widest text-muted-foreground\">Your kitchen notebook</p><h1 class=\"mt-2 text-4xl font-semibold\">Recipe box</h1><p class=\"mt-3 text-muted-foreground\">Keep your recipes and the ingredients they call for in one place.</p></header><nav class=\"flex gap-4\"><a class=\"rounded-md bg-primary px-4 py-2 text-primary-foreground\" href=\"/recipes\">Browse recipes</a><a class=\"rounded-md border border-border px-4 py-2\" href=\"/ingredients\">Browse ingredients</a></nav><section class=\"grid gap-4 sm:grid-cols-2\"><a class=\"rounded-xl border border-border p-5 hover:bg-muted\" href=\"/recipes\"><h2 class=\"text-xl font-semibold\">Recipes</h2><p class=\"mt-2 text-muted-foreground\">Open a recipe to see its steps.</p></a><a class=\"rounded-xl border border-border p-5 hover:bg-muted\" href=\"/ingredients\"><h2 class=\"text-xl font-semibold\">Ingredients</h2><p class=\"mt-2 text-muted-foreground\">Explore ingredients used across your recipes.</p></a></section></main>;\n}\n"
+  }
+ ]
+}

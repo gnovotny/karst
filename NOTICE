@@ -1,0 +1,11 @@
+Karst
+Copyright 2026 The Karst Authors
+
+Karst is licensed under the GNU Affero General Public License v3.0 only
+(LICENSE). packages/browser-runtime/src/node/ is a fork of HeyPuter/node-worker,
+also AGPL-3.0-only; its original notice and provenance are in the LICENSE and
+PROVENANCE.md in that directory.
+
+Third-party code copied or adapted into this repository, and the packages that
+built artifacts redistribute, are listed with their licenses in
+docs/THIRD-PARTY-LICENSES.md.

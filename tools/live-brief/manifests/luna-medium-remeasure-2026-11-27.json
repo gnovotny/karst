@@ -1,0 +1,44 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-27",
+  "question": "luna medium, all briefs and arms, at main 29657c4c7c9620f55107f75be15d1d24c5792aeb, after the 2026-11-27 merges: a relationship slot takes the link's name; batch-order refusals give the order that saves; Dashboard without counts type-checks, where shorthand accepted, route-taken refusal gives the move; app.update navLayout; app_observe reports errors an app's error boundary caught; the audit waits while main is aria-busy. Compare with the 2026-11-27 luna medium sweep cell (14 of 21 ok at 04feea739). [HUMAN 2026-11-27] chose this run. Read per trial: ok, refusals by code and recovery, hand edits, navLayout set on public sites (cafe-menu, class-booking), KST_ERROR_BOUNDARY_CAUGHT notices, type-error hint fires. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Descriptive, no thresholds.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "29657c4c7c9620f55107f75be15d1d24c5792aeb"
+    },
+    {
+      "id": "hand-written",
+      "ref": "29657c4c7c9620f55107f75be15d1d24c5792aeb",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    },
+    {
+      "id": "templates-first",
+      "ref": "29657c4c7c9620f55107f75be15d1d24c5792aeb",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo",
+    "tracker",
+    "support-dashboard",
+    "class-booking",
+    "kanban",
+    "cafe-menu"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1129,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds, the follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

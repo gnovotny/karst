@@ -1,0 +1,55 @@
+import { GET } from "@solidjs/web/server-functions";
+import { create, find, remove, update } from "karst/db";
+
+export const listProjects = GET(async () => {
+  "use server";
+  return find({ collection: "projects", select: { id: true, name: true }, sort: [{ name: "asc" }], limit: null });
+});
+
+export const listTasks = GET(async () => {
+  "use server";
+  return find({ collection: "tasks", select: { id: true, projectId: true, title: true, notes: true, priority: true, dueDate: true, done: true }, sort: [{ title: "asc" }], limit: null });
+});
+
+export async function addProject(name: string) {
+  "use server";
+  const value = name.trim();
+  if (!value) throw new Error("Enter a project name.");
+  return create({ collection: "projects", data: { name: value }, select: { id: true } });
+}
+
+export async function renameProject(id: string, name: string) {
+  "use server";
+  const value = name.trim();
+  if (!value) throw new Error("Enter a project name.");
+  await update({ collection: "projects", id, data: { name: value } });
+  return true;
+}
+
+export async function addTask(projectId: string, title: string, notes: string, priority: "low" | "medium" | "high", dueDate: string) {
+  "use server";
+  const value = title.trim();
+  if (!value) throw new Error("Enter a task title.");
+  await create({ collection: "tasks", data: { projectId, title: value, notes, priority, dueDate: dueDate || null } });
+  return true;
+}
+
+export async function editTask(id: string, title: string, notes: string, priority: "low" | "medium" | "high", dueDate: string) {
+  "use server";
+  const value = title.trim();
+  if (!value) throw new Error("Enter a task title.");
+  await update({ collection: "tasks", id, data: { title: value, notes, priority, dueDate: dueDate || null } });
+  return true;
+}
+
+export async function setTaskDone(id: string, done: boolean) {
+  "use server";
+  await update({ collection: "tasks", id, data: { done } });
+  return true;
+}
+
+export async function deleteTask(id: string) {
+  "use server";
+  await remove({ collection: "tasks", id });
+  return true;
+}

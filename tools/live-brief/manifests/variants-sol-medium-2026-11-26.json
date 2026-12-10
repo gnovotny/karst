@@ -1,0 +1,40 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "The instruction sets on sol medium at main 2e4eac29f5c5adabe659594fc70e297e0e14da7a. Each arm is read against its own purpose, never ranked [HUMAN 2026-11-25]: hand-written for text-edit misses (refused and drafted source edits, parse errors, noCollection, ok); templates-first for hand edits where a template serves (handEdits, editedScaffold) and scaffold coverage; default as the reference. Descriptive, no thresholds. Invalid trials are not counted.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6.1-sol",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "2e4eac29f5c5adabe659594fc70e297e0e14da7a"
+    },
+    {
+      "id": "hand-written",
+      "ref": "2e4eac29f5c5adabe659594fc70e297e0e14da7a",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    },
+    {
+      "id": "templates-first",
+      "ref": "2e4eac29f5c5adabe659594fc70e297e0e14da7a",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo",
+    "tracker"
+  ],
+  "repetitions": 2,
+  "orderSeed": 1126,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds, the follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

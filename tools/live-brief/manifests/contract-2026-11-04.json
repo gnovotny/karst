@@ -1,0 +1,34 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-04",
+  "question": "Does the prompt contract of 793443d32 improve first results on the same briefs and model, with both arms on one tree and Pi 1.5.0?",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "contract-off",
+      "ref": "d837d36692bd8d9df3cefc7aca32642fc4f33b0a"
+    },
+    {
+      "id": "contract-on",
+      "ref": "e4b750a155702f70c46d0ea3ec9e9edc685f7e0d"
+    }
+  ],
+  "briefs": [
+    "todo",
+    "tracker",
+    "customers-orders",
+    "stargazing",
+    "bakery",
+    "editorial"
+  ],
+  "repetitions": 1,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

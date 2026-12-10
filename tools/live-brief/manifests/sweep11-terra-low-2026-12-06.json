@@ -1,0 +1,31 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-12-06",
+  "question": "Sweep11 (small), terra low on default at b8fada0eda4a6fb77ecb6a2e2538bfd4664d4649 (main with the reviewed table-rows merge). First live check of the 2026-12-05 app-tool changes: compact app_observe/app_act results, address refusals, no template read notice, the 32 KiB cap, named steps, quiet dialogs, the short template edit notice and per-template refusal, server code fault reporting, table and list rows. Six briefs, one repetition. Read ok and the refused-write rate per brief against sweep10's same cells, refusals by code, app tool calls and their result sizes, notices and whether the model followed them. Descriptive, no thresholds; arms never ranked [HUMAN 2026-11-25].",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6.1-terra",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "b8fada0eda4a6fb77ecb6a2e2538bfd4664d4649"
+    }
+  ],
+  "briefs": [
+    "todo",
+    "customers-orders",
+    "kanban",
+    "plant-stock",
+    "class-booking",
+    "support-dashboard"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1206,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

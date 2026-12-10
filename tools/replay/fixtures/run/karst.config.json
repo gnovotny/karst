@@ -1,0 +1,4 @@
+{
+  "data": { "database": { "kind": "sqlite" } },
+  "authoring": { "nativeFilesystem": true }
+}

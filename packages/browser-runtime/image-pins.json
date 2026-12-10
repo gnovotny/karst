@@ -1,0 +1,86 @@
+{
+  "$comment": "Browser runtime image. Build-time provenance pins verify downloaded artifacts and reviewed SDK overlay before assembly. Runtime deployment selects immutable image versions and URLs without repeating content hashes.",
+  "npm": {
+    "@sqlite.org/sqlite-wasm": {
+      "version": "3.54.1-build1",
+      "url": "https://registry.npmjs.org/@sqlite.org/sqlite-wasm/-/sqlite-wasm-3.54.1-build1.tgz",
+      "integrity": "sha512-foW427VBLJ3G87bsnvQTZCc9zYe0Fq1wH0pz1I6BlKLKXcArIAyTkHtq0iT2llmhcMQt9T/p6l5PpQQh+6O8uQ==",
+      "license": "Apache-2.0"
+    },
+    "@electric-sql/pglite": {
+      "version": "0.5.13",
+      "url": "https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.5.13.tgz",
+      "integrity": "sha512-4rZuxK1k07w6sSpJzjMri0B9+HuXuC7V9pxVB51pR0T9KPqXg6TD0mdaEwBA9rkcL4jdht4tGDf/wYzAiGhT7g==",
+      "license": "Apache-2.0"
+    },
+    "@tailwindcss/oxide-wasm32-wasi": {
+      "version": "4.3.2",
+      "url": "https://registry.npmjs.org/@tailwindcss/oxide-wasm32-wasi/-/oxide-wasm32-wasi-4.3.2.tgz",
+      "integrity": "sha512-4ec2Z/LOmRsAgU23CS4xeJfcJlmRg94A/XrbGRCF1gyU/zdDfRLYDVsS+ynSZCmGNxQ1jQriQOKMQeQxBA3Isw==",
+      "license": "MIT"
+    },
+    "chokidar": {
+      "version": "5.0.0",
+      "url": "https://registry.npmjs.org/chokidar/-/chokidar-5.0.0.tgz",
+      "integrity": "sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==",
+      "license": "MIT"
+    },
+    "readdirp": {
+      "version": "5.1.1",
+      "url": "https://registry.npmjs.org/readdirp/-/readdirp-5.1.1.tgz",
+      "integrity": "sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==",
+      "license": "MIT"
+    },
+    "lightningcss-wasm": {
+      "version": "1.32.0",
+      "url": "https://registry.npmjs.org/lightningcss-wasm/-/lightningcss-wasm-1.32.0.tgz",
+      "integrity": "sha512-SteAkCtRuSCDYPGHKhLV/dDs5Bk+7I4QUxWxfk4xwsTI1rQk8MQyYtpGcd3NECsUGzK0q2/KqoVS+YHCqKHUTQ==",
+      "license": "MPL-2.0"
+    },
+    "esbuild-wasm": {
+      "version": "0.28.1",
+      "url": "https://registry.npmjs.org/esbuild-wasm/-/esbuild-wasm-0.28.1.tgz",
+      "integrity": "sha512-p/GD4E8oYRjg3kjdKrnMb0s4PzXgJF42e0MF4H0+ACyK/kIlFRp3e0fzOleIG+wBBm6MM3XQrbpe7soEA+vJIA==",
+      "license": "MIT"
+    },
+    "fzstd": {
+      "version": "0.1.1",
+      "url": "https://registry.npmjs.org/fzstd/-/fzstd-0.1.1.tgz",
+      "integrity": "sha512-dkuVSOKKwh3eas5VkJy1AW1vFpet8TA/fGmVA5krThl8YcOVE/8ZIoEA1+U1vEn5ckxxhLirSdY837azmbaNHA==",
+      "license": "MIT"
+    },
+    "fflate": {
+      "version": "0.8.3",
+      "url": "https://registry.npmjs.org/fflate/-/fflate-0.8.3.tgz",
+      "integrity": "sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==",
+      "license": "MIT"
+    }
+  },
+  "export": {
+    "@solidjs/signals": {
+      "version": "2.0.5",
+      "url": "https://registry.npmjs.org/@solidjs/signals/-/signals-2.0.5.tgz",
+      "integrity": "sha512-oiqlo1pQYs6YjXqmdHv7Iw8K8LPUeez0JHrLCViZg7JfPGyF+0yTjPLoI9tsW6GIla6dPwFuVX+1ChSWpuGugQ==",
+      "license": "MIT"
+    },
+    "filesystem-routing": {
+      "version": "0.5.0",
+      "url": "https://registry.npmjs.org/filesystem-routing/-/filesystem-routing-0.5.0.tgz",
+      "integrity": "sha512-TT4Ex5Kw4YfzhSWig58buCIp2Bd2JmkUaexlxV6COdYF248b4wNtKNtB4Gym8kUBEpcq5AKM+Xv4k44ZS81kug==",
+      "license": "MIT"
+    },
+    "radix3": {
+      "version": "1.1.2",
+      "url": "https://registry.npmjs.org/radix3/-/radix3-1.1.2.tgz",
+      "integrity": "sha512-b484I/7b8rDEdSDKckSSBA8knMpcdsXudlE/LNL639wFoHKwLbEkQFZHWEYwDC0wa0FKUcCY+GAF73Z7wxNVFA==",
+      "license": "MIT"
+    }
+  },
+  "epoxy": {
+    "package": "@mercuryworkshop/epoxy-tls",
+    "version": "3.0.0-alpha.5",
+    "url": "https://registry.npmjs.org/@mercuryworkshop/epoxy-tls/-/epoxy-tls-3.0.0-alpha.5.tgz",
+    "integrity": "sha512-VWb+ATp9Vk/u5lZ/fYRGaDQe/WelMjSoL77magABAJiBqujjbIJHp+dCwB4sk/yIeM1cR1WudP1rQcCa3633CQ==",
+    "license": "MIT"
+  }
+}

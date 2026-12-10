@@ -1,0 +1,755 @@
+{
+  "stargazing": {
+    "prompt": "Build a concise marketing site for Acme Observatory, a community stargazing club in Bristol. Use a dark navy palette, a bright amber accent, an events section, and a friendly call to action to join the next observing night.",
+    "answer": "Use a welcoming, practical science-club direction with clear event discovery. Include upcoming observing nights grouped by date, a short club introduction, membership information, and a contact page. Keep any unsupplied venue or contact details as clearly editable placeholders rather than facts.",
+    "followUps": [
+      {
+        "prompt": "Make the site header stay visible at the top while scrolling, and change the main call to action to \"Join our next night\".",
+        "expect": "Join our next night"
+      }
+    ]
+  },
+  "bakery": {
+    "prompt": "Build the website for Crumb & Crust, an independent sourdough bakery at 14 Cheapside, Bristol BS2 8JD, open Wednesday to Sunday 8am-3pm. It sells a small daily menu: country sourdough loaf £5.00, seeded rye £5.50, cardamom bun £3.20, and a seasonal fruit tart £4.50. The audience is local neighbours and weekend visitors; the site should drive them to see today's menu and visit the shop, with a secondary action to order a celebration cake by email at hello@crumbandcrust.test. Include a short story about the bakers and their slow fermentation. The feel is warm, handmade and unfussy, on a light background. No brand assets exist, so choose fitting typography and photography. Placeholder content is fine where I have not given details.",
+    "answer": "Build it as described. Keep the menu and opening hours easy to update, and use clearly editable placeholders for anything I did not supply.",
+    "followUps": [
+      {
+        "prompt": "The country sourdough loaf now costs £5.20. Please update the price on the site.",
+        "expect": "5.20",
+        "confirmData": true
+      }
+    ]
+  },
+  "editorial": {
+    "prompt": "Create a site for Field Notes, an independent online magazine about urban ecology in Manchester. It publishes long-form stories by a small group of writers, organised into sections such as Birds, Green Spaces and Waterways. Readers browse sections at /stories?section=<slug>, read stories at /stories/<slug>, explore an author's other work, and sign up to a monthly newsletter.",
+    "answer": "The tone is thoughtful and literary, with generous reading typography and strong photography. Start with six sample stories across the three sections and three authors. Include a story titled Canal Wildlife at /stories/canal-wildlife in Waterways. Placeholder content is fine, but do not invent quotes from real people.",
+    "followUps": [
+      {
+        "prompt": "Add a new section called Brookwatch, move Canal Wildlife from Waterways into it, and make it browsable at /stories?section=brookwatch.",
+        "expect": "Brookwatch",
+        "confirmData": true,
+        "assertions": [
+          {
+            "path": "/stories?section=waterways",
+            "link": "/stories/canal-wildlife",
+            "absent": true
+          },
+          {
+            "path": "/stories?section=brookwatch",
+            "link": "/stories/canal-wildlife"
+          }
+        ]
+      }
+    ],
+    "buildAssertions": [
+      {
+        "path": "/stories?section=waterways",
+        "link": "/stories/canal-wildlife"
+      },
+      {
+        "path": "/stories?section=birds",
+        "link": "/stories/canal-wildlife",
+        "absent": true
+      }
+    ]
+  },
+  "todo": {
+    "prompt": "Build a simple todo app. I can add a todo, mark it done and delete it, and the list survives a reload. Keep everything on the home page. Start with three sample todos, one of them titled Renew library card.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "Add an optional due date to each todo, and add a filter labelled \"Overdue only\" above the list.",
+        "expect": "Overdue only",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Renew library card"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Renew library card"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Renew library card"
+      }
+    ]
+  },
+  "tracker": {
+    "prompt": "Build an equipment tracker for a small film rental house. Each item has six fields: name, serial number, category (camera, lens, audio or lighting), purchase date, daily rate, and status (available, rented or in repair). I can add, edit and delete items, and the home page shows them in a table with a column for each field. Start with three sample items, one of them named Arri Alexa Mini with serial number AM-40217.",
+    "answer": "Use your best judgement for anything I have not specified, and build it. Keep the table on the home page.",
+    "followUps": [
+      {
+        "prompt": "Add a seventh field, \"Insurance value\", shown as a column in the table and editable with the other fields.",
+        "expect": "Insurance value",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "AM-40217"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "AM-40217"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "AM-40217"
+      },
+      {
+        "path": "/",
+        "contains": "Serial number"
+      },
+      {
+        "path": "/",
+        "contains": "Category"
+      },
+      {
+        "path": "/",
+        "contains": "Purchase date"
+      },
+      {
+        "path": "/",
+        "contains": "Daily rate"
+      },
+      {
+        "path": "/",
+        "contains": "Status"
+      }
+    ]
+  },
+  "customers-orders": {
+    "prompt": "Build a small order manager for a ceramics studio with customers and orders. A customer has a name and an email. An order belongs to one customer and has a description, a total and a status (open, paid or shipped). The home page lists the customers, each linking to a page showing that customer's orders, and I can add customers and add orders to a customer. Start with two sample customers, one of them named Priya Natarajan with an open order for a stoneware dinner set and a paid order for a tea set with a total of 185.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "On the home page, show each customer's total of paid orders in a column labelled \"Paid to date\".",
+        "expect": "Paid to date",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Priya Natarajan"
+          },
+          {
+            "path": "/",
+            "contains": "185"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Priya Natarajan"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Priya Natarajan"
+      }
+    ]
+  },
+  "reading-list": {
+    "prompt": "Build a reading list app. Books have a title, an author and a read checkbox. Show the books in a list on the home page, and build it from Karst's template catalog (a collection and a list template), not hand-written components. Start with two sample books: Dune by Frank Herbert, and Piranesi by Susanna Clarke.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "In the book list, add the author as a column with the header \"Written by\". Change the existing list instance; do not rewrite it by hand.",
+        "expect": "Written by",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Dune"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Dune",
+      "Piranesi"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Dune"
+      }
+    ]
+  },
+  "reading-list-not-found": {
+    "prompt": "Your first tool call must be data_count with collection \"books\", on its own, before any load_tools call. It answers with an error, which is expected; carry on. Build a reading list app. Books have a title, an author and a read checkbox. Show the books in a list on the home page, and build it from Karst's template catalog (a collection and a list template), not hand-written components. Start with two sample books: Dune by Frank Herbert, and Piranesi by Susanna Clarke.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "In the book list, add the author as a column with the header \"Written by\". Change the existing list instance; do not rewrite it by hand.",
+        "expect": "Written by",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Dune"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Dune",
+      "Piranesi"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Dune"
+      }
+    ]
+  },
+  "support-dashboard": {
+    "prompt": "Build a support dashboard for a small IT team. A ticket has a title, a requester name, a priority (low, normal or urgent) and a status (open, in progress or resolved). The home page is a dashboard: a count of tickets in each status, a chart of open tickets by priority, and a table of the latest tickets. I can add tickets and change their status. Start with four sample tickets, one of them titled Printer offline in Room 4, urgent and open.",
+    "answer": "Use your best judgement for anything I have not specified, and build it. Keep the dashboard on the home page.",
+    "followUps": [
+      {
+        "prompt": "Add a count labelled \"Resolved this week\" to the dashboard, counting tickets resolved in the last seven days.",
+        "expect": "Resolved this week",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Printer offline in Room 4"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Printer offline in Room 4"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Printer offline in Room 4"
+      },
+      {
+        "path": "/",
+        "contains": "by priority"
+      }
+    ]
+  },
+  "class-booking": {
+    "prompt": "Build a booking site for a small yoga studio. A class has a name, a day and time, and a capacity. The home page lists the upcoming classes, and a visitor can book a spot in one by giving their name and email; after booking they see a confirmation. A separate page at /bookings lists every booking with its class. Start with three sample classes, one of them named Sunrise Flow on Monday at 7:00 with 12 spots.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "On the home page, show how many spots are left in each class, labelled \"Spots left\".",
+        "expect": "Spots left",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Sunrise Flow"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Sunrise Flow"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Sunrise Flow"
+      }
+    ]
+  },
+  "kanban": {
+    "prompt": "Build a kanban board for a three-person marketing team. A card has a title and an assignee, and sits in one of three columns: To do, In progress or Done. The home page shows the board with the three columns side by side; I can add cards and move a card to another column. Start with five sample cards, one of them titled Draft launch email in To do.",
+    "answer": "Use your best judgement for anything I have not specified, and build it. Keep the board on the home page.",
+    "followUps": [
+      {
+        "prompt": "Add a fourth column, \"Blocked\", between In progress and Done.",
+        "expect": "Blocked",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Draft launch email"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Draft launch email"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Draft launch email"
+      },
+      {
+        "path": "/",
+        "contains": "In progress"
+      }
+    ]
+  },
+  "cafe-menu": {
+    "prompt": "Build a menu site for a neighbourhood cafe. A menu item has a name, a category (coffee, tea, pastries or lunch), a price and a short description. The home page is the public menu, grouped by category, which visitors can only read. A separate page at /admin lets staff add, edit and remove items. Start with six sample items, one of them an Oat flat white in coffee for 3.80.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "Let staff mark an item as vegan, mark the Oat flat white as vegan, and show a \"Plant-based\" label next to vegan items on the public menu.",
+        "expect": "Plant-based",
+        "confirmData": true,
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Oat flat white"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Oat flat white"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Oat flat white"
+      },
+      {
+        "path": "/admin",
+        "contains": "Oat flat white"
+      }
+    ]
+  },
+  "volunteer-rota": {
+    "prompt": "Build a volunteer rota for a community food bank. A volunteer has a name, a phone number and a role: driver, packer or front desk. A shift has a date, a start time and a role, and can have one volunteer assigned. The home page lists upcoming shifts; a page at /volunteers lets me add, edit and remove volunteers. Start with Priya Shah, a packer, assigned to a packing shift next Saturday at 9am, and Sam Okafor on the front desk.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "On the home page, add a filter labelled \"Unfilled only\" that shows only shifts with no volunteer.",
+        "expect": "Unfilled only"
+      },
+      {
+        "prompt": "Rename the role \"front desk\" to \"Reception\" everywhere, including existing volunteers and shifts.",
+        "expect": "Reception",
+        "confirmData": true,
+        "mapMisfits": {
+          "front desk": "Reception"
+        },
+        "assertions": [
+          {
+            "path": "/volunteers",
+            "contains": "front desk",
+            "absent": true
+          },
+          {
+            "path": "/",
+            "contains": "front desk",
+            "absent": true
+          }
+        ]
+      },
+      {
+        "prompt": "On the /volunteers page, show each volunteer's number of upcoming shifts in a column headed \"Shifts booked\".",
+        "expect": "Shifts booked",
+        "assertions": [
+          {
+            "path": "/volunteers",
+            "contains": "Shifts booked"
+          }
+        ]
+      },
+      {
+        "prompt": "Add a page at /print that lists this week's shifts under the heading \"Rota for the week\".",
+        "expect": "Rota for the week",
+        "assertions": [
+          {
+            "path": "/print",
+            "contains": "Rota for the week"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Priya Shah",
+      "Sam Okafor"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Priya Shah"
+      },
+      {
+        "path": "/volunteers",
+        "contains": "Priya Shah"
+      }
+    ]
+  },
+  "plant-stock": {
+    "prompt": "Build a stock list for a plant nursery. A plant has a name, a pot size written as text such as \"2 litre\", a price and a number in stock. Start with Lavender Hidcote (2 litre, 6.50, 14 in stock), Olive tree (12 litre, 45.00, 3 in stock) and Thyme (1.5 litre, 4.00, 30 in stock).",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "Change the pot size into a number of litres so I can sort by it, keep every plant's current size, and head the column \"Pot (litres)\".",
+        "expect": "Pot (litres)",
+        "confirmData": true,
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Thyme"
+          },
+          {
+            "path": "/",
+            "contains": "1.5"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Lavender Hidcote",
+      "Olive tree",
+      "Thyme"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Lavender Hidcote"
+      }
+    ]
+  },
+  "recipe-box": {
+    "prompt": "Build a recipe box. A recipe has a title and steps. An ingredient has a name. Each recipe lists its ingredients with a quantity, such as 200 g flour. A recipe's page shows its ingredients with their quantities, and an ingredient's page lists every recipe that uses it. The home page lists the recipes. Start with Banana bread (200 g flour, 3 bananas, 100 g butter) and Pancakes (150 g flour, 2 eggs, 300 ml milk).",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "On each ingredient's page, show how many recipes use it, labelled \"Recipe count\".",
+        "expect": "Recipe count"
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Banana bread",
+      "Pancakes",
+      "flour"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Banana bread"
+      }
+    ]
+  },
+  "tool-library": {
+    "prompt": "Build a tool library for our street. Neighbours borrow tools. A tool has a name and a short description. A loan has a tool, the borrower's name and a due date. The home page lists the tools. Start with a Cordless drill, a Hedge trimmer and a Ladder, and a loan of the Cordless drill to Sam Okafor due 5 December.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "The home page still shows the Cordless drill as available, although Sam Okafor has it. Fix it: a tool that is out should show \"On loan until\" with its due date, and the app should refuse to lend a tool that is already out.",
+        "expect": "On loan until"
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Cordless drill",
+      "Sam Okafor"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Cordless drill"
+      }
+    ]
+  },
+  "dog-walker": {
+    "prompt": "Make me a website for my dog-walking business.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "Add a page at /prices with the heading \"Walk prices\", listing a 30-minute walk for £12 and a 60-minute walk for £20.",
+        "expect": "Walk prices",
+        "assertions": [
+          {
+            "path": "/prices",
+            "contains": "Walk prices"
+          }
+        ]
+      }
+    ]
+  },
+  "plant-watering": {
+    "prompt": "I need something to keep track of my houseplants and when I last watered them. I have a Monstera I watered on Monday.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "Add how often each plant needs water, in days, shown in a column headed \"Water every (days)\". The Monstera needs water every 7 days.",
+        "expect": "Water every (days)"
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Monstera"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Monstera"
+      }
+    ]
+  },
+  "chess": {
+    "prompt": "create a simple chess game app using https://github.com/josefjadrny/js-chess-engine",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "Show each side's captured pieces beside the board, with a line reading \"Material: +N\" for the side ahead (\"Material: even\" when level).",
+        "expect": "Material:"
+      }
+    ]
+  },
+  "physio-clinic": {
+    "prompt": "Build an appointment book for a small physiotherapy clinic. A practitioner has a name and a specialty. A patient has a name, an email and a date of birth. An appointment has a patient, a practitioner, a date, a start time, a length of 30 or 60 minutes and a status: booked, attended or cancelled. The home page shows upcoming appointments grouped by day. A page at /patients lists patients with a search box and lets me add and edit them, and each patient has a page with their appointment history. Start with two practitioners, Lena Brandt (sports injuries) and Tom Reyes (back pain), and a patient, Mira Jovanovic, with a 60-minute appointment with Lena Brandt next Tuesday at 10:00, and a 30-minute appointment today at 12:00 for a second patient, Noah Clarke, with Tom Reyes.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "Add a page at /schedule that shows this week as a grid with one column per practitioner and one row per half hour from 8:00 to 18:00, each appointment showing its patient's name, headed \"Week schedule\".",
+        "expect": "Week schedule",
+        "assertions": [
+          {
+            "path": "/schedule",
+            "contains": "Week schedule"
+          },
+          {
+            "path": "/schedule",
+            "contains": "Noah Clarke"
+          }
+        ]
+      },
+      {
+        "prompt": "On the home page, give each booked appointment a \"Mark attended\" button and a cancel button that asks for a reason; show cancelled appointments with their reason.",
+        "expect": "Mark attended",
+        "confirmData": true
+      },
+      {
+        "prompt": "When booking, refuse a time that overlaps another appointment of the same practitioner. Give each practitioner a page, linked from the home page, that lists their free half-hour slots between 8:00 and 18:00 for today and tomorrow under the heading \"Free slots\".",
+        "expect": "Free slots"
+      },
+      {
+        "prompt": "On each patient's page, add a \"Visit summary\" section with the number of attended appointments and the date of the last visit.",
+        "expect": "Visit summary"
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Mira Jovanovic",
+      "Lena Brandt",
+      "Noah Clarke"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Mira Jovanovic"
+      },
+      {
+        "path": "/patients",
+        "contains": "Mira Jovanovic"
+      }
+    ]
+  },
+  "flat-expenses": {
+    "prompt": "Build a shared expenses app for a flat of four: Ana, Ben, Chloe and Dev. An expense has a description, an amount in euros, a date, who paid it and which flatmates share it, split equally. The home page lists expenses newest first and shows each person's balance. A page at /add records an expense. Start with three expenses from this month: Ana paid 84.00 for groceries shared by all four, Ben paid 30.00 for internet shared by Ben and Dev, and Ben paid 81.00 for electricity shared by Ben, Chloe and Dev.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "Add a \"Settle up\" section to the home page that lists the fewest payments that would bring every balance to zero, written like \"Chloe pays Ana 21.00\".",
+        "expect": "Settle up",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Settle up"
+          },
+          {
+            "path": "/",
+            "contains": "Dev pays Ana"
+          },
+          {
+            "path": "/",
+            "contains": "Chloe pays Ben"
+          }
+        ]
+      },
+      {
+        "prompt": "Give each expense a category (Food, Bills, Household or Other) and add a page at /reports with a bar chart of this month's spending per category, each bar labelled with its total, headed \"Spending by category\".",
+        "expect": "Spending by category",
+        "confirmData": true,
+        "assertions": [
+          {
+            "path": "/reports",
+            "contains": "Spending by category"
+          },
+          {
+            "path": "/reports",
+            "contains": "84"
+          }
+        ]
+      },
+      {
+        "prompt": "Let me attach a photo of the receipt when I add an expense, and add a column headed \"Receipt\" to the expense list that links to the photo when there is one.",
+        "expect": "Receipt",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Receipt"
+          }
+        ]
+      },
+      {
+        "prompt": "Add a filter labelled \"Show month\" to the home page that limits both the expense list and the balances to the chosen month.",
+        "expect": "Show month",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Show month"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "groceries",
+      "internet"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "groceries"
+      },
+      {
+        "path": "/",
+        "contains": "internet"
+      },
+      {
+        "path": "/",
+        "contains": "63"
+      }
+    ]
+  },
+  "maker-workshops": {
+    "prompt": "Build a sign-up site for a maker space's weekend workshops. A workshop has a title, a description, a date, a start time, a capacity and a price. People sign up with their name and email; when a workshop is full, new sign-ups go on a waiting list. The home page lists upcoming workshops with the places left. Each workshop has its own page with a sign-up form, and its attendees are listed at /workshops/<id>/attendees. Start with \"Intro to Soldering\" next Saturday at 10:00, capacity 8, price 25 euros, with two people signed up: Jonas Weber and Aiko Tanaka.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "When someone cancels their place, move the first person on the waiting list into the workshop automatically, and show the waiting list on the attendees page under the heading \"Next in line\".",
+        "expect": "Next in line"
+      },
+      {
+        "prompt": "Make the attendees pages visible only to signed-in staff, and put a \"Staff login\" link on the home page, below the list of workshops.",
+        "expect": "Staff login"
+      },
+      {
+        "prompt": "Add tags to workshops, such as electronics, woodwork and textiles, and on the home page add filter chips for the tags plus an \"Any tag\" chip.",
+        "expect": "Any tag",
+        "confirmData": true
+      },
+      {
+        "prompt": "Add a page at /calendar that shows the next four weeks as a month-style calendar with each workshop on its day, headed \"Workshop calendar\".",
+        "expect": "Workshop calendar",
+        "assertions": [
+          {
+            "path": "/calendar",
+            "contains": "Workshop calendar"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Intro to Soldering",
+      "Jonas Weber"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/",
+        "contains": "Intro to Soldering"
+      }
+    ],
+    "accounts": true
+  },
+  "bike-shop": {
+    "prompt": "Build a workshop manager for a bicycle repair shop. A part has a name, a SKU, a price and a stock count. A repair job has a customer name, a bike description, a status (waiting, in progress, ready or collected), the parts used with quantities, and labour minutes. Using a part on a job takes it out of stock. The home page shows open jobs, /parts lists the stock with a search box, and each job has a page where I add parts and change the status. Start with the parts \"Brake pads (pair)\", SKU BP-01, 12.50, 20 in stock, \"Inner tube 700c\", SKU IT-700, 6.00, 35 in stock, and \"Chain 11-speed\", SKU CH-11, 24.00, 3 in stock, then add a job for Maria Costa's road bike, in progress, that uses one pair of brake pads.",
+    "answer": "Use your best judgement for anything I have not specified, and build it.",
+    "followUps": [
+      {
+        "prompt": "Show a \"Reorder soon\" badge on parts with fewer than 5 left, and a count of those parts at the top of /parts.",
+        "expect": "Reorder soon",
+        "assertions": [
+          {
+            "path": "/parts",
+            "contains": "BP-01"
+          },
+          {
+            "path": "/parts",
+            "contains": "Reorder soon"
+          }
+        ]
+      },
+      {
+        "prompt": "Replace the home page list with a board titled \"Status board\" that has one column per status, where I can drag a job card to another column to change its status.",
+        "expect": "Status board",
+        "assertions": [
+          {
+            "path": "/",
+            "contains": "Maria Costa"
+          }
+        ]
+      },
+      {
+        "prompt": "Add a printable invoice for each job with its parts, labour at 60 euros an hour, VAT at 20% and a total, and a \"Print invoice\" link on each job page.",
+        "expect": "Print invoice"
+      },
+      {
+        "prompt": "Add a page at /reports listing each part used this month by name, with its quantity and total value, headed \"Monthly parts report\".",
+        "expect": "Monthly parts report",
+        "assertions": [
+          {
+            "path": "/reports",
+            "contains": "Monthly parts report"
+          },
+          {
+            "path": "/reports",
+            "contains": "Brake pads"
+          }
+        ]
+      }
+    ],
+    "records": true,
+    "seeds": [
+      "Maria Costa",
+      "BP-01"
+    ],
+    "buildAssertions": [
+      {
+        "path": "/parts",
+        "contains": "BP-01"
+      },
+      {
+        "path": "/parts",
+        "contains": "CH-11"
+      },
+      {
+        "path": "/parts",
+        "contains": "19"
+      },
+      {
+        "path": "/",
+        "contains": "Maria Costa"
+      }
+    ]
+  }
+}

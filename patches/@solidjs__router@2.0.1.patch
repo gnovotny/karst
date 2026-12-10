@@ -1,0 +1,140 @@
+diff --git a/dist/data/action.d.ts b/dist/data/action.d.ts
+index 0462f94ad202e847163b6f4daeffd7ce9d590abc..7f92bba75fd3b78e5a06f01ef5fde0dba2937d5f 100755
+--- a/dist/data/action.d.ts
++++ b/dist/data/action.d.ts
+@@ -19,6 +19,9 @@ type FormActionFactory = {
+     }): FormAction<T, U>;
+ };
+ export declare const actions: Map<string, FormAction<any, any, any>>;
++export { actions as _$actionRegistry };
++/** What each action's url held when it registered (undefined: nothing). */
++export declare const _$actionPrior: WeakMap<FormAction<any, any, any>, FormAction<any, any, any> | undefined>;
+ /**
+  * The document-delegation submit handler for router actions. Lives here —
+  * not in events.ts — so the router's event wiring holds no static reference
+diff --git a/dist/data/action.js b/dist/data/action.js
+index 26169ad16dcae0dd06106480744257a2f721fb1b..15e724faf9e65ede02fcec45711870ca9d623373 100755
+--- a/dist/data/action.js
++++ b/dist/data/action.js
+@@ -71,6 +71,8 @@ function claimBusyForm(form) {
+     showBusy(form);
+ }
+ export const actions = /* #__PURE__ */ new Map();
++export { actions as _$actionRegistry };
++export const _$actionPrior = /* #__PURE__ */ new WeakMap();
+ /**
+  * The document-delegation submit handler for router actions. Lives here —
+  * not in events.ts — so the router's event wiring holds no static reference
+@@ -437,6 +439,7 @@ function toAction(invoke, url, boundArgs = [], base = url, submitHooks = new Map
+     fn[invokeSymbol] = invoke;
+     installRouterIntegrations();
+     if (!isServer) {
++        _$actionPrior.set(fn, actions.get(url));
+         actions.set(url, fn);
+         // Only remove the registration if it still belongs to this instance —
+         // a re-created action (e.g. a new `.with()` binding after revalidation)
+diff --git a/dist/data/index.d.ts b/dist/data/index.d.ts
+index e0281f03fb65f04e03bf81e16c095a28d6d46680..d3ad099185d922d9240a4a828cf09c8da5876f0c 100755
+--- a/dist/data/index.d.ts
++++ b/dist/data/index.d.ts
+@@ -1,4 +1,4 @@
+-export { formAction, useSubmissions, useAction, type FormAction } from "./action.js";
++export { formAction, useSubmissions, useAction, actions as _$actionRegistry, _$actionPrior, type FormAction } from "./action.js";
+ export { action, type Action } from "./deprecated.js";
+-export { query, revalidate, type CachedFunction } from "./query.js";
++export { query, revalidate, _$onHydrationAdopt, type CachedFunction } from "./query.js";
+ export { liveQuery, type LiveFunction, type LiveQueryStatus } from "./liveQuery.js";
+diff --git a/dist/data/index.js b/dist/data/index.js
+index 3b900752f51b90f138e2216cab0672566c81366a..65ee720746f82a9767398fb7349d40662401d0dd 100755
+--- a/dist/data/index.js
++++ b/dist/data/index.js
+@@ -1,4 +1,4 @@
+-export { formAction, useSubmissions, useAction } from "./action.js";
++export { formAction, useSubmissions, useAction, actions as _$actionRegistry, _$actionPrior } from "./action.js";
+ export { action } from "./deprecated.js";
+-export { query, revalidate } from "./query.js";
++export { query, revalidate, _$onHydrationAdopt } from "./query.js";
+ export { liveQuery } from "./liveQuery.js";
+diff --git a/dist/data/query.d.ts b/dist/data/query.d.ts
+index 5024a71dafb3dcadb5efd65d17499f12eb56c598..94706e2246dfe1258d4d0e0ace645836213c61a4 100755
+--- a/dist/data/query.d.ts
++++ b/dist/data/query.d.ts
+@@ -4,6 +4,8 @@ export declare function registerFlightDataHook(hook: (data: Record<string, any>)
+ /** Fans a single-flight payload out to registered keyed stores (the query
+  * cache itself is seeded by the caller via query.set). */
+ export declare function deliverFlightData(data: Record<string, any>): void;
++/** Registers the call a read makes with each key it takes from the hydration payload. */
++export declare function _$onHydrationAdopt(hook: ((key: string) => void) | undefined): void;
+ /**
+  * Revalidates the given cache entry/entries.
+  */
+diff --git a/dist/data/query.js b/dist/data/query.js
+index 07be845beb265b2d5af602cc56da81b5fcf85298..2d59834760d5941cf57a67246ae4fe1ecb5dd755 100644
+--- a/dist/data/query.js
++++ b/dist/data/query.js
+@@ -108,6 +108,11 @@ export function deliverFlightData(data) {
+     for (const hook of flightHooks)
+         hook(data);
+ }
++// Karst: called with each key a read takes from the hydration payload.
++let hydrationAdopt;
++export function _$onHydrationAdopt(hook) {
++    hydrationAdopt = hook;
++}
+ /**
+  * Revalidates the given cache entry/entries.
+  */
+@@ -246,6 +251,7 @@ export function query(fn, name) {
+             const entry = takeHydrationValue(key); // hydrating
+             if (entry) {
+                 adopted = true;
++                hydrationAdopt && hydrationAdopt(key);
+                 res =
+                     entry.status === "pending"
+                         ? entry.promise
+diff --git a/dist/index.js b/dist/index.js
+index ab48ab6c40bf92d31140fca2e8b1f62a7dfaa469..4e700817d07954dc5abe4662166c191eb6ee591f 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1966,6 +1966,11 @@ function deliverFlightData(data) {
+   for (const hook of flightHooks) hook(data);
+ }
+ 
++// Karst: called with each key a read takes from the hydration payload.
++let hydrationAdopt;
++function _$onHydrationAdopt(hook) {
++  hydrationAdopt = hook;
++}
+ /**
+  * Revalidates the given cache entry/entries.
+  */
+@@ -2095,6 +2100,7 @@ function query(fn, name) {
+       const entry = takeHydrationValue(key); // hydrating
+       if (entry) {
+         adopted = true;
++        hydrationAdopt && hydrationAdopt(key);
+         res = entry.status === "pending" ? entry.promise : entry.status === "resolved" ? NativePromise.resolve(entry.value) : NativePromise.reject(entry.error);
+       }
+       // A payload too old for this intent stays in the registry: it is
+@@ -3845,6 +3851,7 @@ function claimBusyForm(form) {
+   showBusy(form);
+ }
+ const actions = /* #__PURE__ */new Map();
++const _$actionPrior = /* #__PURE__ */new WeakMap();
+ 
+ /**
+  * The document-delegation submit handler for router actions. Lives here —
+@@ -4214,6 +4221,7 @@ function toAction(invoke, url, boundArgs = [], base = url, submitHooks = new Map
+   fn[invokeSymbol] = invoke;
+   installRouterIntegrations();
+   if (!isServer) {
++    _$actionPrior.set(fn, actions.get(url));
+     actions.set(url, fn);
+     // Only remove the registration if it still belongs to this instance —
+     // a re-created action (e.g. a new `.with()` binding after revalidation)
+@@ -4692,4 +4700,4 @@ var serverForms = /*#__PURE__*/Object.freeze({
+   submitServerForm: submitServerForm
+ });
+ 
+-export { RouterContextObj as RouterContext, mergeSearchString as _mergeSearchString, action, browserHistory, createBeforeLeave, createRouter, defineRoute, defineRoutes, eagerPreload, formAction, hashHistory, int, intentPreload, liveQuery, memoryHistory, pendingLinks, query, revalidate, serverRouteComponent, tapPreload, useAction, useBeforeLeave, useHref, useInRouter, useIsRouting, useLinkState, useLocation, useMatch, useNavigate, useParams, usePreloadRoute, useResolvedPath, useRouteMatches, useSearchParams, useSubmissions, viewportPreload };
++export { RouterContextObj as RouterContext, actions as _$actionRegistry, _$actionPrior, _$onHydrationAdopt, mergeSearchString as _mergeSearchString, action, browserHistory, createBeforeLeave, createRouter, defineRoute, defineRoutes, eagerPreload, formAction, hashHistory, int, intentPreload, liveQuery, memoryHistory, pendingLinks, query, revalidate, serverRouteComponent, tapPreload, useAction, useBeforeLeave, useHref, useInRouter, useIsRouting, useLinkState, useLocation, useMatch, useNavigate, useParams, usePreloadRoute, useResolvedPath, useRouteMatches, useSearchParams, useSubmissions, viewportPreload };

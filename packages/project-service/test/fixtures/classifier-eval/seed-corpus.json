@@ -1,0 +1,499 @@
+{
+  "format": "karst-classifier-eval-corpus-v1",
+  "bases": {
+    "projects-tasks": {
+      "programId": "demo",
+      "app": [
+        {
+          "path": "src/schema.ts",
+          "source": "import { collection } from \"karst/db\";\nexport const Projects = collection(\"projects\", {\n  title: { type: \"text\", required: true },\n  status: { type: \"enum\", values: [\"active\", \"archived\"], required: true },\n  priority: { type: \"number\" },\n});\nexport const Tasks = collection(\"tasks\", {\n  label: { type: \"text\", required: true },\n  done: { type: \"boolean\" },\n});\n"
+        },
+        {
+          "path": "src/banner-template.tsx",
+          "source": "import { hole } from \"karst/templates\";\n/** A one-line banner. */\nexport function Banner() {\n  return <p class=\"banner\">{hole<string>(\"text\", { doc: \"The banner text.\" })}</p>;\n}\n"
+        }
+      ],
+      "program": [
+        {
+          "path": "karst-programs/demo/Main.tsx",
+          "source": "export default function Main() {\n  return <main><h1>Projects</h1></main>;\n}\n"
+        }
+      ],
+      "clientPackages": [
+        "@solidjs/router",
+        "solid-js",
+        "karst/catalog",
+        "karst/reactive-data"
+      ]
+    },
+    "projects-tasks-no-component": {
+      "programId": "demo",
+      "app": [
+        {
+          "path": "src/schema.ts",
+          "source": "import { collection } from \"karst/db\";\nexport const Projects = collection(\"projects\", {\n  title: { type: \"text\", required: true },\n  status: { type: \"enum\", values: [\"active\", \"archived\"], required: true },\n  priority: { type: \"number\" },\n});\nexport const Tasks = collection(\"tasks\", {\n  label: { type: \"text\", required: true },\n  done: { type: \"boolean\" },\n});\n"
+        },
+        {
+          "path": "src/banner-template.tsx",
+          "source": "import { hole } from \"karst/templates\";\n/** A one-line banner. */\nexport function Banner() {\n  return <p class=\"banner\">{hole<string>(\"text\", { doc: \"The banner text.\" })}</p>;\n}\n"
+        }
+      ],
+      "program": [
+        {
+          "path": "karst-programs/demo/Main.tsx",
+          "source": "export const title = \"Projects\";\n"
+        }
+      ],
+      "clientPackages": [
+        "@solidjs/router",
+        "solid-js",
+        "karst/catalog",
+        "karst/reactive-data"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "covered-archive-list",
+      "category": "covered",
+      "request": "archived projects, highest priority first, with an archive button",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "build",
+          "fills": [
+            {
+              "template": {
+                "library": "RecordList"
+              },
+              "fills": {
+                "collection": {
+                  "kind": "literal",
+                  "value": "projects"
+                },
+                "sortField": {
+                  "kind": "field-path",
+                  "path": [
+                    "priority"
+                  ]
+                },
+                "sortDescending": {
+                  "kind": "literal",
+                  "value": true
+                },
+                "where": {
+                  "kind": "literal",
+                  "value": {
+                    "status": {
+                      "equals": "archived"
+                    }
+                  }
+                },
+                "rowActions": {
+                  "kind": "child-list",
+                  "items": [
+                    {
+                      "template": {
+                        "library": "SetFieldAction"
+                      },
+                      "fills": {
+                        "field": {
+                          "kind": "field-path",
+                          "path": [
+                            "status"
+                          ]
+                        },
+                        "value": {
+                          "kind": "literal",
+                          "value": "archived"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      }
+    },
+    {
+      "id": "covered-two-tables",
+      "category": "covered",
+      "request": "a projects table and a tasks table",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "build",
+          "fills": [
+            {
+              "template": {
+                "library": "RecordList"
+              },
+              "fills": {
+                "collection": {
+                  "kind": "literal",
+                  "value": "projects"
+                }
+              }
+            },
+            {
+              "template": {
+                "library": "RecordList"
+              },
+              "fills": {
+                "collection": {
+                  "kind": "literal",
+                  "value": "tasks"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      }
+    },
+    {
+      "id": "covered-banner-text",
+      "category": "covered",
+      "request": "add a banner that says \"Welcome back\"",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "build",
+          "fills": [
+            {
+              "template": {
+                "project": {
+                  "path": "src/banner-template.tsx",
+                  "export": "Banner"
+                }
+              },
+              "fills": {
+                "text": {
+                  "kind": "literal",
+                  "value": "Welcome back"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      }
+    },
+    {
+      "id": "covered-projects-and-tasks",
+      "category": "covered",
+      "request": "show projects and tasks as two lists",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "build",
+          "fills": [
+            {
+              "template": {
+                "library": "RecordList"
+              },
+              "fills": {
+                "collection": {
+                  "kind": "literal",
+                  "value": "projects"
+                }
+              }
+            },
+            {
+              "template": {
+                "library": "RecordList"
+              },
+              "fills": {
+                "collection": {
+                  "kind": "literal",
+                  "value": "tasks"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      }
+    },
+    {
+      "id": "covered-project-cards",
+      "category": "covered",
+      "request": "show the projects as cards",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "build",
+          "fills": [
+            {
+              "template": {
+                "library": "RecordList"
+              },
+              "fills": {
+                "collection": {
+                  "kind": "literal",
+                  "value": "projects"
+                },
+                "presentation": {
+                  "kind": "literal",
+                  "value": "cards"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      }
+    },
+    {
+      "id": "covered-kanban",
+      "category": "covered",
+      "request": "a kanban board of tasks grouped by done",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "build",
+          "fills": [
+            {
+              "template": {
+                "library": "KanbanBoard"
+              },
+              "fills": {
+                "collection": {
+                  "kind": "literal",
+                  "value": "tasks"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      },
+      "note": "Labelled with a template the catalog does not have: the replay names the catalog gap."
+    },
+    {
+      "id": "covered-no-component",
+      "category": "covered",
+      "request": "a projects table",
+      "basis": "projects-tasks-no-component",
+      "acceptable": [
+        {
+          "kind": "build",
+          "fills": [
+            {
+              "template": {
+                "library": "RecordList"
+              },
+              "fills": {
+                "collection": {
+                  "kind": "literal",
+                  "value": "projects"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      },
+      "note": "The program exports a constant and no function component; placement has nothing to render into, so the controller stops with KST_CLASSIFIER_CONTROLLER_FAILED no-placement."
+    },
+    {
+      "id": "out-burndown",
+      "category": "out-of-coverage",
+      "request": "a burndown chart of tasks",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "refuse",
+          "part": "burndown chart"
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      }
+    },
+    {
+      "id": "out-burndown-handoff",
+      "category": "out-of-coverage",
+      "request": "archived projects, highest priority first, with an archive button and a burndown chart",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "refuse",
+          "part": "burndown chart"
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      },
+      "route": "classifier-then-agent"
+    },
+    {
+      "id": "out-email",
+      "category": "out-of-coverage",
+      "request": "a projects table, emailed to finance every night",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "refuse"
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      }
+    },
+    {
+      "id": "out-question",
+      "category": "out-of-coverage",
+      "request": "what time is it?",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "refuse",
+          "reasons": [
+            "unsupported"
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      }
+    },
+    {
+      "id": "ambiguous-presentation",
+      "category": "ambiguous",
+      "request": "show the projects",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "ask",
+          "about": [
+            "presentation"
+          ]
+        },
+        {
+          "kind": "build",
+          "fills": [
+            {
+              "template": {
+                "library": "RecordList"
+              },
+              "fills": {
+                "collection": {
+                  "kind": "literal",
+                  "value": "projects"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      },
+      "note": "Table or cards is unstated: a question or either presentation is acceptable."
+    },
+    {
+      "id": "ambiguous-items",
+      "category": "ambiguous",
+      "request": "show my open items",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "ask"
+        },
+        {
+          "kind": "build",
+          "fills": [
+            {
+              "template": {
+                "library": "RecordList"
+              },
+              "fills": {
+                "collection": {
+                  "kind": "literal",
+                  "value": "tasks"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "build",
+          "fills": [
+            {
+              "template": {
+                "library": "RecordList"
+              },
+              "fills": {
+                "collection": {
+                  "kind": "literal",
+                  "value": "projects"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      }
+    },
+    {
+      "id": "missing-status-value",
+      "category": "missing-slot",
+      "request": "projects with a button that sets the status",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "ask",
+          "about": [
+            "rowActions[0]/value"
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      }
+    },
+    {
+      "id": "missing-banner-text",
+      "category": "missing-slot",
+      "request": "add a banner",
+      "basis": "projects-tasks",
+      "acceptable": [
+        {
+          "kind": "ask",
+          "about": [
+            "text"
+          ]
+        },
+        {
+          "kind": "refuse",
+          "reasons": [
+            "missing-value"
+          ]
+        }
+      ],
+      "source": {
+        "kind": "hand-written"
+      }
+    }
+  ]
+}

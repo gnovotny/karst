@@ -1,0 +1,33 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-29",
+  "question": "Sweep10 rerun, luna medium at main d24efee7bd1c78aa6b62867db49a8d0b2c2ca9db, the two briefs that failed in sweep10 (editorial, volunteer-rota) after its fixes: a misfit-only accept_draft reaches the person-only refusal and the prompt sends the person to the change card; the harness maps the misfits a step's mapMisfits names; editorial's build checks that a section page filters. Both luna arms, one repetition. Read each trial's status, misfitsMapped, and where editorial fails if it does. Descriptive, no thresholds.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "d24efee7bd1c78aa6b62867db49a8d0b2c2ca9db"
+    },
+    {
+      "id": "hand-written",
+      "ref": "d24efee7bd1c78aa6b62867db49a8d0b2c2ca9db",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    }
+  ],
+  "briefs": [
+    "editorial",
+    "volunteer-rota"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1203,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

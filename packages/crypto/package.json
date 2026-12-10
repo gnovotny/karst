@@ -1,0 +1,35 @@
+{
+  "name": "@karst/crypto",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": {
+      "browser": "./src/browser.ts",
+      "default": "./src/node.ts"
+    },
+    "./canonical": "./src/canonical.ts",
+    "./canonical-json": "./src/canonical-json.ts",
+    "./contract": "./src/contract.ts",
+    "./identity": "./src/identity.ts",
+    "./js-primitives": "./src/js-primitives.ts",
+    "./work": "./src/work.ts",
+    "./crypto-browser": "./src/crypto-browser.ts",
+    "./crypto-common": "./src/crypto-common.ts",
+    "./crypto-node": "./src/crypto-node.ts",
+    "./sha2": "./src/sha2.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/ciphers": "2.2.0",
+    "@noble/curves": "2.2.0",
+    "@noble/hashes": "2.2.0",
+    "hash-wasm": "4.12.0"
+  }
+}

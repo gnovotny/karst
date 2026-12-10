@@ -1,0 +1,48 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-27",
+  "question": "luna medium at main 0ffa11d950b0b26a0f63ad1f3dc6606251c4c4b1, four instruction sets (default, hand-written, templates-first, ask-first), on the five briefs that failed in run 20261127T150010480Z-bab75f (volunteer-rota, plant-stock, recipe-box, tool-library, plant-watering), after their fixes: enum rename/remove through collection.field.add, the field-add name-taken routes, the related-value column text, the capacityField-free row button, the expression-fill text, the home-page continuation, the repetition cutoff, RecordList rowButtons with SetCurrentDateAction, the child-list append texts and KST_TEMPLATE_CHILDREN_REMOVED, the refused-value detail. recipe-box now asks for \"Recipe count\" and has the seed flour. Read per trial: ok, which step failed, whether each new text fired and was followed, data kept through the rename and the retype. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Descriptive, no thresholds.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "0ffa11d950b0b26a0f63ad1f3dc6606251c4c4b1"
+    },
+    {
+      "id": "hand-written",
+      "ref": "0ffa11d950b0b26a0f63ad1f3dc6606251c4c4b1",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    },
+    {
+      "id": "templates-first",
+      "ref": "0ffa11d950b0b26a0f63ad1f3dc6606251c4c4b1",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    },
+    {
+      "id": "ask-first",
+      "ref": "0ffa11d950b0b26a0f63ad1f3dc6606251c4c4b1",
+      "instructionSet": ["probing"],
+      "promptMarker": "Ask about open choices first, then build."
+    }
+  ],
+  "briefs": [
+    "volunteer-rota",
+    "plant-stock",
+    "recipe-box",
+    "tool-library",
+    "plant-watering"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1132,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

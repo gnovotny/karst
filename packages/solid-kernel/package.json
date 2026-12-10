@@ -1,0 +1,28 @@
+{
+  "name": "@karst/solid-kernel",
+  "version": "2.0.5",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "license": "MIT",
+  "description": "Vendored SolidJS 2.0 reactive core (solid-signals + solid-js client and server halves) at a recorded pin, kept in upstream's shape.",
+  "exports": {
+    ".": "./solid/src/index.ts",
+    "./store": "./signals/src/store/index.ts",
+    "./server": "./solid/src/server/index.ts",
+    "./signals": "./signals/src/index.ts",
+    "./attribution": "./signals/src/attribution.ts",
+    "./instrument": "./signals/src/core/instrument.ts",
+    "./internal": "./solid/src/internal.ts",
+    "./internal/container-trace": "./solid/src/client/container-trace.ts"
+  },
+  "scripts": {
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.2",
+    "jsdom": "29.1.1",
+    "vite": "8.1.7"
+  }
+}

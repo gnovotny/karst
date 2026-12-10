@@ -1,0 +1,50 @@
+{
+  "repository": "https://github.com/emdash-cms/emdash-build",
+  "commit": "e072f0f92f35",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "retrieval": "npx opensrc copy of main (no .git in the copy); commit taken from the GitHub API",
+  "sourceFiles": [
+    "src/client/appearance.ts",
+    "src/client/components/ResizeHandle.tsx",
+    "src/client/components/ChatPanel.tsx",
+    "src/client/components/ConsolePanel.tsx",
+    "src/worker/prompts/build-blank.md",
+    "src/worker/prompts/interview.md",
+    "src/worker/suggestions.ts",
+    "src/client/photo-attachments.ts",
+    "src/client/components/Composer.tsx"
+  ],
+  "ownership": "One-time port owned by Karst; no upstream synchronization or compatibility obligation.",
+  "adaptations": [
+    "helm-theme.ts: the three-state preference; it writes Helm's aside only when Helm differs from the page, never data-mode on <html>",
+    "resize-handle.ts: primary-button, one-pointer, blur and lost-capture guards, Home, End and Shift steps; no iframe, cursor or user-select guard, since pointer capture covers them, and no owner across handles, since no page shows both",
+    "retry-turn.ts and composer.tsx: the Retry banner only; it sends the turn's own message instead of upstream's fixed resume prompts",
+    "logs-ansi.ts: parseAnsi and ansi256 with the palette as static classes; the style carries across lines, extended colour arguments are consumed, an out-of-range colour is ignored and other control characters are escaped",
+    "logs-panel.tsx and logs-model.ts: upstream's surface and stick-to-bottom (through follow-bottom.ts); a bounded buffer with rows keyed by identity, polling a server cursor, no custom line prefixes",
+    "guidance/design.md, guidance/asking-the-user.md, prompts/core.md: design direction, accessibility, copy-honesty, first-version and question rules adapted from build-blank.md and interview.md (commit 793443d32), rescoped from marketing sites to applications",
+    "next-steps.ts: next-step suggestions adapted from suggestions.ts (commit c21cd5de2), reading Karst conversations and Karst's model table",
+    "guidance/design.md, guidance/asking-the-user.md, prompts/core.md: from the npx opensrc copy of main fetched 2026-11-24 (commit unknown), verbatim build-blank.md sentences on photo URLs and SaaS landing pages, interview.md's tone sentence, and interview.md's option-field rules adapted to Karst's ask_questions fields",
+    "chat-attachments.ts: from the npx opensrc copy of main (commit unknown), preparePhoto, MAX_PHOTOS and the budget check's shape from photo-attachments.ts, addPhotos and pastePhotos from Composer.tsx as pure functions; long edge 1568 with high smoothing, PNG for a transparent image (no white fill under a JPEG), a per-image base64 bound instead of a per-message one, a PNG over it redrawn smaller from the bitmap, an encoder answering another format refused, the canvas emptied after each image, UTF-8 text files (SVG included) sharing 128 KiB of JSON-encoded text with only 8 KiB read of a file over it, four attachments re-fitted whenever they join a draft instead of serialised adds, each unreadable file named with its reason, the paste rule for every pasted file, no session storage copy, and Pi's image wire shape",
+    "chat-attachment-views.tsx: the attached photos list from Composer.tsx (thumbnail and enlarged remove target) with Karst tokens, plus file chips"
+  ],
+  "karstFiles": [
+    "packages/helm/src/panel/helm-theme.ts",
+    "packages/helm/src/panel/resize-handle.ts",
+    "packages/helm/src/panel/logs-ansi.ts",
+    "packages/helm/src/panel/logs-panel.tsx",
+    "packages/helm/src/panel/logs-model.ts",
+    "packages/chat/src/activity-list.tsx",
+    "packages/chat/src/activity-model.ts",
+    "packages/chat/src/composer-acknowledgement.ts",
+    "packages/chat/src/follow-bottom.ts",
+    "packages/chat/src/chat-attachments.ts",
+    "packages/chat/src/chat-attachment-views.tsx",
+    "packages/authoring-surface/src/ask-questions-contract.ts",
+    "packages/catalog/src/solid/lib/code-highlighter.ts",
+    "packages/authoring-surface/guidance/design.md",
+    "packages/authoring-surface/guidance/asking-the-user.md",
+    "packages/authoring-surface/prompts/core.md",
+    "packages/project-service/src/next-steps.ts"
+  ]
+}

@@ -1,0 +1,8 @@
+# Keep host artifacts out of the build context so `COPY . .` never ships the host's
+# node_modules (wrong platform/arch) — pnpm installs the image's own deps from the
+# frozen lockfile. Without this, `pnpm install` aborts trying to purge the copied
+# modules dir non-interactively (ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY).
+**/node_modules
+.git
+**/dist
+**/*.tsbuildinfo

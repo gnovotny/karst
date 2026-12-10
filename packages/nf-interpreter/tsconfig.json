@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Imported ir/graph sources rely on TextEncoder + node types (root pin);
+    // esModuleInterop mirrors graph's (facts-lane parser is CJS `export =`).
+    "esModuleInterop": true,
+    "types": ["node"]
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

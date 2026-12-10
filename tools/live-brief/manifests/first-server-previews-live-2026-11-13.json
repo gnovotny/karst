@@ -1,0 +1,23 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-13",
+  "question": "With first-server previews built (T0-T7 of docs/plan/first-server-previews.md), does a real model's first streamed call that adds a collection or server function on the empty starter paint on an open page before the call ends? Per first-server call: the lead of the first project-service.preview-published mark over the call's end, the project-service.preview.held.* reasons counted, and the first server save's host launches (expected 0); per run, whether any stream ends in a disconnect or an error. One arm, one repetition: todo and tracker (a collection with a list page, then a field added to it), the two briefs of the server-previews live run whose first server write held executor or came after a save. The service runs under the work-counter preload.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "first-server-previews",
+      "ref": "acc7be3ff119b9780e266e3a1ccc59437ae45a11"
+    }
+  ],
+  "briefs": ["todo", "tracker"],
+  "repetitions": 1,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

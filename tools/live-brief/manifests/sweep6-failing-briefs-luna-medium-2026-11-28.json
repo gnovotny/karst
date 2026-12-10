@@ -1,0 +1,51 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-28",
+  "question": "Rerun of sweep5's failing briefs, luna medium at main 295940dc1289b5a857cb69468f6079e6945d3682, four instruction sets, one repetition, after the home-page placement, recipe-box (ManyToMany side pages, bridge fault, library-kind hints), collection-fields one-reading, source_edit multi-match and calendar merges. [HUMAN 2026-11-28] chose this run: the 8 briefs with a sweep5 failure (recipe-box 4, customers-orders 2, volunteer-rota 2, bakery, editorial, class-booking, kanban, plant-stock 1 each). Read ok next to the refused-write rate per arm and per brief against sweep5's same cells, the sweep5 causes (list not on /, recipe-box, no working next write) and whether each recurs, refusals by code, and KST_APPLICATION_WRITE_REWRITTEN, KST_HOME_PAGE_* and KST_REPLACEMENT_SKIPPED notices and whether the model followed them. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Descriptive, no thresholds.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "295940dc1289b5a857cb69468f6079e6945d3682"
+    },
+    {
+      "id": "hand-written",
+      "ref": "295940dc1289b5a857cb69468f6079e6945d3682",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    },
+    {
+      "id": "templates-first",
+      "ref": "295940dc1289b5a857cb69468f6079e6945d3682",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    },
+    {
+      "id": "ask-first",
+      "ref": "295940dc1289b5a857cb69468f6079e6945d3682",
+      "instructionSet": ["probing"],
+      "promptMarker": "Ask about open choices first, then build."
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "volunteer-rota",
+    "recipe-box",
+    "class-booking",
+    "kanban",
+    "plant-stock",
+    "bakery",
+    "editorial"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1135,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

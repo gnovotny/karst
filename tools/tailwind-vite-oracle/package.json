@@ -1,0 +1,14 @@
+{
+  "name": "tailwind-vite-oracle",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Out-of-workspace Tailwind/Vite 4.3.2 semantic oracle. Oracle-only packages must not enter the production import closure.",
+  "dependencies": {
+    "@tailwindcss/oxide": "4.3.2",
+    "@tailwindcss/vite": "4.3.2",
+    "tailwindcss": "4.3.2",
+    "tw-animate-css": "1.2.8",
+    "vite": "8.1.7"
+  }
+}

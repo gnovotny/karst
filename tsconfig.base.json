@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    // Repeat local typechecks reuse a `.tsbuildinfo` instead of rebuilding the program from
+    // scratch: measured 8.9s -> 4.4s on `packages/cli`, and the warm figure is close to the ~4s
+    // fixed floor an almost-dependency-free package pays, so this removes most of the MARGINAL
+    // work. Whole-repo `pnpm -r typecheck` is only ~20s to begin with (TypeScript 7's native
+    // compiler), so this is a convenience for the inner loop, NOT a bottleneck fix —
+    // project references were measured and rejected for the same reason (backlog #165 ④).
+    //
+    // No CI effect by construction: a fresh runner has no `.tsbuildinfo`, so every CI typecheck
+    // stays a cold, full check. That is also why this carries no correctness risk — the artifact is
+    // gitignored, never an input to any gate, and deleting it only costs time.
+    "incremental": true
+  }
+}

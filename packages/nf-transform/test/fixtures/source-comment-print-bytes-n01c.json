@@ -1,0 +1,42 @@
+[
+  {
+    "path": "app/main.tsx",
+    "source": "const a = 1;\n\n// note\n\nimport { x } from \"./x\";\nconst b = x;\n",
+    "text": "const a = 1;\n\n// note\n\nimport { x } from \"./x\";\n\nconst b = x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "const a = 1;\n\nimport { x } from \"./x\";\n\n// note\n\nconst b = x;\n",
+    "text": "const a = 1;\nimport { x } from \"./x\";\n\n// note\n\nconst b = x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "const a = 1; // first\nimport { x } from \"./x\";\nconst b = x;\n",
+    "text": "const a = 1; // first\nimport { x } from \"./x\";\n\nconst b = x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { Widget } from \"./widget\";\n// marker note\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = <Widget />;\n",
+    "text": "import { Widget } from \"./widget\";\n// marker note\nimport { collection } from \"karst/db\";\n\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { Widget } from \"./widget\";\n// scoped note\n\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = <Widget />;\n",
+    "text": "import { Widget } from \"./widget\";\n\n// scoped note\n\nimport { collection } from \"karst/db\";\n\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { collection, drizzle } from \"karst/db\"; // schema and database note\nconst Task = collection(\"task\", { title: { type: \"text\" } });\nfunction rows(): any { \"use server\"; return drizzle.select(); }\n",
+    "text": "import { collection, drizzle } from \"karst/db\"; // schema and database note\n\nconst Task = collection(\"task\", { title: { type: \"text\" } });\nfunction rows(): any {\n  \"use server\";\n  return drizzle.select();\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal, type Accessor } from \"solid-js\"; // signal note\nconst [n] = createSignal(1);\nexport const g: Accessor<number> = n;\n",
+    "text": "import { type Accessor, createSignal } from \"solid-js\"; // signal note\n\nconst [n] = createSignal(1);\nexport const g: Accessor<number> = n;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "// component note\nimport { Widget } from \"./widget\";\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = <Widget />;\n",
+    "text": "// component note\nimport { Widget } from \"./widget\";\nimport { collection } from \"karst/db\";\n\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n"
+  }
+]

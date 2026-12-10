@@ -1,0 +1,3 @@
+import { collection } from "karst/db";
+
+export const Tools = collection("tools", { name: { required: true, type: "text" }, description: { type: "text" } }, { title: "name" });

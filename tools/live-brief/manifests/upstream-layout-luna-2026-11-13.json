@@ -1,0 +1,25 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-13",
+  "question": "With the starters in upstream's shape (file pages, a createRouter table, no exported defineRoutes owner), do reading-list trials still pass, and how do refused writes, writes per page, tool-result text and cost compare with the refusal-fixes receipt of 2026-11-08?",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "upstream-layout",
+      "ref": "d5b3fea4fc67a877a5b3a6d724ae4accd9312f88"
+    }
+  ],
+  "briefs": [
+    "reading-list"
+  ],
+  "repetitions": 6,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

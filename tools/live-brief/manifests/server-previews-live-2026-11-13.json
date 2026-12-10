@@ -1,0 +1,23 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-13",
+  "question": "With server previews built (all five stages), does a real model's streamed application_write, source_edit or apply_patch that changes the server or the data shape paint on an open page before the call ends? Per call: the lead of the first project-service.preview-published mark over the call's end and its release-broadcast, the project-service.preview.held.* reasons counted, and whether any stream ends in a disconnect or an error. One arm, one repetition: todo and tracker (a collection with a list page, then a field added to it), reading-list (a catalog collection and list, then a list instance change), customers-orders (server queries and actions used by pages, then a derived column) and stargazing (client-only; its follow-up is the control). The service runs under the work-counter preload.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "main",
+      "ref": "8122b2c11b69bc89978b13d125641541758e9efa"
+    }
+  ],
+  "briefs": ["todo", "tracker", "reading-list", "customers-orders", "stargazing"],
+  "repetitions": 1,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

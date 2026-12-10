@@ -1,0 +1,405 @@
+{
+  "protocolId": "patch",
+  "toolNames": [
+    "apply_patch",
+    "source_list",
+    "source_read",
+    "source_search"
+  ],
+  "requestSchemas": {
+    "apply_patch": {
+      "type": "object",
+      "properties": {
+        "patch": {
+          "type": "string",
+          "maxLength": 262144
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 1024
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 4096
+            },
+            "milestoneId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 128
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "patch"
+      ],
+      "additionalProperties": false
+    },
+    "source_list": {
+      "type": "object",
+      "properties": {
+        "pathPrefix": {
+          "type": "string"
+        },
+        "match": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 100
+        },
+        "cursor": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "source_read": {
+      "type": "object",
+      "properties": {
+        "selections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "startLine": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1
+              },
+              "lineCount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "default": 200
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "cursor": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "selections"
+      ],
+      "additionalProperties": false
+    },
+    "source_search": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "pathPrefix": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        },
+        "cursor": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "resultDiscriminants": {
+    "source_list": [
+      "listed",
+      "stale",
+      "refused"
+    ],
+    "source_read": [
+      "read",
+      "stale",
+      "refused"
+    ],
+    "source_search": [
+      "searched",
+      "stale",
+      "refused"
+    ],
+    "apply_patch": [
+      "accepted",
+      "unchanged",
+      "confirmation-required",
+      "refused",
+      "stale",
+      "reconciling"
+    ],
+    "sourceSynchronization": [
+      "pending",
+      "synchronized",
+      "not-applicable",
+      "held"
+    ],
+    "application": [
+      "active",
+      "inactive",
+      "unavailable",
+      "held",
+      "none"
+    ],
+    "servedPromotion": [
+      "served",
+      "pending",
+      "unavailable",
+      "held",
+      "none"
+    ]
+  },
+  "representativeResponses": {
+    "listed": {
+      "revision": 1,
+      "outcome": "listed",
+      "acceptedHead": {
+        "sessionId": "session-1",
+        "walEpoch": "epoch-1",
+        "seq": 7,
+        "projectId": "project-7"
+      },
+      "files": [
+        {
+          "path": "src/App.tsx",
+          "utf8Bytes": 48,
+          "logicalLines": 3,
+          "contentHash": "b3:11111111111111111111111111111111"
+        }
+      ],
+      "nextCursor": null
+    },
+    "read": {
+      "revision": 1,
+      "outcome": "read",
+      "acceptedHead": {
+        "sessionId": "session-1",
+        "walEpoch": "epoch-1",
+        "seq": 7,
+        "projectId": "project-7"
+      },
+      "rows": [
+        {
+          "path": "src/App.tsx",
+          "startLine": 1,
+          "endLine": 1,
+          "endOfFile": false,
+          "text": "export default function App() {\n",
+          "contentHash": "b3:11111111111111111111111111111111"
+        }
+      ]
+    },
+    "searched": {
+      "revision": 1,
+      "outcome": "searched",
+      "acceptedHead": {
+        "sessionId": "session-1",
+        "walEpoch": "epoch-1",
+        "seq": 7,
+        "projectId": "project-7"
+      },
+      "matches": [
+        {
+          "path": "src/App.tsx",
+          "line": 1,
+          "column": 25,
+          "endColumn": 28,
+          "contentHash": "b3:11111111111111111111111111111111",
+          "preview": {
+            "text": "export default function App() {",
+            "startColumn": 1,
+            "endColumn": 32,
+            "completeLine": true
+          }
+        }
+      ],
+      "stoppedBy": "none"
+    },
+    "accepted": {
+      "revision": 1,
+      "outcome": "accepted",
+      "acceptedHead": {
+        "sessionId": "session-1",
+        "walEpoch": "epoch-1",
+        "seq": 8,
+        "projectId": "project-8"
+      },
+      "changed": {
+        "created": [],
+        "updated": [
+          "src/App.tsx"
+        ],
+        "deleted": []
+      },
+      "diagnostics": {
+        "items": [],
+        "omittedCount": 0
+      },
+      "sourceSynchronization": {
+        "kind": "synchronized",
+        "acceptedHead": {
+          "sessionId": "session-1",
+          "walEpoch": "epoch-1",
+          "seq": 8,
+          "projectId": "project-8"
+        }
+      },
+      "application": {
+        "kind": "active",
+        "acceptedHead": {
+          "sessionId": "session-1",
+          "walEpoch": "epoch-1",
+          "seq": 8,
+          "projectId": "project-8"
+        }
+      },
+      "servedPromotion": {
+        "kind": "served",
+        "acceptedHead": {
+          "sessionId": "session-1",
+          "walEpoch": "epoch-1",
+          "seq": 8,
+          "projectId": "project-8"
+        }
+      }
+    },
+    "confirmationRequired": {
+      "revision": 1,
+      "outcome": "confirmation-required",
+      "confirmation": {
+        "state": "held",
+        "reasons": [
+          {
+            "reason": "removes-authored-objects",
+            "count": 1
+          },
+          {
+            "reason": "impact-gaps-relevant",
+            "gapCount": 1,
+            "axes": [
+              "references",
+              "imports"
+            ]
+          },
+          {
+            "reason": "blast-radius-budget-exceeded",
+            "blastRadius": 33,
+            "budget": 32
+          }
+        ]
+      },
+      "diagnostics": {
+        "items": [],
+        "omittedCount": 0
+      }
+    },
+    "refused": {
+      "revision": 1,
+      "outcome": "refused",
+      "diagnostics": {
+        "items": [
+          {
+            "code": "KST_PATCH_REQUEST_INVALID",
+            "fault": "user",
+            "message": "patch envelope begin marker is missing",
+            "repair": {
+              "id": "fix-patch-request",
+              "params": {
+                "component": "apply_patch",
+                "reason": "envelope-marker"
+              }
+            }
+          }
+        ],
+        "omittedCount": 0
+      }
+    },
+    "stale": {
+      "revision": 1,
+      "outcome": "stale",
+      "diagnostics": {
+        "items": [
+          {
+            "code": "KST_PATCH_BASIS_STALE",
+            "fault": "user",
+            "message": "captured patch basis is stale",
+            "repair": {
+              "id": "refresh-patch-basis",
+              "params": {
+                "expected": {
+                  "sessionId": "session-1",
+                  "walEpoch": "epoch-1",
+                  "seq": 7,
+                  "projectId": "project-7"
+                },
+                "actual": {
+                  "sessionId": "session-1",
+                  "walEpoch": "epoch-1",
+                  "seq": 8,
+                  "projectId": "project-8"
+                }
+              }
+            }
+          }
+        ],
+        "omittedCount": 0
+      }
+    },
+    "reconciling": {
+      "revision": 1,
+      "outcome": "reconciling",
+      "diagnostics": {
+        "items": [
+          {
+            "code": "KST_TOOL_INVOCATION_OUTCOME_UNKNOWN",
+            "fault": "system",
+            "message": "retained acceptance outcome is unknown",
+            "repair": {
+              "id": "reconcile-tool-invocation",
+              "params": {
+                "reason": "outcome-unknown"
+              }
+            }
+          }
+        ],
+        "omittedCount": 0
+      }
+    }
+  }
+}

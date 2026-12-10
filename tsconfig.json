@@ -1,0 +1,85 @@
+{
+  // Covers the tracked TypeScript that belongs to no workspace package: `scripts/`, `tools/`,
+  // executable measurement helpers under `docs/receipts/`, the karstbox Worker's declarations, and
+  // the root-level `*.ts` / `*.mts` files (`vitest.config.ts`, `vitest.shared.ts`,
+  // `vitest.lanes.ts` and the lane configs).
+  //
+  // Why this file exists: the 2026-08-12 purge deleted `harness/src/v0.1-agent/{measured-run,
+  // measured-harness,interactive-agent-shell}.ts` while `scripts/v01-agent-loop.mts` and
+  // `scripts/v01-agent-shell.mts` still imported them. `pnpm -r typecheck` stayed green through
+  // that, because `-r` visits workspace projects (`packages/*`) and NOTHING included
+  // `scripts/`. Both entrypoints died at import with ERR_MODULE_NOT_FOUND and no gate said so.
+  // A root-level deletion must not be able to break a root-level script silently again.
+  //
+  // A tsconfig alone would not have closed that: `pnpm -r` never visits the workspace root
+  // (proven — `pnpm -r exec node -e "console.log(process.cwd())"` emits 36 package directories and
+  // never this one), and `.github/workflows/ci.yml` ran `pnpm -r typecheck` DIRECTLY. So the CI
+  // step now runs `pnpm typecheck`, whose root script is `tsrs -p tsconfig.json && pnpm -r
+  // typecheck`. That first invocation is unconditional: unlike a `pnpm -r run <script>` visit,
+  // which silently skips any workspace member that happens not to declare the script, it cannot be
+  // skipped by omission. Changing either half without the other reopens the hole.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    // Same two deltas every workspace tsconfig takes: `@typescript/typescript6` is a CJS
+    // `export =` module, and these scripts use node: builtins.
+    "esModuleInterop": true,
+    "types": ["node"],
+    // Workspace source these files reach (project-service -> browser-runtime providers)
+    // runs against DOM types.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // Root measurement helpers also reach catalog components and authored Solid JSX.
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    // Measurement helpers reach Solid through workspace declarations. Use the same declared
+    // surface as those packages instead of compiling the fork under the root's options.
+    "paths": {
+      "karst/catalog": ["./packages/karst/src/exports/catalog.ts"],
+      "karst/catalog/logic": ["./packages/karst/src/exports/catalog/logic.ts"],
+      "@solidjs/web/jsx-runtime": ["./packages/catalog/node_modules/@solidjs/web/types/jsx.d.ts"],
+      "@solidjs/web": ["./packages/catalog/node_modules/@solidjs/web/types/index.d.ts"],
+      "solid-js": ["./packages/solid-kernel/types/solid/src/index.d.ts"],
+      "solid-js/internal": ["./packages/solid-kernel/types/solid/src/internal.d.ts"],
+      "solid-js/signals": ["./packages/solid-kernel/types/signals/src/index.d.ts"],
+      "solid-js/instrument": ["./packages/solid-kernel/types/signals/src/core/instrument.d.ts"],
+      "@solidjs/signals": ["./packages/solid-kernel/types/signals/src/index.d.ts"]
+    }
+  },
+  // Directory form for the directories, not a glob: tsc's default extension set is exactly the
+  // TypeScript ones (`.ts`, `.mts`, `.cts`, `.tsx`, and their `.d.*` forms). `allowJs` is off, so
+  // the 39 `.mjs` scripts beside these are not pulled in — this gate covers the TypeScript
+  // entrypoints only, and adding a new `.mts` under `scripts/` or `tools/` enrolls it
+  // automatically. `*.ts` / `*.mts` do the same for the repo root, where `*` matches ONE path
+  // segment and so cannot accidentally swallow `packages/`.
+  //
+  // `tools/` joined on 2026-08-12. The prior revision of this comment recorded it as costing "one
+  // real error" (`generate.mts:55`, TS2880). That measurement was an UNDERCOUNT, and the way it
+  // undercounted is worth keeping: TypeScript 7 suppresses semantic diagnostics for a program that
+  // still has a syntactic error, and TS2880 is syntactic. Fixing it alone revealed three more —
+  // TS5097, TS7016, and two TS2307s in `tools/style-cutover/generated`. Never read a first error
+  // count as a total while a syntax error is in the program.
+  //
+  // WHAT IS NOT COVERED, and why every one of them is a different tsconfig's job rather than a
+  // hole: every `packages/*` file is included by that member's own tsconfig, which
+  // `pnpm -r typecheck` runs (the root script is `tsrs -p tsconfig.json && pnpm -r typecheck`, so
+  // both halves are one command). `scripts/lint-typecheck-coverage.mjs` proves that claim against
+  // git rather than restating it, and fails on any tracked TypeScript no tsconfig includes.
+  // `scripts/` is DELIBERATELY NOT HERE — `scripts/tsconfig.json` owns it, and this config owns
+  // what that one does not. Two configs claiming one directory would typecheck it twice under
+  // different options, which is two authorities for one question: they can disagree, and then the
+  // answer depends on which step ran last. One directory, one owner.
+  "include": ["tools", "docs/receipts", "deploy/karstbox/worker/*.d.mts", "*.ts", "*.mts"],
+  // `tools/*` install roots (solid-ecosystem-diff, solid-journal-overhead) build into a gitignored `dist/`
+  // that copies fork sources and third-party trees; the `tools` include above swept those in and
+  // turned a local `pnpm typecheck` red by ~20k errors that no tracked file produced (2026-08-15).
+  // Build output is not this gate's subject — `lint-typecheck-coverage.mjs` censuses TRACKED files,
+  // so nothing under a gitignored `dist/` is ever a root this config must claim.
+  "exclude": [
+    "tools/**/dist/**",
+    // A workspace member with its own typecheck, which also owns the story files.
+    "tools/storybook/**",
+    // Captured authored/vendor sources and measurement drivers for recorded historical checkouts;
+    // preserve their bytes and paths. See this corpus's README and the paired coverage exemption.
+    "docs/receipts/browser-thin-layer-phase-0-2026-10-03/pi-sdk/**",
+    "docs/receipts/preparation-performance/cold-scale-2026-09-23/cold-scale.test.ts"
+  ]
+}

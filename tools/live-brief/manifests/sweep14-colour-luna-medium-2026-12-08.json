@@ -1,0 +1,33 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-12-08",
+  "question": "Sweep14 (colour and imports), luna medium on default: base 94e60d86ef (sweep13 candidate, utility-first) against candidate ae10ac6338 (colour on-theme by default with shadcn/ui-like tokens, status and tag colours, the catalog sentence, KST_OFF_TOKEN_COLOR returned on saves, constant import() checked as its literal, refused import() reported). Trials start from a release of each arm's commit, so dependency_add is offered. Two briefs (chess, bakery), one repetition. Read per cell base against candidate: ok, refused writes, calls, wall, tokens; theme colour classes against raw colour classes (palette and bg-[#...]), tokens added, KST_OFF_TOKEN_COLOR notes and whether a later save acted on them, dependency_add calls and URL imports (chess), and whether the chess game plays. Descriptive, no thresholds; arms never ranked [HUMAN 2026-11-25].",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "base",
+      "ref": "94e60d86efe2252f2150ce8fc9014c8b3a2cdf54",
+      "promptMarker": "as Tailwind v4 utilities, colored"
+    },
+    {
+      "id": "candidate",
+      "ref": "ae10ac6338b9b5e259cd8917f764871064e14809",
+      "promptMarker": "Color on-theme by default"
+    }
+  ],
+  "briefs": [
+    "chess",
+    "bakery"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1208,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Styling, theme and note measures are read per trial from the finished project and frames; descriptive, no thresholds."
+}

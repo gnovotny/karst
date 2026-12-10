@@ -1,0 +1,35 @@
+{
+  "name": "@karst/server-operation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./host": "./src/host-surface.ts",
+    "./testing": "./src/testing/index.ts",
+    "./testing/journal-contract": "./src/testing/journal-contract.ts",
+    "./testing/execution-model": "./src/testing/execution-model.ts",
+    "./testing/v01-transport-fixtures": "./src/testing/v01-transport-fixtures.ts",
+    "./query": "./src/query/index.ts",
+    "./query/native-identity": "./src/query/native-identity.ts",
+    "./query/testing/trace-model": "./src/query/testing/trace-model.ts",
+    "./query/testing/query-host": "./src/query/testing/query-host.ts",
+    "./query/testing/queries": "./src/query/testing/queries.ts",
+    "./query/testing/memory-change-stream": "./src/query/testing/memory-change-stream.ts",
+    "./query/testing/change-stream-contract-suite": "./src/query/testing/change-stream-contract-suite.ts",
+    "./query/testing/query-traces": "./src/query/testing/query-traces.ts",
+    "./query/testing/v01-query-fixtures": "./src/query/testing/v01-query-fixtures.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/crypto": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.2"
+  }
+}

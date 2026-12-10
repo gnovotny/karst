@@ -1,0 +1,9 @@
+{
+  "name": "t7-probe",
+  "main": "./karst/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [{ "binding": "DB", "database_name": "t7-probe", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "durable_objects": { "bindings": [{ "name": "DATA", "class_name": "KarstData" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["KarstData"] }]
+}

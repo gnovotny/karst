@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "solid-js": ["../solid-kernel/solid/src/index.ts"],
+      "solid-js/internal": ["../solid-kernel/solid/src/internal.ts"],
+      "solid-js/server": ["../solid-kernel/solid/src/server/index.ts"],
+      "solid-js/signals": ["../solid-kernel/signals/src/index.ts"],
+      "solid-js/instrument": ["../solid-kernel/signals/src/core/instrument.ts"],
+      "@solidjs/signals": ["../solid-kernel/signals/src/index.ts"]
+    }
+  }
+}

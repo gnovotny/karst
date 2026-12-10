@@ -1,0 +1,19 @@
+{
+ "source": "import {createMemo,createOptimistic,createSignal,Errored,For,Loading} from \"solid-js\";\nimport {action,query,useAction} from \"@solidjs/router\";\nimport {Button,TextField,TextFieldInput,TextFieldLabel,Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from \"karst/catalog\";\nimport {addCard,listCards,moveCard} from \"../operations\";\nconst cards=query(listCards,\"cards\");\nconst add=action(addCard);const move=action(moveCard);\nconst statuses=[\"To do\",\"In progress\",\"Done\"] as const;\nexport default function Home(){\n const rows=createMemo(()=>cards());const runAdd=useAction(add);const runMove=useAction(move);const [title,setTitle]=createSignal(\"\");const [assignee,setAssignee]=createSignal(\"Alex\");const [saving,setSaving]=createOptimistic(false);\n async function save(){if(!title().trim()||saving())return;setSaving(true);if(await runAdd(title().trim(),assignee() as \"Alex\"|\"Jordan\"|\"Taylor\"))setTitle(\"\");}\n async function change(id:string,status:\"To do\"|\"In progress\"|\"Done\"){if(saving())return;setSaving(true);await runMove(id,status);}\n return <main class=\"min-h-screen bg-muted/30 p-6 md:p-10\"><div class=\"mx-auto max-w-7xl\"><header class=\"mb-8\"><p class=\"text-sm font-semibold uppercase tracking-widest text-primary\">Marketing team</p><h1 class=\"mt-2 text-3xl font-bold\">Campaign board</h1><p class=\"mt-2 text-muted-foreground\">Plan, move forward, and celebrate the work.</p></header><section class=\"mb-8 flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4\"><TextField value={title()} onChange={setTitle} class=\"min-w-56 flex-1\"><TextFieldLabel>Card title</TextFieldLabel><TextFieldInput placeholder=\"What needs to get done?\" /></TextField><label class=\"grid gap-2 text-sm font-medium\">Assignee<select class=\"h-10 rounded-md border border-border bg-background px-3\" value={assignee()} onChange={e=>setAssignee(e.currentTarget.value)}><option>Alex</option><option>Jordan</option><option>Taylor</option></select></label><Button disabled={saving()||!title().trim()} onClick={save}>Add card</Button></section><Errored fallback={<p role=\"alert\">The board could not be loaded.</p>}><Loading fallback={<p>Loading board…</p>}><div class=\"grid gap-5 md:grid-cols-3\"><For each={statuses}>{status=><section class=\"min-h-64 rounded-xl border border-border bg-background p-4\"><div class=\"mb-4 flex items-center justify-between\"><h2 class=\"font-semibold\">{status}</h2><span class=\"rounded-full bg-muted px-2.5 py-1 text-xs\">{rows().filter(card=>card.status===status).length}</span></div><div class=\"grid gap-3\"><For each={rows().filter(card=>card.status===status)}>{card=><article class=\"rounded-lg border border-border bg-card p-4 shadow-sm\"><h3 class=\"font-medium\">{card.title}</h3><p class=\"mt-2 text-sm text-muted-foreground\">{card.assignee}</p><label class=\"mt-3 block text-xs text-muted-foreground\">Move to<select aria-label={`Move ${card.title}`} class=\"mt-1 h-9 w-full rounded-md border border-border bg-background px-2 text-sm\" value={card.status} disabled={saving()} onChange={e=>change(card.id,e.currentTarget.value as typeof statuses[number])}><For each={statuses}>{option=><option value={option}>{option}</option>}</For></select></label></article>}</For></div></section>}</For></div></Loading></Errored></div></main>;\n}\n",
+ "path": "src/routes/index.tsx",
+ "diagnostic": {
+  "code": "KST_TYPE_ERROR",
+  "fault": "user",
+  "message": "Type '\"Done\" | \"In progress\" | \"To do\" | null' is not assignable to type 'string | number | string[] | undefined'.\n  Type 'null' is not assignable to type 'string | number | string[] | undefined'. (candidate src/routes/index.tsx:12:1913)",
+  "repair": {
+   "id": "resolve-type-error",
+   "params": {
+    "candidateColumn": 1913,
+    "candidateFile": "src/routes/index.tsx",
+    "candidateLine": 12,
+    "candidateStart": 2957,
+    "tsCode": 2322
+   }
+  }
+ }
+}

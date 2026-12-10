@@ -1,0 +1,396 @@
+name: ci
+
+# MINIMAL CI (purge 2026-08-12). This replaced an 18-job / 157-run-step graph in which 62% of the
+# steps were evidence or document governance rather than product verification. What was deleted:
+# `v01-fast` (48 steps that named individual test files already collected by `test`), `v01-agent`,
+# `v01-report`, `v01-live`, `v01-browser`, `test-harness`, `test-slow`, `test-shell-live`,
+# `author-system`, `latency`, `reconciler-perf`, `drift`, and 19 of the 31 `checks` steps.
+# `test-live` and `e2e-journey` were removed 2026-09-24: their Stage B browser cases run ungated in
+# `test`'s slow lane, and their T11, product-addressing and scoped-DOM legs were deleted.
+#
+# The rule now: a job earns its place by catching a way the PRODUCT can silently break. Nothing
+# here asserts that a document is in a particular state. `installed-proof` runs the repository's one
+# installed-release journey (packed HEAD release, pnpm project, installed agent, service, Chrome)
+# on routine events. The registry-backed `release-qualification` job, the `solid-kernel` job (the
+# kernel's tests and the ecosystem diff, which catches the fork silently diverging from Solid under
+# real third-party code) and `css-vite-oracle` stay explicit and do not run on push or pull-request
+# events; `pnpm test` names the last two when their inputs change. Every job uses the repository's
+# Node 26/pnpm 12 default toolchain.
+#
+# The public mirror (the `karst` repository, synced by scripts/public-mirror.mjs) runs `typecheck`,
+# `checks` and `unit` only. `test`, `installed-proof`, `solid-kernel` and the oracle jobs are gated off there: they
+# launch Chrome, pack releases or install out-of-workspace toolchains, and they run here and in
+# ci-local (which replays a gated job when named).
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # `pnpm typecheck` is `tsrs -p tsconfig.json && pnpm -r typecheck` — the root config
+      # (tools/ + root *.ts) AND every workspace member. `typecheck:scripts` is the third
+      # authority, owning `scripts/` alone. Three configs, no overlap, all executed;
+      # `lint-typecheck-coverage.mjs` proves their union covers every tracked file.
+      - run: pnpm typecheck
+      # `pnpm -r typecheck` iterates workspace PACKAGES, and `scripts/` is not one — so the
+      # repo's TypeScript entry points were checked by nothing. `01f0a55a6` deleted
+      # `harness/src/v0.1-agent/` and left `v01-agent-shell.mts` importing it: every job stayed
+      # green and the break surfaced only when a human ran the documented command. On its first
+      # run this step also found `style-authority-baseline.mts` had been dead since `1c057a1ec`
+      # (three days, two imports of modules that commit removed). Backlog #843.
+      - run: pnpm typecheck:scripts
+
+  test:
+    # ONE unsharded lane over every project, harness included. The old 4-way shard + separate
+    # `test-harness` + separate `test-slow` split existed to buy wall-clock on FOUR PARALLEL HOSTED
+    # RUNNERS. This repo is local-CI-only (AGENTS.md), where `ci-local` replays the shards in
+    # SEQUENCE — four `pnpm install`s and four workspace snapshots to run the same files once. The
+    # split was pure overhead locally.
+    #
+    # All three lanes run here because they partition routine coverage: the default config excludes
+    # exactly the `SLOW_TESTS` and `BROWSER_TESTS` lists that `vitest.slow.config.ts` and
+    # `vitest.browser.config.ts` include, and `lint-test-gates` proves their union, with the
+    # `solid-kernel` job's lane, collects every tracked test except explicitly qualified release
+    # coverage.
+    if: ${{ github.event.repository.name != 'karst' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # Tests that run the package manager in a project (dependency add/remove, create, installed
+      # journeys) fetch through npm's cache; a warm cache skips their registry downloads.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: npm-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      # Tests and PRODUCTION code read
+      # `packages/browser-shell/dist/assets/shell.js`; `dist/` is gitignored. ~0.4s.
+      - run: pnpm --filter @karst/browser-shell build
+      # `pnpm test:all`, NOT a bare `vitest run`: the full lane's arguments and collection report
+      # live in `fullLaneVitestArgs` (scripts/test-select.mjs), and `test-select.test.mjs` asserts
+      # that CI delegates to it. Spelling the vitest command out here instead would let CI and the
+      # local full lane drift apart silently — which is the whole reason that assertion exists.
+      - run: pnpm test:all
+      - if: always()
+        run: pnpm test:slow
+      - if: always()
+        run: pnpm test:browser
+      # lint-test-gates proves the lane configs *would* collect the tree. This proves
+      # *this run* collected those files. Reports come from the three commands
+      # above: extra args to `pnpm test:all` replace the lane's own arguments, so
+      # the reporters live in those scripts, not on this step.
+      - if: always()
+        run: node scripts/assert-test-lane-ran.mjs --all .vitest-reports/test-all.json --slow .vitest-reports/test-slow.json --browser .vitest-reports/test-browser.json
+      # Not a collection lane: the boundary's suites again (LOOPBACK_TESTS, vitest.shared.ts), every
+      # authoring-serving member crossing a MessageChannel.
+      - if: always()
+        run: pnpm test:loopback
+      # Not a collection lane: product journeys again (WORKER_TESTS, vitest.shared.ts) in the native
+      # default boundary mode, authoring in its Worker.
+      - if: always()
+        run: pnpm test:worker
+
+  unit:
+    # The public mirror's test job: the default lane only (see the header).
+    if: ${{ github.event.repository.name == 'karst' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @karst/browser-shell build
+      - run: pnpm test:all
+
+  checks:
+    # PRODUCT gates only. Everything that checked markdown against other markdown is gone:
+    # `lint-adr-index` (which also hard-coded a 240-ADR floor that forbade the corpus shrinking),
+    # `lint-plan-ids`, `lint-design-corpus`, and the ten `check-core-bridge-*` document gates.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # oxfmt formatting and type-aware oxlint (.oxfmtrc.jsonc, .oxlintrc.json).
+      - if: always()
+        run: pnpm format:check
+      - if: always()
+        run: pnpm lint
+
+      # Generated artifacts that are SERVED TO THE AUTHORING MODEL. Drift here teaches the product
+      # agent an API that no longer exists, so `--check` freshness is real product signal.
+      - if: always()
+        run: node scripts/lint-diagnostics.mjs
+      - if: always()
+        run: node scripts/lint-profile-registry.mjs
+      - if: always()
+        run: node scripts/check-style-native-pins.mjs
+
+      # skipped-≠-green: an env-gated suite must be wired to a job or carry a waiver, and no test
+      # file may escape collection by both lanes. `assert-live-ran.mjs` imports `discoverGates`
+      # from this script, so the live jobs below depend on it.
+      - if: always()
+        run: node scripts/lint-test-gates.mjs
+
+      - if: always()
+        run: node scripts/lint-source-bytes.mjs
+      - if: always()
+        run: node scripts/lint-package-cycles.mjs
+      # Doc citations outside docs/ name an existing spec heading, never a deleted architecture doc or ADR.
+      - if: always()
+        run: node scripts/lint-doc-citations.mjs
+      # NF kind schema: the generated accessors and local-shape tables must equal what the
+      # schema in packages/nf-core/src/schema/kind-schema.ts renders.
+      - if: always()
+        run: pnpm exec tsx scripts/gen-nf-schema.mts --check
+      # D6 (nf-schema plan): no positional reads of NF `children`/`atoms` outside generated code, WALKERS and NON_NF.
+      - if: always()
+        run: node scripts/lint-nf-positional-access.mjs
+      # No new TypeScript reader of project source outside the allowlist (NF / IR, Decisions).
+      - if: always()
+        run: node scripts/lint-source-parsers.mjs
+      # UI drift (UI redesign, Stage 4): colours only from the semantic tokens, Helm and chat import
+      # UI only from @karst/catalog, hand-rolled roles and native controls only go down.
+      - if: always()
+        run: node scripts/lint-ui-drift.mjs
+
+      # @karst/solid-kernel is a copied tree at a recorded pin. This re-derives the tree's diff
+      # against that pin and refuses anything but the recorded change set; it also refuses a
+      # registry solid-js/@solidjs/signals in either lockfile (the two-copy hazard), any
+      # dependency/peer declaration of those names (pnpm auto-installs peers here), a header extra
+      # outside the allowlist, and a Solid ecosystem consumer off the workspace alias. ~1s.
+      - if: always()
+        run: node scripts/solid-kernel-vendor.mjs check
+      - if: always()
+        run: node scripts/gen-catalog-release-inputs.mjs --check
+      # The agent system-prompt fragments authored as Markdown under packages/authoring-surface/prompts/.
+      - if: always()
+        run: node scripts/gen-prompt-fragments.mjs --check
+
+      # The typecheck job above is only as wide as the tsconfigs it runs, and twice that width was
+      # short: `scripts/` belonged to no project until 2026-08-12, and the root config that fixed
+      # it still left `tools/`, `harness/{scripts,cc-api,pi-api}`, every `vitest.config.ts`,
+      # `packages/authoring/scripts/` and `packages/style-engine/bench/` — 144 tracked files — claimed
+      # by nothing. Both fixes were rosters, and a roster only pays off its own instance. This
+      # proves the property instead: every tracked `.ts`/`.mts`/`.cts`/`.tsx` is a declared root of
+      # some tsconfig `pnpm typecheck` runs, or is a recorded exemption that still matches a file.
+      # Under 1s: one in-process config parse per tsconfig (TypeScript 6 parser), not a program build.
+      - if: always()
+        run: node scripts/lint-typecheck-coverage.mjs
+
+      # Surfaces served to the authoring model, verified as behaviour rather than as prose.
+      - if: always()
+        run: pnpm --filter @karst/authoring-surface exec vitest run test/guidance-bundle.test.ts
+
+      # Script self-tests also own the live `gen-guidance.mjs --check` baseline.
+      - if: always()
+        run: pnpm test:scripts
+
+      # Every check after the install runs `if: always()`: a red check no longer suppresses the ones
+      # after it, and the job still fails. Before the 2026-08-12 purge `lint-test-gates` went red on a
+      # stale plan-doc citation at step 10 of 31, and the fail-fast job silently stopped running
+      # every product lint and all 39 script self-tests behind it. The doc-coupled gates stay last.
+
+      # The regrowth ratchet. Doc mass is the one governance cost that was MEASURED: the worklog
+      # went 1,623 -> 41,600 lines in 38 days, `v1-charter.md` carried a single 16,114-character
+      # "state cell", the plan archive reached 141 files, and 40 of every 60 commits touched
+      # only `docs/`. `NOW.md` asks for "under ~70 lines" in PROSE — and this repo's own record is
+      # that prose does not bind (four `CLAUDE.md` bullets said so in their own text). So this
+      # reads that number out of NOW.md and enforces it, with five further budgets: two derived
+      # from the tree (docs lines as a ratio of source lines), four literal with their measurement
+      # in `BUDGETS`. Read-only, 0.16s. Not markdown-vs-markdown governance — pure mass.
+      - if: always()
+        run: node scripts/lint-doc-mass.mjs
+
+  release-qualification:
+    # Explicit only: routine push and pull-request CI does not assemble a release. A workflow
+    # dispatch or direct ci-local invocation runs the retained release-assembly checks and the
+    # pnpm outside-checkout proof, including its installed-project leg. This manual release gate is
+    # separate from the routine `installed-proof` job below.
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: release assembly checks
+        env:
+          RELEASE_QUALIFICATION: "1"
+        run: pnpm --dir packages/karst exec vitest run test/release-assembly.test.mjs
+      - name: exact archive and pnpm 12 product proof
+        run: |
+          proof_parent="$(mktemp -d /tmp/karst-standalone-XXXXXX)"
+          staging="$proof_parent/staging"
+          proof_root="$proof_parent/proof"
+          node packages/karst/scripts/assemble-release.mjs --staging "$staging"
+          node tools/standalone-distribution/run.mjs --staging "$staging" --proof-root "$proof_root" --managers pnpm --installed-project-proof no-database-server
+          test -s "$proof_root/receipt.json"
+          echo "standalone-distribution evidence: $proof_root"
+
+  installed-proof:
+    # The one installed-release proof: `karst create` from the packed HEAD release into a pnpm
+    # project, installed `karst agent` -> Pi authoring a catalog Dialog, installed checker/bundler
+    # publication, Chrome, and a checkout-denied service restart. Every other product journey runs
+    # on the checkout project service in the default or slow lane. Its own job because it packs a
+    # release and installs it with the real package manager. The export install proof rides along
+    # (HUMAN, 2026-11-15): the same packed release, `karst eject --native` exports installed with
+    # npm from the registry, built and served against Docker PostgreSQL.
+    if: ${{ github.event.repository.name != 'karst' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # skipIf(!INSTALLED_PROOF) and skipIf(!EXPORT_INSTALL_PROOF) in the browser lane; this is the
+      # only place they run.
+      - env:
+          INSTALLED_PROOF: "1"
+          EXPORT_INSTALL_PROOF: "1"
+        run: |
+          mkdir -p .vitest-reports
+          pnpm exec vitest run -c vitest.browser.config.ts --project '@karst/cli (browser)' \
+            packages/cli/test/installed-product.gate.test.ts \
+            packages/cli/test/export-install.gate.test.ts \
+            --reporter=default --reporter=json --outputFile.json=.vitest-reports/installed-proof.json
+      - run: node scripts/assert-live-ran.mjs INSTALLED_PROOF .vitest-reports/installed-proof.json
+      - run: node scripts/assert-live-ran.mjs EXPORT_INSTALL_PROOF .vitest-reports/installed-proof.json
+
+  solid-kernel:
+    # Every @karst/solid-kernel test: the vendored upstream Solid suite and Karst's own kernel tests,
+    # then the ecosystem diff (the vendor check runs on every push in `checks`). The default lane does not collect this package;
+    # run this job (or `pnpm test:solid-kernel`) when the package changes (HUMAN, 2026-11-09). Explicit
+    # only, like `release-qualification`: it runs on workflow dispatch, not on push or pull request
+    # (HUMAN, 2026-11-12). lint-test-gates names this job as the lane's runner. Off on the public
+    # mirror, like the other jobs that install out-of-workspace toolchains.
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.repository.name != 'karst' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:solid-kernel
+      # The ecosystem diff: real router + kobalte in jsdom on a reconstructed pristine Solid vs the
+      # vendored fork (three assertions). Its dependencies live in an out-of-workspace lockfile
+      # (tools/solid-ecosystem-diff) so kobalte, router and their pre-release peers stay out of the
+      # workspace. Runs after a red kernel suite too. Moved here from its own per-push job
+      # (HUMAN, 2026-11-25): it only says something new when the fork changes.
+      - if: always()
+        run: pnpm --dir tools/solid-ecosystem-diff install --frozen-lockfile
+      # skipIf(!SOLID_ECOSYSTEM_DIFF) in the solid-kernel lane; this is the only place it runs.
+      - if: always()
+        env:
+          SOLID_ECOSYSTEM_DIFF: "1"
+        run: |
+          mkdir -p .vitest-reports
+          pnpm --filter @karst/solid-kernel exec vitest run test/solid-ecosystem-diff.gate.test.ts \
+            --reporter=default --reporter=json --outputFile.json="$PWD/.vitest-reports/solid-ecosystem-diff.json"
+      # Green is not enough: the flag can be set, the file collected, and the suite still skip.
+      - if: always()
+        run: node scripts/assert-live-ran.mjs SOLID_ECOSYSTEM_DIFF .vitest-reports/solid-ecosystem-diff.json
+
+  css-vite-oracle:
+    # Tailwind 4.3.2 semantic oracle (tools/tailwind-vite-oracle: @tailwindcss/vite on Vite 8.1.7)
+    # vs Karst's virtual Oxide scan over identical NF-printed inputs. Its own job because the oracle
+    # toolchain lives in an out-of-workspace lockfile. Explicit only (HUMAN, 2026-11-25): it can
+    # only move with the Tailwind pins, the scanner adapter or the NF printer, and `pnpm test`
+    # names it when those paths change.
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.repository.name != 'karst' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir tools/tailwind-vite-oracle install --frozen-lockfile
+      - env:
+          CSS_VITE_ORACLE: "1"
+        run: |
+          mkdir -p .vitest-reports
+          pnpm --filter @karst/style-engine exec vitest run \
+            test/css-entry-contract.test.ts \
+            --reporter=default --reporter=json --outputFile.json="$PWD/.vitest-reports/css-vite-oracle.json"
+      - run: node scripts/assert-live-ran.mjs CSS_VITE_ORACLE .vitest-reports/css-vite-oracle.json
+
+  solid-differential:
+    # The differential fixture against stock Solid.
+    # System Chrome is required (ENVIRONMENT D1: playwright channel: "chrome";
+    # no playwright install). skipIf(!SOLID_DIFFERENTIAL) in the slow lane.
+    if: ${{ github.event.repository.name != 'karst' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - env:
+          SOLID_DIFFERENTIAL: "1"
+        run: |
+          pnpm test:fixture:project-service-runtime
+          mkdir -p .vitest-reports
+          pnpm exec vitest run -c vitest.browser.config.ts --project '@karst/client-compiler (browser)' \
+            packages/client-compiler/test/differential.gate.test.ts \
+            --reporter=default --reporter=json --outputFile.json="$PWD/.vitest-reports/solid-differential.json"
+      - run: node scripts/assert-live-ran.mjs SOLID_DIFFERENTIAL .vitest-reports/solid-differential.json

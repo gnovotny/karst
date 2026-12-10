@@ -1,0 +1,502 @@
+{
+ "source": "probe 2026-11-30 logs/anth-key-reinsert.jsonl turn 1 (Anthropic API key, web_search_20260209); results cut to 2, opaque strings cut",
+ "provider": "anthropic",
+ "api": "anthropic-messages",
+ "model": "claude-sonnet-5-5",
+ "events": [
+  {
+   "type": "message_start",
+   "message": {
+    "id": "msg_011ChZH49xdfQTdNZWXNATWp",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-sonnet-5-5",
+    "content": []
+   }
+  },
+  {
+   "type": "content_block_start",
+   "index": 0,
+   "content_block": {
+    "type": "server_tool_use",
+    "id": "srvtoolu_01V9v2qgZeuS67HNk7X55H9t",
+    "name": "code_execution",
+    "input": {}
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": ""
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "{\"code\": \"r = await web"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "_search({\\\"query\\\":"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": " \\\"solid-js npm lat"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "est version\\\"})\\nfor x in"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": " r[:6]:\\n    "
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "print(x."
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "get(\\\""
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "url\\\"), x.get(\\\"page"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "_age\\\"), x.get(\\\""
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "content\\\",\\\"\\\")[:300].repl"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "ace(\\\"\\\\n\\\",\\\" \\\"))"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 0,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "\"}"
+   }
+  },
+  {
+   "type": "content_block_stop",
+   "index": 0
+  },
+  {
+   "type": "content_block_start",
+   "index": 1,
+   "content_block": {
+    "type": "server_tool_use",
+    "id": "srvtoolu_01YathWKsHqVe6i6Ccz1vRUB",
+    "name": "web_search",
+    "input": {
+     "query": "solid-js npm latest version"
+    },
+    "caller": {
+     "type": "code_execution_20260120",
+     "tool_id": "srvtoolu_01V9v2qgZeuS67HNk7X55H9t"
+    }
+   }
+  },
+  {
+   "type": "content_block_stop",
+   "index": 1
+  },
+  {
+   "type": "content_block_start",
+   "index": 2,
+   "content_block": {
+    "type": "web_search_tool_result",
+    "tool_use_id": "srvtoolu_01YathWKsHqVe6i6Ccz1vRUB",
+    "content": [
+     {
+      "type": "web_search_result",
+      "title": "solid-js - npm",
+      "url": "https://www.npmjs.com/package/solid-js/v/0.20.0-beta.0",
+      "encrypted_content": "EqEHCioIFhgCIiQ3MzI2NGU5ZC1mOWY0LTRhYzctOWE5Yi04",
+      "page_age": null
+     },
+     {
+      "type": "web_search_result",
+      "title": "solid-js - npm",
+      "url": "https://www.npmjs.com/package/solid-js/v/1.9.5",
+      "encrypted_content": "EtYLCioIFhgCIiQ3MzI2NGU5ZC1mOWY0LTRhYzctOWE5Yi04",
+      "page_age": null
+     }
+    ],
+    "caller": {
+     "type": "code_execution_20260120",
+     "tool_id": "srvtoolu_01V9v2qgZeuS67HNk7X55H9t"
+    }
+   }
+  },
+  {
+   "type": "content_block_stop",
+   "index": 2
+  },
+  {
+   "type": "content_block_start",
+   "index": 3,
+   "content_block": {
+    "type": "code_execution_tool_result",
+    "tool_use_id": "srvtoolu_01V9v2qgZeuS67HNk7X55H9t",
+    "content": {
+     "type": "encrypted_code_execution_result",
+     "encrypted_stdout": "Eo4BCioIFhgCIiQ3MzI2NGU5ZC1mOWY0LTRhYzctOWE5Yi04",
+     "stderr": "Traceback (most recent call last):\n  File \"/usr/local/lib/python3.11/asyncio/runners.py\", line 190, in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/asyncio/runners.py\", line 118, in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/asyncio/base_events.py\", line 654, in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\n  File \"/tmp/srvtoolu_01V9v2qgZeuS67HNk7X55H9t/cell.py\", line 10, in <module>\n    print(x.get(\"url\"), x.get(\"page_age\"), x.get(\"content\",\"\")[:300].replace(\"\\n\",\" \"))\n          ^^^^^\nAttributeError: 'str' object has no attribute 'get'\n",
+     "return_code": 1,
+     "content": []
+    }
+   }
+  },
+  {
+   "type": "content_block_stop",
+   "index": 3
+  },
+  {
+   "type": "content_block_start",
+   "index": 4,
+   "content_block": {
+    "type": "server_tool_use",
+    "id": "srvtoolu_017BCz5qVwzySefgq2y1VKjC",
+    "name": "code_execution",
+    "input": {}
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 4,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": ""
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 4,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "{\"code\": \"print(type("
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 4,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "r), str(r)[:"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 4,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "1500])"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 4,
+   "delta": {
+    "type": "input_json_delta",
+    "partial_json": "\"}"
+   }
+  },
+  {
+   "type": "content_block_stop",
+   "index": 4
+  },
+  {
+   "type": "content_block_start",
+   "index": 5,
+   "content_block": {
+    "type": "code_execution_tool_result",
+    "tool_use_id": "srvtoolu_017BCz5qVwzySefgq2y1VKjC",
+    "content": {
+     "type": "code_execution_result",
+     "stdout": "<class 'str'> [{\"type\": \"web_search_result\", \"title\": \"solid-js - npm\", \"url\": \"https://www.npmjs.com/package/solid-js/v/0.20.0-beta.0\", \"content\": \"A declarative JavaScript library for building user ",
+     "stderr": "",
+     "return_code": 0,
+     "content": [],
+     "abort_reason": null
+    }
+   }
+  },
+  {
+   "type": "content_block_stop",
+   "index": 5
+  },
+  {
+   "type": "content_block_start",
+   "index": 6,
+   "content_block": {
+    "type": "text",
+    "text": ""
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "The latest released"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": " version of solid-js on np"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "m is 1.9.15"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": ", according"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": " to a search sn"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "ippet from the npm page https"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "://www.npmjs."
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "com/package/solid-js"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "."
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": " The snippet says it was published"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": " about 2 months ago."
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": " I didn't open the page"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": " itself, and"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": " the search"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": " results g"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "ave conflicting version"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": " numbers. Another sn"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "ippet said 1.9."
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "10, which"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": " loo"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "ks older, so conf"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "irm on"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": " np"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "m if you need cert"
+   }
+  },
+  {
+   "type": "content_block_delta",
+   "index": 6,
+   "delta": {
+    "type": "text_delta",
+    "text": "ainty."
+   }
+  },
+  {
+   "type": "content_block_stop",
+   "index": 6
+  },
+  {
+   "type": "message_delta",
+   "delta": {
+    "stop_reason": "end_turn"
+   }
+  },
+  {
+   "type": "message_stop"
+  }
+ ]
+}

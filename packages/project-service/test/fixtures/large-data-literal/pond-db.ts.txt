@@ -1,0 +1,52 @@
+import { collection } from "karst/db";
+
+export const Swipe = collection(
+  "swipe",
+  {
+    profileId: { type: "text", required: true },
+    direction: { type: "enum", values: ["nope", "like", "superlike"], required: true },
+    active: { type: "boolean", required: true, default: true },
+    createdMatch: { type: "boolean", required: true, default: false },
+    createdAt: { type: "date", stampWhen: "create" },
+  },
+  { title: "profileId" },
+);
+
+export const Match = collection(
+  "match",
+  {
+    profileId: { type: "text", required: true, unique: true },
+    seen: { type: "boolean", required: true, default: false },
+    createdAt: { type: "date", stampWhen: "create" },
+  },
+  { title: "profileId" },
+);
+
+export const Message = collection(
+  "message",
+  {
+    profileId: { type: "text", required: true },
+    sender: { type: "enum", values: ["gerald", "match"], required: true },
+    body: { type: "text", required: true },
+    read: { type: "boolean", required: true, default: false },
+    createdAt: { type: "date", stampWhen: "create" },
+  },
+  { title: "body" },
+);
+
+export const Deck = collection(
+  "deck",
+  {
+    order: { type: "json", required: true },
+    createdAt: { type: "date", stampWhen: "create" },
+  },
+);
+
+export const ChessGame = collection(
+  "chessGame",
+  {
+    sharkId: { type: "text", required: true, unique: true },
+    state: { type: "text", required: true },
+  },
+  { title: "sharkId" },
+);

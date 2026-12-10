@@ -1,0 +1,156 @@
+{
+ "source": "probe 2026-11-30 logs/codex-drop.jsonl turn 1 (openai-codex, web_search); metadata, rate-limit and response envelope events dropped",
+ "provider": "openai-codex",
+ "api": "openai-codex-responses",
+ "model": "gpt-6-luna",
+ "events": [
+  {
+   "type": "response.output_item.added",
+   "item": {
+    "id": "ws_084f1631e1c7eb31016b0d8976faf487d2814aede9f300f2f0",
+    "type": "web_search_call",
+    "status": "in_progress"
+   },
+   "output_index": 0,
+   "sequence_number": 2
+  },
+  {
+   "type": "response.web_search_call.completed",
+   "item_id": "ws_084f1631e1c7eb31016b0d8976faf487d2814aede9f300f2f0",
+   "output_index": 0,
+   "sequence_number": 5
+  },
+  {
+   "type": "response.output_item.done",
+   "item": {
+    "id": "ws_084f1631e1c7eb31016b0d8976faf487d2814aede9f300f2f0",
+    "type": "web_search_call",
+    "status": "completed",
+    "action": {
+     "type": "search",
+     "queries": [
+      "npm Solid.js package latest version solid-js npm"
+     ],
+     "query": "npm Solid.js package latest version solid-js npm"
+    }
+   },
+   "output_index": 0,
+   "sequence_number": 6
+  },
+  {
+   "type": "response.output_item.added",
+   "item": {
+    "id": "msg_084f1631e1c7eb31016b0d8979dffc87d2875e03f868b154ed",
+    "type": "message",
+    "status": "in_progress",
+    "content": [],
+    "phase": "final_answer",
+    "role": "assistant"
+   },
+   "output_index": 1,
+   "sequence_number": 7
+  },
+  {
+   "type": "response.output_text.delta",
+   "content_index": 0,
+   "delta": "The latest `solid-js",
+   "item_id": "msg_084f1631e1c7eb31016b0d8979dffc87d2875e03f868b154ed",
+   "logprobs": [],
+   "obfuscation": "Vl69Ja5HO8EP",
+   "output_index": 1,
+   "sequence_number": 9
+  },
+  {
+   "type": "response.output_text.delta",
+   "content_index": 0,
+   "delta": "` release on npm is **2.0.",
+   "item_id": "msg_084f1631e1c7eb31016b0d8979dffc87d2875e03f868b154ed",
+   "logprobs": [],
+   "obfuscation": "nQLVSG",
+   "output_index": 1,
+   "sequence_number": 10
+  },
+  {
+   "type": "response.output_text.delta",
+   "content_index": 0,
+   "delta": "4**; source: https://www.npmjs.com/package/solid-js",
+   "item_id": "msg_084f1631e1c7eb31016b0d8979dffc87d2875e03f868b154ed",
+   "logprobs": [],
+   "obfuscation": "k0JqBmTHOlwuj",
+   "output_index": 1,
+   "sequence_number": 11
+  },
+  {
+   "type": "response.output_text.delta",
+   "content_index": 0,
+   "delta": " ",
+   "item_id": "msg_084f1631e1c7eb31016b0d8979dffc87d2875e03f868b154ed",
+   "logprobs": [],
+   "obfuscation": "e72IAm6BuRy6Roz",
+   "output_index": 1,
+   "sequence_number": 12
+  },
+  {
+   "type": "response.output_text.delta",
+   "content_index": 0,
+   "delta": "([npmjs.com](https://www.npmjs.com/package/solid-js?activeTab=versions&utm_source=openai))",
+   "item_id": "msg_084f1631e1c7eb31016b0d8979dffc87d2875e03f868b154ed",
+   "logprobs": [],
+   "obfuscation": "qFHQ7S",
+   "output_index": 1,
+   "sequence_number": 13
+  },
+  {
+   "type": "response.output_text.annotation.added",
+   "annotation": {
+    "type": "url_citation",
+    "end_index": 188,
+    "start_index": 98,
+    "title": "solid-js - npm",
+    "url": "https://www.npmjs.com/package/solid-js?activeTab=versions&utm_source=openai"
+   },
+   "annotation_index": 0,
+   "content_index": 0,
+   "item_id": "msg_084f1631e1c7eb31016b0d8979dffc87d2875e03f868b154ed",
+   "output_index": 1,
+   "sequence_number": 14
+  },
+  {
+   "type": "response.output_text.done",
+   "content_index": 0,
+   "item_id": "msg_084f1631e1c7eb31016b0d8979dffc87d2875e03f868b154ed",
+   "logprobs": [],
+   "output_index": 1,
+   "sequence_number": 16,
+   "text": "The latest `solid-js` release on npm is **2.0.4**; source: https://www.npmjs.com/package/solid-js ([npmjs.com](https://www.npmjs.com/package/solid-js?activeTab=versions&utm_source=openai))"
+  },
+  {
+   "type": "response.output_item.done",
+   "item": {
+    "id": "msg_084f1631e1c7eb31016b0d8979dffc87d2875e03f868b154ed",
+    "type": "message",
+    "status": "completed",
+    "content": [
+     {
+      "type": "output_text",
+      "annotations": [
+       {
+        "type": "url_citation",
+        "end_index": 188,
+        "start_index": 98,
+        "title": "solid-js - npm",
+        "url": "https://www.npmjs.com/package/solid-js?activeTab=versions&utm_source=openai"
+       }
+      ],
+      "logprobs": [],
+      "text": "The latest `solid-js` release on npm is **2.0.4**; source: https://www.npmjs.com/package/solid-js ([npmjs.com](https://www.npmjs.com/package/solid-js?activeTab=versions&utm_source=openai))"
+     }
+    ],
+    "phase": "final_answer",
+    "role": "assistant"
+   },
+   "output_index": 1,
+   "sequence_number": 18
+  }
+ ]
+}

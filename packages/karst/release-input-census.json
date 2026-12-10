@@ -1,0 +1,2079 @@
+{
+  "schema": "karst.standalone-release-input-census.v1",
+  "releasePackage": "karst",
+  "releaseCommitSource": "clean selected HEAD at assembly",
+  "packageShape": {
+    "rootJavaScriptExport": null,
+    "bin": {
+      "karst": "dist/bin.js",
+      "karst-tenant-activation-publisher": "dist/tenant-activation-publisher.js"
+    }
+  },
+  "supportedPlatform": {
+    "os": [
+      "linux",
+      "darwin"
+    ],
+    "arch": [
+      "x64",
+      "arm64"
+    ],
+    "libc": {
+      "linux": "glibc"
+    },
+    "node": ">=24.15.0 <25 || 26.x",
+    "npm": "11.x || 12.x",
+    "pnpm": "11.x || 12.x"
+  },
+  "productionEntries": [
+    {
+      "id": "karst-bin",
+      "source": "packages/cli/src/bin.ts",
+      "output": "dist/bin.js",
+      "disposition": "bundled"
+    },
+    {
+      "id": "agent-mcp-proxy",
+      "source": "packages/cli/src/project/agent-mcp-proxy-main.ts",
+      "output": "dist/agent-mcp-proxy-main.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/cli/src/project/agent-command.ts",
+      "runtimeSpecifier": "./agent-mcp-proxy-main.js"
+    },
+    {
+      "id": "project-service-host-child",
+      "source": "packages/project-service/src/project-service-host-child.ts",
+      "output": "dist/project-service-host-child.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/project-service/src/local-process-lifecycle.ts",
+      "runtimeSpecifier": "./project-service-host-child.js"
+    },
+    {
+      "id": "admitted-starter-producer",
+      "source": "packages/project-service/src/admitted-starter-producer-command.ts",
+      "output": "dist/admitted-starter-producer.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/browser-runtime/src/image.ts",
+      "runtimeSpecifier": "admitted-starter-producer.js"
+    },
+    {
+      "id": "shape-generation",
+      "source": "packages/db/src/shape/generation.ts",
+      "output": "dist/shape-generation.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/karst/scripts/assemble-release.mjs",
+      "runtimeSpecifier": "./shape-generation.js"
+    },
+    {
+      "id": "pglite-worker",
+      "source": "packages/project-service/src/pglite-worker.ts",
+      "output": "dist/pglite-worker.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/project-service/src/pglite-infrastructure.ts",
+      "runtimeSpecifier": "./pglite-worker.js"
+    },
+    {
+      "id": "authoring-worker",
+      "source": "packages/project-service/src/authoring-worker.ts",
+      "output": "dist/authoring-worker.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/project-service/src/serving-thread.ts",
+      "runtimeSpecifier": "./authoring-worker.js"
+    },
+    {
+      "id": "project-export",
+      "source": "packages/cli/src/project/release-export.ts",
+      "output": "dist/karst-export.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/cli/src/project/command-common.ts",
+      "runtimeSpecifier": "./karst-export.js"
+    },
+    {
+      "id": "strada-lsp-server",
+      "source": "packages/ts-checker/src/strada-lsp-server.ts",
+      "output": "dist/strada-lsp-server.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/project-service/src/installed-checker-authority.ts",
+      "runtimeSpecifier": "./strada-lsp-server.js"
+    },
+    {
+      "id": "module-insert-preparation",
+      "source": "packages/app-host/src/module-insert-preparation.ts",
+      "output": "dist/module-insert-preparation.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/app-host/src/module-executor.ts",
+      "runtimeSpecifier": "./module-insert-preparation.js"
+    },
+    {
+      "id": "module-collection-runtime",
+      "source": "packages/db/src/collection-runtime.ts",
+      "output": "dist/module-collection-runtime.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/app-host/src/module-executor.ts",
+      "runtimeSpecifier": "./module-collection-runtime.js"
+    },
+    {
+      "id": "module-collection-dialect-pg",
+      "source": "packages/db/src/collection-dialect-pg.ts",
+      "output": "dist/module-collection-dialect-pg.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/app-host/src/module-executor.ts",
+      "runtimeSpecifier": "./module-collection-dialect-pg.js"
+    },
+    {
+      "id": "module-collection-dialect-sqlite",
+      "source": "packages/db/src/collection-dialect-sqlite.ts",
+      "output": "dist/module-collection-dialect-sqlite.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/app-host/src/module-executor.ts",
+      "runtimeSpecifier": "./module-collection-dialect-sqlite.js"
+    },
+    {
+      "id": "nf-worker-runtime",
+      "source": "packages/app-host/src/nf-worker-runtime.ts",
+      "output": "dist/nf-worker-runtime.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/app-host/src/module-executor.ts",
+      "runtimeSpecifier": "./nf-worker-runtime.js"
+    },
+    {
+      "id": "ui-render-worker-runtime",
+      "source": "packages/client-compiler/src/server/ui-render.ts",
+      "output": "dist/ui-render-worker-runtime.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/app-host/src/module-executor.ts",
+      "runtimeSpecifier": "./ui-render-worker-runtime.js"
+    },
+    {
+      "id": "tenant-activation-publisher",
+      "source": "packages/project-service/src/tenant-activation-publisher-command.ts",
+      "output": "dist/tenant-activation-publisher.js",
+      "disposition": "bundled"
+    },
+    {
+      "id": "pi-mcp-extension",
+      "source": "packages/cli/src/project/pi-mcp-extension.ts",
+      "output": "dist/karst-mcp.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/cli/src/project/agent-command.ts",
+      "runtimeSpecifier": "./karst-mcp.js"
+    },
+    {
+      "id": "client-transform-worker",
+      "source": "packages/client-compiler/src/compile/client-transform-worker.ts",
+      "output": "dist/client-transform-worker.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/client-compiler/src/compile/client-transform-worker-launch.ts",
+      "runtimeSpecifier": "./client-transform-worker.js"
+    },
+    {
+      "id": "pi-worker",
+      "source": "packages/project-service/src/pi-worker.ts",
+      "output": "dist/pi-worker.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/project-service/src/pi-worker-host.ts",
+      "runtimeSpecifier": "./pi-worker.js"
+    },
+    {
+      "id": "cloudflare-pow-worker",
+      "source": "packages/project-service/src/cloudflare/pow-worker.ts",
+      "output": "dist/cloudflare-pow-worker.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/project-service/src/cloudflare/pow.ts",
+      "runtimeSpecifier": "./cloudflare-pow-worker.js"
+    },
+    {
+      "id": "classifier-spelling-worker",
+      "source": "packages/classifier/src/spelling-worker.ts",
+      "output": "dist/classifier-spelling-worker.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/classifier/src/spelling.ts",
+      "runtimeSpecifier": "./classifier-spelling-worker.js"
+    },
+    {
+      "id": "cloudflare-build-worker",
+      "source": "packages/project-service/src/cloudflare/build/worker.ts",
+      "output": "dist/cloudflare-build-worker.js",
+      "disposition": "bundled-internal-entry",
+      "declaredBy": "packages/project-service/src/cloudflare/build/launch.ts",
+      "runtimeSpecifier": "./cloudflare-build-worker.js"
+    }
+  ],
+  "bundledSourceClosure": {
+    "algorithm": "sha256-nul-path-list-v1",
+    "count": 2053,
+    "digest": "sha256:25201f472c1730bf60541de88470d4b043189a0de266a4b50d24fe3341031e4e"
+  },
+  "bundledDynamicImportClosure": {
+    "algorithm": "sha256-json-string-list-v1",
+    "count": 18,
+    "digest": "sha256:21ba870bf81623e5d54b804d6dc67b30adbfb9db63199c1c9d8b615f9d30c56f"
+  },
+  "bundledThirdPartyClosure": {
+    "algorithm": "sha256-json-package-list-v1",
+    "count": 131,
+    "digest": "sha256:86ec5277cfbb114247b9204682975ec19f86a2133217588027c8ab28bd092cd7"
+  },
+  "installedPackageInputs": {
+    "algorithm": "sha256-nul-package-path-content-list-v1",
+    "packageCount": 182,
+    "packageDigest": "sha256:9ee844b9ed811ed17e5ab71371af2b0e28600140f7ecb5df2bf6a4f3a0a7f524",
+    "integrityCount": 182,
+    "integrityDigest": "sha256:8cb92bb009a28c27406a8d2ffb46bb9a436d347cae4351f61b6d28b050bcf3df",
+    "fileCount": 12601,
+    "digest": "sha256:c5bcfc0a9cd571136a6ca30a50174fd718460559635e3125d2acf43ff8aef0bc"
+  },
+  "dynamicImports": [
+    [
+      "packages/cli/src/bin.ts",
+      "packages/cli/src/accepted-history-replay.ts"
+    ],
+    [
+      "packages/cli/src/bin.ts",
+      "packages/cli/src/create.ts"
+    ],
+    [
+      "packages/cli/src/bin.ts",
+      "packages/cli/src/eject-command.ts"
+    ],
+    [
+      "packages/cli/src/bin.ts",
+      "packages/cli/src/project/agent-command.ts"
+    ],
+    [
+      "packages/cli/src/bin.ts",
+      "packages/cli/src/project/commands.ts"
+    ],
+    [
+      "packages/cli/src/bin.ts",
+      "packages/cli/src/project/confirm-command.ts"
+    ],
+    [
+      "packages/cli/src/bin.ts",
+      "packages/cli/src/project/database-cleanup-command.ts"
+    ],
+    [
+      "packages/cli/src/bin.ts",
+      "packages/cli/src/project/inspect-command.ts"
+    ],
+    [
+      "packages/cli/src/bin.ts",
+      "packages/cli/src/project/types-command.ts"
+    ],
+    [
+      "packages/cli/src/bin.ts",
+      "packages/cli/src/upgrade.ts"
+    ],
+    [
+      "packages/cli/src/project/agent-mcp-proxy-main.ts",
+      "packages/cli/src/project/agent-mcp-proxy.ts"
+    ],
+    [
+      "packages/authoring/src/module.ts",
+      "packages/authoring/src/project-derive.ts"
+    ],
+    [
+      "packages/app-host/src/shape-activation.ts",
+      "packages/db/src/shape/generation.ts"
+    ],
+    [
+      "packages/style-engine/src/cold-style-runtime-internal.ts",
+      "packages/style-engine/src/oxide-scanner.ts"
+    ],
+    [
+      "packages/style-engine/src/project-candidates.ts",
+      "packages/style-engine/src/oxide-scanner.ts"
+    ],
+    [
+      "packages/project-service/src/project-auth-module.ts",
+      "packages/auth/src/index.ts"
+    ]
+  ],
+  "privateWorkspaceOrigins": [
+    "auth",
+    "helm",
+    "chat",
+    "classifier",
+    "browser-runtime",
+    "browser-shell",
+    "catalog",
+    "cli",
+    "client-compiler",
+    "client-runtime",
+    "authoring",
+    "db",
+    "dependencies",
+    "nf-effects",
+    "crypto",
+    "nf-interpreter",
+    "authoring-surface",
+    "nf-transform",
+    "nf-core",
+    "ts-checker",
+    "os",
+    "atlas",
+    "project-service",
+    "app-host",
+    "server-operation",
+    "style-engine",
+    "karst"
+  ],
+  "privateWorkspaceOriginRule": {
+    "sourcePathTemplate": "packages/<privateWorkspaceOrigins entry>",
+    "requiredOrigin": "build output derived from the selected clean commit",
+    "forbiddenOrigins": [
+      "registry",
+      "prior staging directory",
+      "generated project",
+      "another checkout"
+    ]
+  },
+  "projectExports": [
+    {
+      "specifier": "karst/catalog",
+      "runtimeExports": [
+        "Accordion",
+        "AccordionContent",
+        "AccordionItem",
+        "AccordionTrigger",
+        "ActionButton",
+        "ActionMenu",
+        "Alert",
+        "AlertDescription",
+        "AlertDialog",
+        "AlertDialogContent",
+        "AlertDialogDescription",
+        "AlertDialogFooter",
+        "AlertDialogIcon",
+        "AlertDialogOverlay",
+        "AlertDialogPortal",
+        "AlertDialogTitle",
+        "AlertDialogTrigger",
+        "AlertTitle",
+        "AppNav",
+        "AspectRatio",
+        "Avatar",
+        "AvatarFallback",
+        "AvatarImage",
+        "Badge",
+        "BadgeDelta",
+        "BarChart",
+        "BarList",
+        "Blockquote",
+        "Breadcrumb",
+        "BreadcrumbEllipsis",
+        "BreadcrumbItem",
+        "BreadcrumbLink",
+        "BreadcrumbList",
+        "BreadcrumbSeparator",
+        "BubbleChart",
+        "Button",
+        "ButtonGroup",
+        "ButtonGroupSeparator",
+        "ButtonGroupText",
+        "Calendar",
+        "Callout",
+        "CalloutContent",
+        "CalloutTitle",
+        "Card",
+        "CardContent",
+        "CardDescription",
+        "CardFooter",
+        "CardHeader",
+        "CardTitle",
+        "Carousel",
+        "CarouselContent",
+        "CarouselIndicators",
+        "CarouselItem",
+        "CarouselNext",
+        "CarouselPrevious",
+        "CategoryBar",
+        "Chart",
+        "Checkbox",
+        "ChoiceAction",
+        "ChoicesForm",
+        "CodeBlock",
+        "Col",
+        "Collapsible",
+        "CollapsibleContent",
+        "CollapsiblePanel",
+        "CollapsibleTrigger",
+        "Combobox",
+        "ComboboxContent",
+        "ComboboxControl",
+        "ComboboxHiddenSelect",
+        "ComboboxInput",
+        "ComboboxItem",
+        "ComboboxItemIndicator",
+        "ComboboxItemLabel",
+        "ComboboxSection",
+        "ComboboxTrigger",
+        "Command",
+        "CommandDialog",
+        "CommandEmpty",
+        "CommandGroup",
+        "CommandInput",
+        "CommandItem",
+        "CommandList",
+        "CommandSeparator",
+        "CommandShortcut",
+        "Comments",
+        "ConfirmForm",
+        "ConfirmedAction",
+        "ConfirmedUpload",
+        "ContextMenu",
+        "ContextMenuCheckboxItem",
+        "ContextMenuContent",
+        "ContextMenuGroup",
+        "ContextMenuGroupLabel",
+        "ContextMenuItem",
+        "ContextMenuPortal",
+        "ContextMenuRadioGroup",
+        "ContextMenuRadioItem",
+        "ContextMenuSeparator",
+        "ContextMenuShortcut",
+        "ContextMenuSub",
+        "ContextMenuSubContent",
+        "ContextMenuSubTrigger",
+        "ContextMenuTrigger",
+        "CreateRecordForm",
+        "CsvDownloadAction",
+        "CsvImportAction",
+        "DataTable",
+        "DatePicker",
+        "DeltaBar",
+        "DetailList",
+        "Dialog",
+        "DialogContent",
+        "DialogDescription",
+        "DialogFooter",
+        "DialogHeader",
+        "DialogTitle",
+        "DialogTrigger",
+        "DonutChart",
+        "Drawer",
+        "DrawerClose",
+        "DrawerContent",
+        "DrawerDescription",
+        "DrawerFooter",
+        "DrawerHeader",
+        "DrawerOverlay",
+        "DrawerPortal",
+        "DrawerTitle",
+        "DrawerTrigger",
+        "DropdownMenu",
+        "DropdownMenuCheckboxItem",
+        "DropdownMenuContent",
+        "DropdownMenuGroup",
+        "DropdownMenuGroupLabel",
+        "DropdownMenuItem",
+        "DropdownMenuLabel",
+        "DropdownMenuPortal",
+        "DropdownMenuRadioGroup",
+        "DropdownMenuRadioItem",
+        "DropdownMenuSeparator",
+        "DropdownMenuShortcut",
+        "DropdownMenuSub",
+        "DropdownMenuSubContent",
+        "DropdownMenuSubTrigger",
+        "DropdownMenuTrigger",
+        "EmptyState",
+        "ErrorState",
+        "EventCalendar",
+        "Field",
+        "FieldArray",
+        "FieldContent",
+        "FieldDescription",
+        "FieldError",
+        "FieldGroup",
+        "FieldLabel",
+        "FieldLegend",
+        "FieldSeparator",
+        "FieldSet",
+        "FieldTitle",
+        "FileView",
+        "FilterBar",
+        "Flex",
+        "Form",
+        "FormCheckbox",
+        "FormCheckboxGroup",
+        "FormCombobox",
+        "FormDatePicker",
+        "FormMultiCombobox",
+        "FormNumberField",
+        "FormOtpField",
+        "FormRadioGroup",
+        "FormRating",
+        "FormSelect",
+        "FormSlider",
+        "FormSwitch",
+        "FormTextArea",
+        "FormTextField",
+        "FormischField",
+        "Grid",
+        "Heading",
+        "HoldButton",
+        "HoverCard",
+        "HoverCardContent",
+        "HoverCardTrigger",
+        "IconButton",
+        "Image",
+        "ImageGallery",
+        "InlineCode",
+        "InlineField",
+        "InputForm",
+        "InviteForm",
+        "KanbanBoard",
+        "Label",
+        "LineChart",
+        "Link",
+        "LoadingState",
+        "Markdown",
+        "Menubar",
+        "MenubarCheckboxItem",
+        "MenubarContent",
+        "MenubarGroup",
+        "MenubarGroupLabel",
+        "MenubarItem",
+        "MenubarItemLabel",
+        "MenubarMenu",
+        "MenubarPortal",
+        "MenubarRadioGroup",
+        "MenubarRadioItem",
+        "MenubarSeparator",
+        "MenubarShortcut",
+        "MenubarSub",
+        "MenubarSubContent",
+        "MenubarSubTrigger",
+        "MenubarTrigger",
+        "Motion",
+        "MotionConfig",
+        "NavigationMenu",
+        "NavigationMenuContent",
+        "NavigationMenuDescription",
+        "NavigationMenuIcon",
+        "NavigationMenuItem",
+        "NavigationMenuLabel",
+        "NavigationMenuLink",
+        "NavigationMenuTrigger",
+        "NavigationMenuViewport",
+        "NumberField",
+        "NumberFieldDecrementTrigger",
+        "NumberFieldDescription",
+        "NumberFieldErrorMessage",
+        "NumberFieldGroup",
+        "NumberFieldIncrementTrigger",
+        "NumberFieldInput",
+        "NumberFieldLabel",
+        "OTPField",
+        "OTPFieldGroup",
+        "OTPFieldInput",
+        "OTPFieldSeparator",
+        "OTPFieldSlot",
+        "OptionPickerForm",
+        "Pagination",
+        "PaginationEllipsis",
+        "PaginationItem",
+        "PaginationItems",
+        "PaginationNext",
+        "PaginationPrevious",
+        "PieChart",
+        "PolarAreaChart",
+        "Popover",
+        "PopoverContent",
+        "PopoverDescription",
+        "PopoverTitle",
+        "PopoverTrigger",
+        "Presence",
+        "Progress",
+        "ProgressCircle",
+        "ProgressLabel",
+        "ProgressValueLabel",
+        "RadarChart",
+        "RadioGroup",
+        "RadioGroupItem",
+        "RadioGroupItemLabel",
+        "Rating",
+        "RecordCards",
+        "RecordDetailView",
+        "RecordForm",
+        "RecordFormActions",
+        "RecordFormBack",
+        "RecordFormBody",
+        "RecordFormButton",
+        "RecordFormDialog",
+        "RecordFormSubmit",
+        "RecordListView",
+        "RecordTimeline",
+        "RecordValue",
+        "Resizable",
+        "ResizableHandle",
+        "ResizablePanel",
+        "ScatterChart",
+        "Select",
+        "SelectContent",
+        "SelectDescription",
+        "SelectErrorMessage",
+        "SelectHiddenSelect",
+        "SelectItem",
+        "SelectLabel",
+        "SelectTrigger",
+        "SelectValue",
+        "Separator",
+        "Sheet",
+        "SheetClose",
+        "SheetContent",
+        "SheetDescription",
+        "SheetFooter",
+        "SheetHeader",
+        "SheetTitle",
+        "SheetTrigger",
+        "ShimmerText",
+        "Sidebar",
+        "SidebarContent",
+        "SidebarFooter",
+        "SidebarGroup",
+        "SidebarGroupAction",
+        "SidebarGroupContent",
+        "SidebarGroupLabel",
+        "SidebarHeader",
+        "SidebarInput",
+        "SidebarInset",
+        "SidebarMenu",
+        "SidebarMenuAction",
+        "SidebarMenuBadge",
+        "SidebarMenuButton",
+        "SidebarMenuItem",
+        "SidebarMenuSkeleton",
+        "SidebarMenuSub",
+        "SidebarMenuSubButton",
+        "SidebarMenuSubItem",
+        "SidebarProvider",
+        "SidebarRail",
+        "SidebarSeparator",
+        "SidebarTrigger",
+        "SignInForm",
+        "Skeleton",
+        "Slider",
+        "SliderFill",
+        "SliderLabel",
+        "SliderThumb",
+        "SliderTrack",
+        "SliderValueLabel",
+        "Spinner",
+        "Statistic",
+        "Steps",
+        "SwitchControl",
+        "SwitchDescription",
+        "SwitchErrorMessage",
+        "SwitchLabel",
+        "SwitchRoot",
+        "SwitchThumb",
+        "TabPanel",
+        "TabbedPanels",
+        "Table",
+        "TableBody",
+        "TableCaption",
+        "TableCell",
+        "TableFooter",
+        "TableHead",
+        "TableHeader",
+        "TableRow",
+        "Tabs",
+        "TabsContent",
+        "TabsIndicator",
+        "TabsList",
+        "TabsTrigger",
+        "Text",
+        "TextField",
+        "TextFieldDescription",
+        "TextFieldErrorMessage",
+        "TextFieldInput",
+        "TextFieldLabel",
+        "TextFieldTextArea",
+        "Timeline",
+        "Toast",
+        "ToastClose",
+        "ToastDescription",
+        "ToastTitle",
+        "Toaster",
+        "Toggle",
+        "ToggleGroup",
+        "ToggleGroupItem",
+        "Tooltip",
+        "TooltipContent",
+        "TooltipTrigger",
+        "UserMenuView",
+        "cn",
+        "colorMode",
+        "createForm",
+        "createMotionValue",
+        "createSpring",
+        "createTransform",
+        "filterBarQueryWhere",
+        "focus",
+        "getDeepError",
+        "getDeepErrorEntries",
+        "getDeepErrorEntry",
+        "getDeepErrors",
+        "getDirtyInput",
+        "getDirtyPaths",
+        "getErrors",
+        "getInput",
+        "handleSubmit",
+        "insert",
+        "isDirty",
+        "isEdited",
+        "isTouched",
+        "isValid",
+        "listHref",
+        "motion",
+        "move",
+        "pageTitle",
+        "pickDirty",
+        "pluralLabel",
+        "provideApp",
+        "readableLabel",
+        "recordHref",
+        "remove",
+        "replace",
+        "reset",
+        "setColorMode",
+        "setErrors",
+        "setInput",
+        "showToast",
+        "showToastPromise",
+        "submit",
+        "swap",
+        "useField",
+        "useFieldArray",
+        "useScroll",
+        "useSidebar",
+        "v",
+        "validate",
+        "validateFormStep"
+      ],
+      "typeExports": [
+        "AppConfig",
+        "RecordColors"
+      ],
+      "emittedPackageReferences": [
+        "@kobalte/core",
+        "@solid-primitives/refs",
+        "@solidjs/web",
+        "chart.js",
+        "class-variance-authority",
+        "clsx",
+        "cmdk-solid",
+        "framer-motion",
+        "motion-dom",
+        "solid-js",
+        "valibot"
+      ],
+      "declarationConfig": "packages/catalog/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/catalog.ts",
+          "anchors": [
+            "The complete deliberate `karst/catalog` project interface.",
+            "Named exports stay explicit: release declaration emit refuses `export *`.",
+            "} from \"../../../catalog/src/index\";"
+          ]
+        },
+        {
+          "path": "packages/catalog/src/index.ts",
+          "anchors": [
+            "/** Deliberate authored component/utility barrel for `karst/catalog`. */",
+            "} from \"./solid/index\";"
+          ]
+        },
+        {
+          "path": "packages/catalog/src/solid/ui/button.tsx",
+          "anchors": [
+            "export { Button, buttonVariants }",
+            "export type { ButtonProps }"
+          ]
+        },
+        {
+          "path": "packages/catalog/src/solid/ui/dialog.tsx",
+          "anchors": [
+            "DialogTrigger,",
+            "DialogContent,"
+          ]
+        },
+        {
+          "path": "packages/catalog/src/solid/class-merge.ts",
+          "anchors": [
+            "export { cn }"
+          ]
+        },
+        {
+          "path": "packages/catalog/src/solid/lib/utils.ts",
+          "entry": false,
+          "anchors": [
+            "import type { ClassValue } from \"clsx\"",
+            "export function cn"
+          ]
+        },
+        {
+          "path": "packages/catalog/src/solid/ui/charts.tsx",
+          "anchors": [
+            "from \"@solid-primitives/refs\"",
+            "from \"chart.js\""
+          ]
+        }
+      ],
+      "output": "dist/catalog/index.js",
+      "server": {
+        "path": "packages/karst/src/exports/catalog.ts",
+        "output": "dist/catalog/server.js"
+      },
+      "declarations": "dist/catalog/index.d.ts",
+      "disposition": "deliberately-exported",
+      "population": "stage4c-complete-deliberate-public-surface"
+    },
+    {
+      "specifier": "karst/catalog/logic",
+      "runtimeExports": [
+        "calendarRangeWhere",
+        "dateBucketKeys",
+        "filterBarWhere",
+        "recordSlug"
+      ],
+      "declarationOnlyExports": [],
+      "typeExports": [],
+      "emittedPackageReferences": [],
+      "declarationConfig": "packages/karst/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/catalog/logic.ts",
+          "anchors": [
+            "  calendarRangeWhere,",
+            "} from \"../../../../catalog/src/logic/index\";"
+          ]
+        },
+        {
+          "path": "packages/catalog/src/logic/calendar-range-where.ts",
+          "entry": false,
+          "anchors": [
+            "export function calendarRangeWhere("
+          ]
+        },
+        {
+          "path": "packages/catalog/src/logic/date-bucket.ts",
+          "entry": false,
+          "anchors": [
+            "export function dateBucketKeys("
+          ]
+        },
+        {
+          "path": "packages/catalog/src/logic/filter-bar-where.ts",
+          "entry": false,
+          "anchors": [
+            "export function filterBarWhere("
+          ]
+        },
+        {
+          "path": "packages/catalog/src/logic/record-slug.ts",
+          "entry": false,
+          "anchors": [
+            "export function recordSlug("
+          ]
+        }
+      ],
+      "output": "dist/catalog/logic.js",
+      "declarations": "dist/catalog/logic.d.ts",
+      "disposition": "deliberately-exported"
+    },
+    {
+      "specifier": "karst/db",
+      "runtimeExports": [
+        "collection",
+        "find",
+        "findById",
+        "findOne",
+        "relationshipOptions",
+        "count",
+        "aggregate",
+        "distinct",
+        "create",
+        "createMany",
+        "update",
+        "remove",
+        "updateMany",
+        "removeMany",
+        "transaction",
+        "drizzle"
+      ],
+      "declarationOnlyExports": [],
+      "typeExports": [
+        "BlobRef",
+        "BulkResult",
+        "CollectionDeclaration",
+        "CollectionDrizzle",
+        "CollectionField",
+        "CollectionName",
+        "CollectionTable",
+        "CreateData",
+        "PatchData",
+        "RollupFrom",
+        "Select",
+        "Selected",
+        "Sort",
+        "StoredResult",
+        "UpdateData",
+        "Where"
+      ],
+      "emittedPackageReferences": [
+        "drizzle-orm"
+      ],
+      "declarationConfig": "packages/karst/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/db.ts",
+          "anchors": [
+            "export {",
+            "export type {"
+          ]
+        },
+        {
+          "path": "packages/db/src/collection-authoring.ts",
+          "entry": false,
+          "anchors": [
+            "export function collection<",
+            "export type CollectionTable<",
+            "export type CollectionDrizzle = Pick"
+          ]
+        }
+      ],
+      "output": "dist/db/index.js",
+      "declarations": "dist/db/index.d.ts",
+      "disposition": "deliberately-exported-runtime-refusal",
+      "server": {
+        "path": "packages/karst/src/exports/db.server.ts",
+        "output": "dist/db/server.js",
+        "runtimeExports": [
+          "collection",
+          "find",
+          "findById",
+          "findOne",
+          "relationshipOptions",
+          "count",
+          "aggregate",
+          "distinct",
+          "create",
+          "createMany",
+          "update",
+          "remove",
+          "updateMany",
+          "removeMany",
+          "transaction",
+          "drizzle",
+          "installCollectionDatabase",
+          "CollectionOperationError",
+          "prepareCollectionDatabase",
+          "collectionIncrementSet",
+          "renderCollectionGuard",
+          "COLLECTION_RECORD_NOT_FOUND",
+          "collectionGuardRelationReads",
+          "whereReadsRelation"
+        ]
+      }
+    },
+    {
+      "specifier": "karst/db/postgres",
+      "runtimeExports": [
+        "commitModeOf",
+        "connect",
+        "declareCommitMode",
+        "markAuthoredThrow",
+        "registerAuthoredClass",
+        "runInRequestScope",
+        "serverErrorAnswer",
+        "wrapServerFunctionInvocation"
+      ],
+      "typeExports": [
+        "CommitMode",
+        "StandaloneCollectionSchema"
+      ],
+      "emittedPackageReferences": [
+        "drizzle-orm"
+      ],
+      "declarationConfig": "packages/db/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/db/postgres.ts",
+          "anchors": [
+            "export function connect",
+            "export type { StandaloneCollectionSchema }",
+            "export type { CommitMode }",
+            "  commitModeOf,",
+            "  declareCommitMode,",
+            "  markAuthoredThrow,",
+            "  registerAuthoredClass,",
+            "  runInRequestScope,",
+            "  serverErrorAnswer,",
+            "  wrapServerFunctionInvocation,"
+          ]
+        }
+      ],
+      "output": "dist/db/postgres.js",
+      "declarations": "dist/db/postgres.d.ts",
+      "platform": "node",
+      "disposition": "deliberately-exported"
+    },
+    {
+      "specifier": "karst/db/sqlite",
+      "runtimeExports": [
+        "commitModeOf",
+        "connect",
+        "declareCommitMode",
+        "markAuthoredThrow",
+        "registerAuthoredClass",
+        "runInRequestScope",
+        "serverErrorAnswer",
+        "wrapServerFunctionInvocation"
+      ],
+      "typeExports": [
+        "CommitMode",
+        "StandaloneCollectionSchema"
+      ],
+      "emittedPackageReferences": [
+        "drizzle-orm"
+      ],
+      "declarationConfig": "packages/db/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/db/sqlite.ts",
+          "anchors": [
+            "export function connect",
+            "export type { StandaloneCollectionSchema }",
+            "export type { CommitMode }",
+            "  commitModeOf,",
+            "  declareCommitMode,",
+            "  markAuthoredThrow,",
+            "  registerAuthoredClass,",
+            "  runInRequestScope,",
+            "  serverErrorAnswer,",
+            "  wrapServerFunctionInvocation,"
+          ]
+        }
+      ],
+      "output": "dist/db/sqlite.js",
+      "declarations": "dist/db/sqlite.d.ts",
+      "platform": "node",
+      "disposition": "deliberately-exported"
+    },
+    {
+      "specifier": "karst/db/d1",
+      "runtimeExports": [
+        "commitModeOf",
+        "connect",
+        "declareCommitMode",
+        "markAuthoredThrow",
+        "registerAuthoredClass",
+        "runInRequestScope",
+        "serverErrorAnswer",
+        "wrapServerFunctionInvocation"
+      ],
+      "typeExports": [
+        "CommitMode",
+        "D1Binding",
+        "D1Statement",
+        "Migrations",
+        "StandaloneCollectionSchema"
+      ],
+      "emittedPackageReferences": [
+        "drizzle-orm"
+      ],
+      "declarationConfig": "packages/db/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/db/d1.ts",
+          "anchors": [
+            "  connect,",
+            "  commitModeOf,",
+            "  declareCommitMode,",
+            "  markAuthoredThrow,",
+            "  registerAuthoredClass,",
+            "  runInRequestScope,",
+            "  serverErrorAnswer,",
+            "  wrapServerFunctionInvocation,",
+            "export type {"
+          ]
+        }
+      ],
+      "output": "dist/db/d1.js",
+      "declarations": "dist/db/d1.d.ts",
+      "platform": "node",
+      "disposition": "deliberately-exported"
+    },
+    {
+      "specifier": "karst/db/durable-object",
+      "runtimeExports": [
+        "KarstData",
+        "commitModeOf",
+        "connect",
+        "declareCommitMode",
+        "markAuthoredThrow",
+        "registerAuthoredClass",
+        "runInRequestScope",
+        "serverErrorAnswer",
+        "wrapServerFunctionInvocation"
+      ],
+      "typeExports": [
+        "CommitMode",
+        "KarstDataNamespace",
+        "KarstDataStub",
+        "Migrations",
+        "ObjectState",
+        "ObjectStorage",
+        "StandaloneCollectionSchema",
+        "Statement"
+      ],
+      "emittedPackageReferences": [
+        "drizzle-orm"
+      ],
+      "declarationConfig": "packages/db/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/db/durable-object.ts",
+          "anchors": [
+            "  KarstData,",
+            "  connect,",
+            "  commitModeOf,",
+            "  declareCommitMode,",
+            "  markAuthoredThrow,",
+            "  registerAuthoredClass,",
+            "  runInRequestScope,",
+            "  serverErrorAnswer,",
+            "  wrapServerFunctionInvocation,",
+            "export type {"
+          ]
+        }
+      ],
+      "output": "dist/db/durable-object.js",
+      "declarations": "dist/db/durable-object.d.ts",
+      "platform": "node",
+      "disposition": "deliberately-exported"
+    },
+    {
+      "specifier": "karst/db/schema-emit",
+      "runtimeExports": [
+        "collectCollectionDeclarations",
+        "emitStandaloneSchemaFiles"
+      ],
+      "typeExports": [
+        "CollectedCollectionDeclaration",
+        "StandaloneSchemaFiles"
+      ],
+      "emittedPackageReferences": [],
+      "declarationConfig": "packages/db/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/db/schema-emit.ts",
+          "anchors": [
+            "collectCollectionDeclarations,",
+            "emitStandaloneSchemaFiles,",
+            "CollectedCollectionDeclaration,",
+            "StandaloneSchemaFiles,"
+          ]
+        }
+      ],
+      "output": "dist/db/schema-emit.js",
+      "declarations": "dist/db/schema-emit.d.ts",
+      "platform": "node",
+      "disposition": "deliberately-exported"
+    },
+    {
+      "specifier": "karst/db/schema",
+      "runtimeExports": [],
+      "typeExports": [],
+      "emittedPackageReferences": [],
+      "declarationConfig": "packages/karst/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/db/schema.ts",
+          "anchors": [
+            "export {};"
+          ]
+        }
+      ],
+      "output": "dist/db/schema.js",
+      "declarations": "dist/db/schema.d.ts",
+      "disposition": "deliberately-exported"
+    },
+    {
+      "specifier": "karst/auth",
+      "runtimeExports": [
+        "asSystem",
+        "currentUser"
+      ],
+      "typeExports": [],
+      "emittedPackageReferences": [],
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/auth.declaration.ts",
+          "anchors": [
+            "export declare function asSystem",
+            "export declare function currentUser"
+          ]
+        }
+      ],
+      "declarationDonor": {
+        "path": "packages/karst/src/exports/auth.declaration.ts",
+        "mode": "typescript-entry"
+      },
+      "output": "dist/auth/index.js",
+      "declarations": "dist/auth/index.d.ts",
+      "disposition": "deliberately-exported-runtime-refusal"
+    },
+    {
+      "specifier": "karst/storage",
+      "runtimeExports": [
+        "Storage"
+      ],
+      "typeExports": [],
+      "emittedPackageReferences": [],
+      "sources": [
+        {
+          "path": "packages/nf-transform/src/dts.ts",
+          "anchors": [
+            "export const Storage: __karst_dts.StorageCapability;"
+          ]
+        }
+      ],
+      "declarationDonor": {
+        "path": "packages/nf-transform/src/dts.ts",
+        "mode": "project-dts-literal-module"
+      },
+      "output": "dist/storage/index.js",
+      "declarations": "dist/storage/index.d.ts",
+      "disposition": "deliberately-exported-runtime-refusal"
+    },
+    {
+      "specifier": "karst/reactive-data",
+      "runtimeExports": [
+        "withLiveRefresh",
+        "withOptimism",
+        "createOptimisticView"
+      ],
+      "typeExports": [
+        "Prediction",
+        "DisplayRow",
+        "SubmissionProvenance",
+        "OptimisticFault",
+        "ManagedEvidenceFault",
+        "OptimisticViewFault",
+        "OptimisticListView",
+        "OptimisticScalarView",
+        "ReactiveDataProviderV1",
+        "RefreshDriverV1",
+        "OptimismDriverV1",
+        "ManagedPredictionV1",
+        "ManagedSubmissionV1",
+        "ManagedCoverageRowV1",
+        "ManagedBaseV1",
+        "ManagedOptimisticViewSinkV1"
+      ],
+      "emittedPackageReferences": [
+        "@solidjs/router",
+        "solid-js"
+      ],
+      "declarationConfig": "packages/karst/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/reactive-data/index.ts",
+          "anchors": [
+            "export { withLiveRefresh }",
+            "export { withOptimism, createOptimisticView }",
+            "export type {"
+          ]
+        }
+      ],
+      "output": "dist/reactive-data/index.js",
+      "declarations": "dist/reactive-data/index.d.ts",
+      "disposition": "deliberately-exported"
+    },
+    {
+      "specifier": "karst/programs",
+      "runtimeExports": [
+        "Program"
+      ],
+      "typeExports": [
+        "ProgramProps",
+        "ProgramHandle",
+        "ProgramsProviderV7",
+        "GenerateOptions",
+        "RunQuestion",
+        "GenerateResult",
+        "StatusResult",
+        "CancelResult",
+        "RepairResult",
+        "SaveResult",
+        "ReleaseResult",
+        "ProgramsRefusal"
+      ],
+      "emittedPackageReferences": [
+        "solid-js"
+      ],
+      "declarationConfig": "packages/karst/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/programs/index.ts",
+          "anchors": [
+            "export { Program }",
+            "export type {"
+          ]
+        },
+        {
+          "path": "packages/client-runtime/src/programs/index.ts",
+          "entry": false,
+          "anchors": [
+            "export function Program("
+          ]
+        }
+      ],
+      "output": "dist/programs/index.js",
+      "declarations": "dist/programs/index.d.ts",
+      "disposition": "deliberately-exported"
+    },
+    {
+      "specifier": "karst/chat",
+      "runtimeExports": [
+        "conversations",
+        "Chat",
+        "CompactChat",
+        "ChatRoot",
+        "ChatTranscript",
+        "ChatComposer",
+        "ChatQueue",
+        "ChatStop",
+        "ChatRoutePicker",
+        "ChatModelPicker",
+        "ChatPicks",
+        "ChatPageContext",
+        "chatInternals"
+      ],
+      "typeExports": [
+        "Conversation",
+        "ConversationSummary",
+        "ConversationState",
+        "OpenConversationOptions",
+        "ChatProps",
+        "ChatRootProps",
+        "ChatTranscriptProps",
+        "ChatComposerProps",
+        "ChatQueueProps"
+      ],
+      "emittedPackageReferences": [
+        "solid-js"
+      ],
+      "declarationConfig": "packages/karst/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/chat/index.ts",
+          "anchors": [
+            "export { conversations }",
+            "export { chatInternals }",
+            "export const Chat:",
+            "export type {"
+          ]
+        },
+        {
+          "path": "packages/client-runtime/src/conversations.ts",
+          "entry": false,
+          "anchors": [
+            "export const conversations"
+          ]
+        },
+        {
+          "path": "packages/karst/src/exports/chat/internals.ts",
+          "entry": false,
+          "anchors": [
+            "export const chatInternals"
+          ]
+        },
+        {
+          "path": "packages/chat/src/chat.tsx",
+          "entry": false,
+          "anchors": [
+            "export function Chat(",
+            "export function CompactChat(",
+            "export function ChatRoot("
+          ]
+        }
+      ],
+      "output": "dist/chat/index.js",
+      "server": {
+        "path": "packages/karst/src/exports/chat/server.ts",
+        "output": "dist/chat/server.js",
+        "runtimeExports": [
+          "conversations",
+          "Chat",
+          "CompactChat",
+          "ChatRoot",
+          "ChatTranscript",
+          "ChatComposer",
+          "ChatQueue",
+          "ChatStop",
+          "ChatRoutePicker",
+          "ChatModelPicker",
+          "ChatPicks",
+          "ChatPageContext"
+        ]
+      },
+      "declarations": "dist/chat/index.d.ts",
+      "disposition": "deliberately-exported"
+    },
+    {
+      "specifier": "karst/templates",
+      "runtimeExports": [
+        "hole",
+        "instanceKey",
+        "optionalMember"
+      ],
+      "declarationOnlyExports": [],
+      "typeExports": [
+        "HoleSpec",
+        "LucideIcon"
+      ],
+      "emittedPackageReferences": [
+        "solid-js"
+      ],
+      "declarationConfig": "packages/karst/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/templates.ts",
+          "anchors": [
+            "export { hole, instanceKey, optionalMember, type HoleSpec }"
+          ]
+        },
+        {
+          "path": "packages/catalog/src/templates/hole.ts",
+          "entry": false,
+          "anchors": [
+            "export function hole<",
+            "export function instanceKey(",
+            "export function optionalMember<"
+          ]
+        }
+      ],
+      "output": "dist/templates/index.js",
+      "declarations": "dist/templates/index.d.ts",
+      "disposition": "deliberately-exported-runtime-refusal"
+    },
+    {
+      "specifier": "karst/helm",
+      "runtimeExports": [
+        "createHelmRoot",
+        "mountEmbeddedHelmPanel"
+      ],
+      "typeExports": [],
+      "emittedPackageReferences": [
+        "@solidjs/web",
+        "solid-js"
+      ],
+      "declarationConfig": "packages/karst/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/helm.ts",
+          "anchors": [
+            "export { createHelmRoot, mountEmbeddedHelmPanel }"
+          ]
+        },
+        {
+          "path": "packages/helm/src/panel/helm-root.tsx",
+          "entry": false,
+          "anchors": [
+            "export function createHelmRoot",
+            "export function mountEmbeddedHelmPanel"
+          ]
+        }
+      ],
+      "output": "dist/helm/index.js",
+      "server": {
+        "path": "packages/karst/src/exports/helm.server.ts",
+        "output": "dist/helm/server.js",
+        "runtimeExports": [
+          "createHelmRoot",
+          "mountEmbeddedHelmPanel"
+        ]
+      },
+      "declarations": "dist/helm/index.d.ts",
+      "disposition": "deliberately-exported-generated-root-only"
+    },
+    {
+      "specifier": "karst/helm/panel",
+      "runtimeExports": [
+        "HelmPanel",
+        "mountHelmChrome",
+        "mountHelmPanel",
+        "mountHistoryPanel",
+        "mountLogsPanel",
+        "mountProjectionPanel",
+        "mountProvidersPanel",
+        "mountResourcesPanel",
+        "mountSettingsPanel"
+      ],
+      "typeExports": [],
+      "emittedPackageReferences": [
+        "@solidjs/web"
+      ],
+      "declarationConfig": "packages/karst/tsconfig.json",
+      "sources": [
+        {
+          "path": "packages/karst/src/exports/helm/panel.ts",
+          "anchors": [
+            "export { HelmPanel, mountHelmPanel }",
+            "export { mountHelmChrome }",
+            "export { mountSettingsPanel }"
+          ]
+        },
+        {
+          "path": "packages/helm/src/panel/helm-panel.tsx",
+          "entry": false,
+          "anchors": [
+            "export function HelmPanel",
+            "export function mountHelmPanel"
+          ]
+        }
+      ],
+      "output": "dist/helm/panel.js",
+      "declarations": "dist/helm/panel.d.ts",
+      "disposition": "deliberately-exported-generated-root-only"
+    }
+  ],
+  "runtimeFileInputs": [
+    {
+      "id": "frozen-browser-shell",
+      "owner": "packages/project-service/src/publication-frozen.ts",
+      "files": [
+        "frozen-manifest.json",
+        "boot-guard.js",
+        "client-library.json",
+        "index.html",
+        "shell.css",
+        "shell.js"
+      ],
+      "fileAnchors": {
+        "frozen-manifest.json": "frozen-manifest.json",
+        "boot-guard.js": "boot-guard.js",
+        "client-library.json": "client-library.json",
+        "index.html": "index.html",
+        "shell.css": "shell.css",
+        "shell.js": "shell.js"
+      },
+      "disposition": "named-frozen-asset",
+      "successorTask": "T1"
+    },
+    {
+      "id": "project-browser-assets",
+      "owner": "packages/project-service/src/project-browser-service.ts",
+      "files": [
+        "project-browser/project-shell-assets.v5.json",
+        "project-browser/<manifest.javascript.file>",
+        "project-browser/<manifest.stylesheet.file>",
+        "project-browser/<manifest.uiStylesheet.file>",
+        "project-browser/<manifest.highlighterJavascript.file>",
+        "project-browser/<manifest.graphJavascript.file>",
+        "project-browser/<manifest.programRuntimeJavascript.file>",
+        "project-browser/<manifest.sansFontLatin.file>",
+        "project-browser/<manifest.sansFontLatinExt.file>"
+      ],
+      "fileAnchors": {
+        "project-browser/project-shell-assets.v5.json": "project-shell-assets.v5.json",
+        "project-browser/<manifest.javascript.file>": "manifest.javascript.file",
+        "project-browser/<manifest.stylesheet.file>": "manifest.stylesheet.file",
+        "project-browser/<manifest.uiStylesheet.file>": "manifest.uiStylesheet.file",
+        "project-browser/<manifest.highlighterJavascript.file>": "manifest.highlighterJavascript.file",
+        "project-browser/<manifest.graphJavascript.file>": "manifest.graphJavascript.file",
+        "project-browser/<manifest.programRuntimeJavascript.file>": "manifest.programRuntimeJavascript.file",
+        "project-browser/<manifest.sansFontLatin.file>": "manifest.sansFontLatin.file",
+        "project-browser/<manifest.sansFontLatinExt.file>": "manifest.sansFontLatinExt.file"
+      },
+      "disposition": "named-frozen-asset",
+      "successorTask": "T1"
+    },
+    {
+      "id": "project-browser-sans-font-export",
+      "owner": "packages/cli/src/eject-command.ts",
+      "files": [
+        "project-browser/sans-font/**"
+      ],
+      "fileAnchors": {
+        "project-browser/sans-font/**": "sans-font"
+      },
+      "disposition": "named-frozen-asset",
+      "successorTask": "T1"
+    },
+    {
+      "id": "embedded-solid-kernel",
+      "owner": "packages/client-compiler/src/compile/library-bundle.ts",
+      "files": [
+        "dist/runtime/solid-kernel/web/web.js",
+        "dist/runtime/solid-kernel/web/server.js",
+        "dist/runtime/solid-kernel/web/delegated-event-slot.js",
+        "dist/runtime/solid-kernel/solid/src/**",
+        "dist/runtime/solid-kernel/signals/src/**"
+      ],
+      "fileAnchors": {
+        "dist/runtime/solid-kernel/web/web.js": "web/web.js",
+        "dist/runtime/solid-kernel/web/server.js": "web/server.js",
+        "dist/runtime/solid-kernel/web/delegated-event-slot.js": "web/delegated-event-slot.js",
+        "dist/runtime/solid-kernel/solid/src/**": "solid/src/index.js",
+        "dist/runtime/solid-kernel/signals/src/**": "signals/src/index.js"
+      },
+      "disposition": "named-frozen-asset",
+      "successorTask": "T1"
+    },
+    {
+      "id": "pinned-tailwind-css-inputs",
+      "owner": "packages/style-engine/src/tailwind-assets.gen.ts",
+      "files": [
+        "tailwindcss",
+        "tailwindcss/theme.css",
+        "tailwindcss/preflight.css",
+        "tailwindcss/utilities.css"
+      ],
+      "fileAnchors": {
+        "tailwindcss": "tailwindcss",
+        "tailwindcss/theme.css": "tailwindcss/theme.css",
+        "tailwindcss/preflight.css": "tailwindcss/preflight.css",
+        "tailwindcss/utilities.css": "tailwindcss/utilities.css"
+      },
+      "disposition": "named-frozen-asset",
+      "successorTask": "T1"
+    },
+    {
+      "id": "accepted-browser-revision",
+      "owner": "packages/browser-shell/src/module-broker.ts",
+      "files": [
+        "accepted content-addressed revision URL"
+      ],
+      "fileAnchors": {
+        "accepted content-addressed revision URL": "import(url)"
+      },
+      "disposition": "declared-dynamic-runtime-input",
+      "successorTask": "T6"
+    }
+  ],
+  "checkoutAssumptions": [],
+  "currentExternalImports": {
+    "exactExternal": [
+      "@electric-sql/pglite",
+      "@solidjs/router",
+      "@solidjs/web",
+      "@tailwindcss/oxide",
+      "drizzle-orm",
+      "drizzle-orm/_relations",
+      "drizzle-orm/casing",
+      "drizzle-orm/node-postgres",
+      "drizzle-orm/node-postgres/codecs",
+      "drizzle-orm/pg-core",
+      "drizzle-orm/version",
+      "esbuild",
+      "lightningcss",
+      "pg",
+      "solid-js",
+      "tailwindcss"
+    ],
+    "bundled": [
+      "@babel/core",
+      "@babel/preset-typescript",
+      "@solidjs/babel-plugin",
+      "@earendil-works/pi-tui",
+      "@kobalte/core/accordion",
+      "@kobalte/core/alert",
+      "@kobalte/core/alert-dialog",
+      "@kobalte/core/breadcrumbs",
+      "@kobalte/core/button",
+      "@kobalte/core/calendar",
+      "@kobalte/core/checkbox",
+      "@kobalte/core/collapsible",
+      "@kobalte/core/combobox",
+      "@kobalte/core/context-menu",
+      "@kobalte/core/date-field",
+      "@kobalte/core/date-picker",
+      "@kobalte/core/dialog",
+      "@kobalte/core/drawer",
+      "@kobalte/core/dropdown-menu",
+      "@kobalte/core/hover-card",
+      "@kobalte/core/image",
+      "@kobalte/core/menubar",
+      "@kobalte/core/navigation-menu",
+      "@kobalte/core/number-field",
+      "@kobalte/core/otp-field",
+      "@kobalte/core/pagination",
+      "@kobalte/core/polymorphic",
+      "@kobalte/core/popover",
+      "@kobalte/core/progress",
+      "@kobalte/core/radio-group",
+      "@kobalte/core/resizable",
+      "@kobalte/core/select",
+      "@kobalte/core/separator",
+      "@kobalte/core/skeleton",
+      "@kobalte/core/slider",
+      "@kobalte/core/switch",
+      "@kobalte/core/tabs",
+      "@kobalte/core/text-field",
+      "@kobalte/core/toast",
+      "@kobalte/core/toggle-button",
+      "@kobalte/core/toggle-group",
+      "@kobalte/core/tooltip",
+      "@modelcontextprotocol/sdk/client/index.js",
+      "@modelcontextprotocol/sdk/client/stdio.js",
+      "@modelcontextprotocol/sdk/server/mcp.js",
+      "@modelcontextprotocol/sdk/types.js",
+      "@noble/ciphers/chacha.js",
+      "@noble/hashes/sha2.js",
+      "@solid-primitives/refs",
+      "@solidjs/router/server",
+      "@solidjs/web/server-functions/server",
+      "chart.js",
+      "chokidar",
+      "class-variance-authority",
+      "clsx",
+      "drizzle-kit/api-postgres",
+      "drizzle-kit/payload/sqlite",
+      "drizzle-orm/pg-proxy",
+      "hash-wasm",
+      "jose",
+      "picocolors",
+      "postcss",
+      "tailwind-merge",
+      "yaml"
+    ],
+    "removed": [],
+    "platform": [
+      "assert",
+      "buffer",
+      "child_process",
+      "crypto",
+      "fs",
+      "fs/promises",
+      "http",
+      "http2",
+      "module",
+      "net",
+      "node:async_hooks",
+      "node:buffer",
+      "node:child_process",
+      "node:crypto",
+      "node:diagnostics_channel",
+      "node:events",
+      "node:fs",
+      "node:fs/promises",
+      "node:http",
+      "node:https",
+      "node:module",
+      "node:net",
+      "node:os",
+      "node:path",
+      "node:perf_hooks",
+      "node:process",
+      "node:readline",
+      "node:sqlite",
+      "node:stream",
+      "node:timers/promises",
+      "node:tty",
+      "node:url",
+      "node:util",
+      "node:util/types",
+      "node:v8",
+      "node:worker_threads",
+      "node:zlib",
+      "os",
+      "path",
+      "process",
+      "stream",
+      "tty",
+      "url",
+      "util",
+      "v8"
+    ]
+  },
+  "exactInstalledDependencies": [
+    {
+      "name": "@earendil-works/pi-coding-agent",
+      "version": "1.7.0",
+      "rule": "installed-file-tree-access"
+    },
+    {
+      "name": "esbuild",
+      "version": "0.28.1",
+      "rule": "native-platform-execution"
+    },
+    {
+      "name": "@tailwindcss/oxide",
+      "version": "4.3.2",
+      "rule": "native-platform-execution"
+    },
+    {
+      "name": "lightningcss",
+      "version": "1.32.0",
+      "rule": "native-platform-execution"
+    },
+    {
+      "name": "bufferutil",
+      "version": "4.1.0",
+      "rule": "native-platform-execution",
+      "optional": true
+    },
+    {
+      "name": "utf-8-validate",
+      "version": "6.0.6",
+      "rule": "native-platform-execution",
+      "optional": true
+    },
+    {
+      "name": "tailwindcss",
+      "version": "4.3.2",
+      "rule": "installed-file-tree-access"
+    },
+    {
+      "name": "tw-animate-css",
+      "version": "1.2.8",
+      "rule": "installed-file-tree-access"
+    },
+    {
+      "name": "tsrs",
+      "version": "0.23.0-ts7.1.0-beta",
+      "rule": "native-platform-execution"
+    },
+    {
+      "name": "@solidjs/router",
+      "version": "2.0.1",
+      "rule": "installed-file-tree-access"
+    },
+    {
+      "name": "@lucide/solid",
+      "version": "1.75.0",
+      "rule": "installed-file-tree-access"
+    },
+    {
+      "name": "@solidjs/meta",
+      "version": "2.0.0",
+      "rule": "installed-file-tree-access"
+    },
+    {
+      "name": "drizzle-kit",
+      "version": "1.0.0-rc.5",
+      "rule": "installed-file-tree-access"
+    },
+    {
+      "name": "drizzle-orm",
+      "version": "1.0.0-rc.5",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "pg",
+      "version": "8.22.0",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "@electric-sql/pglite",
+      "version": "0.5.13",
+      "rule": "installed-file-tree-access"
+    },
+    {
+      "name": "solid-js",
+      "version": "2.0.5",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "@solidjs/web",
+      "version": "2.0.5",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "@kobalte/core",
+      "version": "2.1.0",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "class-variance-authority",
+      "version": "0.7.1",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "clsx",
+      "version": "2.1.1",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "@solid-primitives/refs",
+      "version": "3.0.0",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "chart.js",
+      "version": "4.5.1",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "cmdk-solid",
+      "version": "2.0.0-rc.0",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "framer-motion",
+      "version": "13.1.1",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "motion-dom",
+      "version": "13.1.1",
+      "rule": "emitted-public-js-or-type-reference"
+    },
+    {
+      "name": "valibot",
+      "version": "1.4.2",
+      "rule": "emitted-public-js-or-type-reference"
+    }
+  ],
+  "lifecycleScripts": {
+    "bootstrap": [
+      "bufferutil",
+      "esbuild",
+      "protobufjs",
+      "utf-8-validate"
+    ],
+    "generatedProject": [
+      "bufferutil",
+      "esbuild",
+      "protobufjs",
+      "utf-8-validate"
+    ]
+  },
+  "noticeInput": {
+    "disposition": "derived-from-bundler-metadata-and-exact-external-graph",
+    "karstFiles": [
+      "packages/catalog/src/solid/NOTICE.md",
+      "packages/catalog/src/vendor/tweakcn/LICENSE",
+      "packages/authoring-surface/third-party/codex/LICENSE",
+      "packages/authoring-surface/third-party/codex/NOTICE.md",
+      "packages/project-service/third-party/dyad/LICENSE",
+      "packages/project-service/third-party/dyad/NOTICE.md",
+      "packages/authoring-surface/guidance/LICENSE.solid",
+      "packages/db/upstream/payload/LICENSE.md",
+      "packages/helm/src/panel/emdash-upstream/LICENSE",
+      "packages/helm/src/panel/pim-agent-upstream/LICENSE",
+      "packages/solid-kernel/LICENSE",
+      "packages/browser-runtime/src/node/LICENSE",
+      "packages/app-host/src/storage/LICENSE.better-auth"
+    ],
+    "bundledFiles": {
+      "algorithm": "sha256-json-package-notice-list-v1",
+      "count": 127,
+      "digest": "sha256:dca4a6fc6a3afd79138e47b013c34da0b221eb9c15ee80ef0cb155aee3fcc18a"
+    },
+    "successorTask": "T1"
+  },
+  "oldSpellings": [
+    {
+      "specifier": "@karst/db",
+      "expectedFileCounts": {
+        "T5": 118,
+        "private-workspace-implementation": 50
+      },
+      "privatePathPattern": "^(?:pnpm-lock\\.yaml|packages/(?:db|nf-effects|authoring|app-host|cli|authoring-surface)/(?:package\\.json|src/.*\\.[cm]?[jt]sx?))$",
+      "defaultDisposition": "T5"
+    },
+    {
+      "specifier": "@karst/catalog/solid",
+      "expectedFileCounts": {
+        "T5": 19,
+        "private-stage4c-donor": 6
+      },
+      "privatePathPattern": "^(?:packages/(?:catalog/|client-compiler/test/|style-engine/)|scripts/gen-solid-catalog-roster(?:\\.test)?\\.(?:mjs|mts))",
+      "defaultDisposition": "T5"
+    }
+  ],
+  "identityFields": {
+    "currentSources": [
+      "packages/project-service/src/publication-receipt.ts",
+      "packages/atlas/src/reconcile-identity.ts"
+    ],
+    "current": [
+      "ProjectPublicationReceipt.publicationRef",
+      "ProjectPublicationReceipt.acceptedHead.sessionId",
+      "ProjectPublicationReceipt.acceptedHead.walEpoch",
+      "ProjectPublicationReceipt.acceptedHead.seq",
+      "ProjectPublicationReceipt.acceptedHead.projectId",
+      "ProjectPublicationReceipt.checkpointDigest",
+      "ProjectPublicationReceipt.projectId",
+      "ProjectPublicationReceipt.carrier.path",
+      "ProjectPublicationReceipt.carrier.moduleId",
+      "ProjectPublicationReceipt.coldModule.url",
+      "ProjectPublicationReceipt.coldModule.hash",
+      "ProjectPublicationReceipt.styleAuthorityDigest",
+      "ProjectPublicationReceipt.stylesheetGraph.selectedEntries",
+      "ProjectPublicationReceipt.stylesheetGraph.graphId",
+      "ProjectPublicationReceipt.stylesheetGraph.compileInputId",
+      "ProjectPublicationReceipt.stylesheetGraph.artifactId",
+      "ProjectPublicationReceipt.stylesheetGraph.cssDigest",
+      "ProjectPublicationReceipt.compilerInputs.installedGraphIdentity",
+      "ProjectPublicationReceipt.compilerInputs.sortedRequestedSpecifiers",
+      "ProjectPublicationReceipt.compilerInputs.baseClientLibraryHash",
+      "ProjectPublicationReceipt.compilerInputs.ecosystemModuleHash",
+      "ProjectPublicationReceipt.compilerInputs.ecosystemModuleUrl",
+      "ProjectPublicationReceipt.compilerInputs.ecosystemCandidateDigest",
+      "ProjectPublicationReceipt.compilerInputs.browserShellDigest",
+      "ProjectPublicationReceipt.artifactDigests[].storageKey",
+      "ProjectPublicationReceipt.artifactDigests[].digest",
+      "ProjectPublicationReceipt.builderInputDigest",
+      "ProjectPublicationReceipt.versionId",
+      "ProjectPublicationReceipt.sourceOnly.server",
+      "ProjectPublicationReceipt.sourceOnly.database",
+      "ProjectPublicationReceipt.sourceOnly.schema",
+      "ProjectPublicationReceipt.sourceOnly.zero",
+      "ProjectPublicationReceipt.sourceOnly.docker"
+    ],
+    "requiredAdditions": []
+  },
+  "identityInterruptions": [
+    {
+      "after": "candidate-compilation",
+      "before": "candidate-persistence",
+      "failure": "discard-candidate-and-leave-heads-untouched",
+      "successorTask": "T6"
+    },
+    {
+      "after": "candidate-persistence",
+      "before": "WAL-certified-acceptance",
+      "failure": "retain-unreferenced-candidate-as-cleanable-orphan",
+      "successorTask": "T6"
+    },
+    {
+      "after": "WAL-certified-acceptance",
+      "before": "accepted-head-material-join",
+      "failure": "recover-exact-certified-candidate-or-hold-prior-delivery",
+      "successorTask": "T6"
+    },
+    {
+      "after": "accepted-head-material-join",
+      "before": "publication-build",
+      "failure": "refuse-mismatch-and-hold-prior-delivery",
+      "successorTask": "T6"
+    },
+    {
+      "after": "publication-build",
+      "before": "active-promotion",
+      "failure": "leave-prior-active-and-served-release",
+      "successorTask": "T6"
+    }
+  ],
+  "identitySearches": [
+    {
+      "owner": "packages/project-service/src/project-source-observation.ts",
+      "current": "exact accepted snapshot selector lookup",
+      "anchors": [
+        "input.history.loadAcceptedRevision(snapshot.accepted)",
+        "validateProjectSnapshotV3(snapshot, accepted)"
+      ],
+      "required": "direct accepted-history selector lookup",
+      "successorTask": "T6"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 270" width="800" height="270" role="img" aria-label="A live update: an edit replaces only the Button node in the component's NF tree; the interpreter walks the tree to the new node and the running app's button changes, while the count signal keeps its value of 3">
+<title>Live update through the interpreter</title>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 12px; text-anchor: start; }
+  .tag { fill: #169E8B; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-anchor: start; }
+  .note { fill: #169E8B; font-size: 12px; font-weight: 500; text-anchor: start; }
+  .label { fill: #57606a; font-size: 13px; }
+  .count { fill: #1f2328; font-size: 40px; font-weight: 700; }
+  .node { fill: #E6F4F1; stroke: #74C4B0; stroke-width: 1.5; }
+  .changed { fill: #FCEBD0; stroke: #E8A33D; stroke-width: 1.5; }
+  .node-text { fill: #00352F; }
+  .tree { fill: none; stroke: #74C4B0; stroke-width: 1.5; }
+  .wire { fill: none; stroke: #30AE9C; stroke-width: 2; }
+  .match { fill: none; stroke: #74C4B0; stroke-width: 2; stroke-dasharray: 5 5; }
+  .still { display: none; }
+  @media (prefers-reduced-motion: reduce) { .anim { display: none; } .still { display: inline; } }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#30AE9C"/></marker>
+  <g id="new-node">
+    <rect class="changed" x="300" y="214" width="140" height="26" rx="6"/>
+    <text class="mono node-text" x="310" y="231">Button solid</text>
+  </g>
+  <g id="new-button">
+    <rect x="590" y="170" width="120" height="34" rx="8" fill="#00796A"/>
+    <text x="650" y="192" fill="#ffffff" font-size="14" font-weight="600">Add to cart</text>
+  </g>
+</defs>
+
+<!-- the edit -->
+<text class="tag" x="20" y="26">EDIT</text>
+<rect x="20" y="38" width="180" height="92" rx="10" fill="#10302B"/>
+<text class="mono" x="32" y="62" fill="#F0A8A0">- variant="outline"</text>
+<text class="mono" x="32" y="80" fill="#74C4B0">+ variant="solid"</text>
+<text class="mono" x="32" y="98" fill="#F0A8A0">- Add item</text>
+<text class="mono" x="32" y="116" fill="#74C4B0">+ Add to cart</text>
+<path class="wire" d="M204 51 H236" marker-end="url(#a)"/>
+
+<!-- the component's NF tree -->
+<text class="tag" x="240" y="26">NF</text>
+<path class="tree" d="M254 64 V139 H270 M254 95 H270 M284 152 V227 H300 M284 183 H300"/>
+<rect class="node" x="240" y="38" width="130" height="26" rx="6"/>
+<text class="mono node-text" x="250" y="55">Function Cart</text>
+<rect class="node" x="270" y="82" width="120" height="26" rx="6"/>
+<text class="mono node-text" x="280" y="99">Signal count</text>
+<circle cx="404" cy="95" r="11" fill="#00796A"/>
+<text x="404" y="100" fill="#ffffff" font-size="13" font-weight="700">3</text>
+<rect class="node" x="270" y="126" width="120" height="26" rx="6"/>
+<text class="mono node-text" x="280" y="143">Element div</text>
+<rect class="node" x="300" y="170" width="120" height="26" rx="6"/>
+<text class="mono node-text" x="310" y="187">Text {count}</text>
+<rect class="node" x="300" y="214" width="140" height="26" rx="6"/>
+<text class="mono node-text" x="310" y="231">Button outline</text>
+<use class="still" href="#new-node"/>
+<use class="anim" href="#new-node" opacity="0">
+  <animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.13;.2;.93;1"/>
+</use>
+<circle cx="396" cy="51" r="6" fill="none" stroke="#E8A33D" stroke-width="3"/>
+<text class="note" x="408" y="55">interpreter</text>
+
+<!-- the running app -->
+<text class="tag" x="520" y="26">APP</text>
+<rect x="520" y="38" width="260" height="190" rx="12" fill="#ffffff" stroke="#74C4B0" stroke-width="2"/>
+<path d="M521 50 a11 11 0 0 1 11 -11 h236 a11 11 0 0 1 11 11 v16 h-258 z" fill="#E6F4F1"/>
+<circle cx="538" cy="53" r="4" fill="#74C4B0"/><circle cx="552" cy="53" r="4" fill="#74C4B0"/><circle cx="566" cy="53" r="4" fill="#74C4B0"/>
+<text class="label" x="650" y="102">Items in cart</text>
+<text class="count" x="650" y="150">3</text>
+<rect x="590" y="170" width="120" height="34" rx="8" fill="#ffffff" stroke="#00796A" stroke-width="1.5"/>
+<text x="650" y="192" fill="#00796A" font-size="14" font-weight="600">Add item</text>
+<use class="still" href="#new-button"/>
+<use class="anim" href="#new-button" opacity="0">
+  <animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.567;.6;.93;1"/>
+</use>
+
+<!-- the signal keeps its value -->
+<path class="match" d="M415 95 C480 95 560 136 628 136"/>
+<text class="note" x="452" y="86">kept</text>
+
+<!-- the interpreter walks to the new node -->
+<circle class="anim" r="7" fill="none" stroke="#E8A33D" stroke-width="3" opacity="0">
+  <animateMotion dur="6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;.685;.685;1;1" keyTimes="0;.233;.433;.483;.567;1"
+    path="M254 64 V139 H284 V183 H300 H284 V227 H300"/>
+  <animate attributeName="opacity" dur="6s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;.233;.633"/>
+</circle>
+</svg>

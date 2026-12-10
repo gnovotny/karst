@@ -1,0 +1,45 @@
+{
+  "name": "@karst/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "bin": {
+    "karst": "./dist/bin.js",
+    "karst-agent-mcp-proxy": "./dist/project/agent-mcp-proxy-main.js"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.7.0",
+    "@earendil-works/pi-codemode": "1.7.0",
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@earendil-works/pi-tui": "1.7.0",
+    "@karst/app-host": "workspace:*",
+    "@karst/atlas": "workspace:*",
+    "@karst/authoring": "workspace:*",
+    "@karst/authoring-surface": "workspace:*",
+    "@karst/catalog": "workspace:*",
+    "@karst/crypto": "workspace:*",
+    "@karst/db": "workspace:*",
+    "@karst/dependencies": "workspace:*",
+    "@karst/nf-core": "workspace:*",
+    "@karst/nf-transform": "workspace:*",
+    "@karst/os": "workspace:*",
+    "@karst/project-service": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "pg": "8.22.0",
+    "picocolors": "1.1.1",
+    "yaml": "2.9.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-agent-core": "1.7.0",
+    "@electric-sql/pglite": "0.5.13",
+    "@types/pg": "8.20.0",
+    "@typescript/typescript6": "6.0.1",
+    "playwright": "1.61.1"
+  }
+}

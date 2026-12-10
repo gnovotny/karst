@@ -1,0 +1,51 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-27",
+  "question": "Sweep cell luna-medium at main c128e87955e18cfc8139a713a6e6e224930acb45: the seven data briefs, the four harder briefs (volunteer-rota with four follow-ups, plant-stock retyping a field with rows, recipe-box many-to-many with quantities, tool-library a bug-report follow-up) and the three content sites (bakery, editorial, stargazing), one repetition per instruction set. [HUMAN 2026-11-27] chose this set, terra high and luna medium, text checks only. The budget is raised for the four-step brief and applies to every trial. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Read per trial: ok, which step failed, refusals by code and recovery, hand edits, whether data survived the plant-stock retype and the volunteer-rota rename, whether the tool-library follow-up found the cause, navLayout on public sites, KST_ERROR_BOUNDARY_CAUGHT and KST_FIELD_ADD_BADGE_AVAILABLE notices, and how often the two type-error hints fire and whether a fix follows. Descriptive, no thresholds. Invalid trials are not counted.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "c128e87955e18cfc8139a713a6e6e224930acb45"
+    },
+    {
+      "id": "hand-written",
+      "ref": "c128e87955e18cfc8139a713a6e6e224930acb45",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    },
+    {
+      "id": "templates-first",
+      "ref": "c128e87955e18cfc8139a713a6e6e224930acb45",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo",
+    "tracker",
+    "support-dashboard",
+    "class-booking",
+    "kanban",
+    "cafe-menu",
+    "volunteer-rota",
+    "plant-stock",
+    "recipe-box",
+    "tool-library",
+    "bakery",
+    "editorial",
+    "stargazing"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1130,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

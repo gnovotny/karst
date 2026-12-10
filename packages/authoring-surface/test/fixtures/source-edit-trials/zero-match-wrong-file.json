@@ -1,0 +1,41 @@
+{
+ "trial": "ee94d6 hand-written.support-dashboard.1 frame 3815",
+ "request": {
+  "files": [
+   {
+    "kind": "replace",
+    "path": "src/server/schema.ts",
+    "replacements": [
+     {
+      "oldText": "status:{type:\"enum\",values:[\"open\",\"in progress\",\"resolved\"],required:true,default:\"open\"},createdAt:{type:\"date\",stampWhen:\"create\"}",
+      "newText": "status:{type:\"enum\",values:[\"open\",\"in progress\",\"resolved\"],required:true,default:\"open\"},resolvedAt:{type:\"date\",stampWhen:{status:\"resolved\"}},createdAt:{type:\"date\",stampWhen:\"create\"}"
+     }
+    ]
+   },
+   {
+    "kind": "replace",
+    "path": "src/routes/index.tsx",
+    "replacements": [
+     {
+      "oldText": "select:{id:true,title:true,requester:true,priority:true,status:true,createdAt:true}",
+      "newText": "select:{id:true,title:true,requester:true,priority:true,status:true,resolvedAt:true,createdAt:true}"
+     }
+    ]
+   }
+  ]
+ },
+ "draft": [
+  {
+   "path": "src/operations.ts",
+   "source": "import {GET} from \"@solidjs/web/server-functions\"; import {create,find,update} from \"karst/db\";\nexport const listTickets=GET(async()=>{\"use server\";return find({collection:\"ticket\",select:{id:true,title:true,requester:true,priority:true,status:true,createdAt:true},sort:[{createdAt:\"desc\"}],limit:null});});\nexport async function addTicket(title:string,requester:string,priority:\"low\"|\"normal\"|\"urgent\"){\"use server\";await create({collection:\"ticket\",data:{title,requester,priority,status:\"open\"}});return true;}\nexport async function setStatus(id:string,status:\"open\"|\"in progress\"|\"resolved\"){\"use server\";await update({collection:\"ticket\",id,data:{status}});return true;}\n"
+  },
+  {
+   "path": "src/routes/index.tsx",
+   "source": "import {createMemo,createOptimistic,createSignal,Errored,For,Loading} from \"solid-js\";\nimport {action,query,useAction} from \"@solidjs/router\"; import {Button,TextField,TextFieldInput,TextFieldLabel} from \"karst/catalog\"; import {addTicket,listTickets,setStatus} from \"../operations\";\nconst tickets=query(listTickets,\"tickets\");const add=action(addTicket);const change=action(setStatus);\nexport default function Home(){\n const rows=createMemo(()=>tickets());const runAdd=useAction(add);const runChange=useAction(change);const [title,setTitle]=createSignal(\"\");const [requester,setRequester]=createSignal(\"\");const [priority,setPriority]=createSignal(\"normal\");const [busy,setBusy]=createOptimistic(false);\n return <main class=\"mx-auto max-w-6xl space-y-8 p-6\"><header><p class=\"text-sm uppercase tracking-widest text-primary\">IT support</p><h1 class=\"text-3xl font-bold\">Ticket dashboard</h1></header><Errored fallback={<p>Tickets could not be loaded.</p>}><Loading fallback={<p>Loading tickets…</p>}>\n <section class=\"grid grid-cols-3 gap-4\">{[\"open\",\"in progress\",\"resolved\"].map(s=><div class=\"border border-border bg-card p-5\"><span class=\"capitalize\">{s}</span><strong class=\"block text-3xl\">{rows().filter(t=>t.status===s).length}</strong></div>)}</section>\n <section class=\"grid gap-6 md:grid-cols-2\"><div class=\"border border-border p-5\"><h2>Open by priority</h2>{[\"urgent\",\"normal\",\"low\"].map(p=><p class=\"py-2 capitalize\">{p} <b>{rows().filter(t=>t.status===\"open\"&&t.priority===p).length}</b></p>)}</div><div class=\"border border-border p-5\"><h2 class=\"mb-3 text-lg font-semibold\">Add ticket</h2><TextField value={title()} onChange={setTitle}><TextFieldLabel>Title</TextFieldLabel><TextFieldInput/></TextField><TextField value={requester()} onChange={setRequester}><TextFieldLabel>Requester name</TextFieldLabel><TextFieldInput/></TextField><label>Priority <select class=\"border border-input bg-background p-2\" value={priority()} onChange={e=>setPriority(e.currentTarget.value)}><option>low</option><option>normal</option><option>urgent</option></select></label><Button disabled={busy()||!title()||!requester()} onClick={async()=>{setBusy(true);if(await runAdd(title(),requester(),priority() as \"low\"|\"normal\"|\"urgent\")){setTitle(\"\");setRequester(\"\");}}}>Add ticket</Button></div></section>\n <section><h2 class=\"mb-3 text-xl font-semibold\">Latest tickets</h2><table class=\"w-full text-left\"><thead><tr><th>Ticket</th><th>Requester</th><th>Priority</th><th>Status</th></tr></thead><tbody><For each={rows().slice(0,12)}>{t=><tr class=\"border-t border-border\"><td class=\"p-3\">{t.title}</td><td>{t.requester}</td><td class=\"capitalize\">{t.priority}</td><td><select aria-label={`Status for ${t.title}`} value={t.status??\"open\"} onChange={e=>{setBusy(true);void runChange(t.id,e.currentTarget.value as \"open\"|\"in progress\"|\"resolved\");}}><option value=\"open\">Open</option><option value=\"in progress\">In progress</option><option value=\"resolved\">Resolved</option></select></td></tr>}</For></tbody></table></section>\n </Loading></Errored></main>;\n}\n"
+  },
+  {
+   "path": "src/server/schema.ts",
+   "source": "import {collection} from \"karst/db\";\nexport const Ticket=collection(\"ticket\",{title:{type:\"text\",required:true},requester:{type:\"text\",required:true},priority:{type:\"enum\",values:[\"low\",\"normal\",\"urgent\"],required:true},status:{type:\"enum\",values:[\"open\",\"in progress\",\"resolved\"],required:true,default:\"open\"},createdAt:{type:\"date\",stampWhen:\"create\"}},{title:\"title\"});\n"
+  }
+ ]
+}

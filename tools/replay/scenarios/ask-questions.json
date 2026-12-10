@@ -1,0 +1,36 @@
+{
+  "source": { "model": "hand-written" },
+  "start": { "starter": "empty" },
+  "turns": [
+    {
+      "prompt": "Ask me which colour the site should use.",
+      "messages": [
+        {
+          "ms": 300,
+          "text": "One question first.",
+          "calls": [
+            {
+              "id": "t1.s1",
+              "tool": "ask_questions",
+              "arguments": {
+                "questions": [
+                  {
+                    "question": "Which colour should the site use?",
+                    "options": [{ "label": "Blue" }, { "label": "Red" }]
+                  }
+                ]
+              },
+              "recorded": { "status": "answered", "codes": [] },
+              "answer": {
+                "answers": [
+                  { "question": "Which colour should the site use?", "selected": ["Blue"], "custom": "" }
+                ]
+              }
+            }
+          ]
+        },
+        { "ms": 300, "text": "Blue it is." }
+      ]
+    }
+  ]
+}

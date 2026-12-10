@@ -1,0 +1,51 @@
+{
+  "name": "@karst/nf-transform",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts",
+    "./normalize-source": "./src/normalize-source.ts",
+    "./print": "./src/print.ts",
+    "./project-correspondence": "./src/project-correspondence.ts",
+    "./style-dependency": "./src/style-dependency.ts",
+    "./project-asset-roster": "./src/project-asset-roster.ts",
+    "./final-normalized-project-codecs": "./src/final-normalized-project-codecs.ts",
+    "./styled-project-hash": "./src/styled-project-hash.ts",
+    "./project": "./src/project.ts",
+    "./nf-model": "./src/nf-model.ts",
+    "./native-facts": "./src/native-facts.ts",
+    "./native-route-projection": "./src/native-route-projection.ts",
+    "./proto": "./src/proto.ts",
+    "./nf-operations": "./src/nf-operations/index.ts",
+    "./nf-operations/route-paths": "./src/nf-operations/route-paths.ts",
+    "./source-lines": "./src/source-lines.ts",
+    "./dts": "./src/dts.ts",
+    "./decl-shape": "./src/decl-shape.ts",
+    "./file-route-http-matcher": "./src/file-route-http-matcher.ts",
+    "./server-operation-admission": "./src/server-operation-admission.ts",
+    "./statement-termination": "./src/statement-termination.ts",
+    "./template/expression-enumeration": "./src/template/expression-enumeration.ts",
+    "./template/module-stem": "./src/template/module-stem.ts",
+    "./template/specialization": "./src/template/specialization.ts",
+    "./template/type-facts": "./src/template/type-facts.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/nf-core": "workspace:*",
+    "@karst/atlas": "workspace:*",
+    "@karst/server-operation": "workspace:*",
+    "@karst/crypto": "workspace:*",
+    "@typescript/typescript6": "6.0.1"
+  },
+  "devDependencies": {
+    "filesystem-routing": "0.5.0"
+  }
+}

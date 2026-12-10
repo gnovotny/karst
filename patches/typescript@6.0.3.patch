@@ -1,0 +1,26 @@
+diff --git a/lib/_tsc.js b/lib/_tsc.js
+index 9a9c0ac10f26d2027778f3350d9b62a5fa26ad1f..e56f728861c093a8a545a4f4d2d01b87d3e5d3b6 100755
+--- a/lib/_tsc.js
++++ b/lib/_tsc.js
+@@ -11086,7 +11086,7 @@ function createScanner(languageVersion, skipTrivia2, languageVariant = 0 /* Stan
+     }
+     if (isIdentifierStart(ch, languageVersion)) {
+       let char = ch;
+-      while (pos < end && isIdentifierPart(char = codePointUnchecked(pos), languageVersion) || char === 45 /* minus */) pos += charSize(char);
++      while (pos < end && (isIdentifierPart(char = codePointUnchecked(pos), languageVersion) || char === 45 /* minus */)) pos += charSize(char);
+       tokenValue = text.substring(tokenStart, pos);
+       if (char === 92 /* backslash */) {
+         tokenValue += scanIdentifierParts();
+diff --git a/lib/typescript.js b/lib/typescript.js
+index 3ba0ce46aad370919b20e29429b3bc72011151a2..afbf0d14a99fae80bb0893ba658b074059aa3d18 100755
+--- a/lib/typescript.js
++++ b/lib/typescript.js
+@@ -14518,7 +14518,7 @@ function createScanner(languageVersion, skipTrivia2, languageVariant = 0 /* Stan
+     }
+     if (isIdentifierStart(ch, languageVersion)) {
+       let char = ch;
+-      while (pos < end && isIdentifierPart(char = codePointUnchecked(pos), languageVersion) || char === 45 /* minus */) pos += charSize(char);
++      while (pos < end && (isIdentifierPart(char = codePointUnchecked(pos), languageVersion) || char === 45 /* minus */)) pos += charSize(char);
+       tokenValue = text.substring(tokenStart, pos);
+       if (char === 92 /* backslash */) {
+         tokenValue += scanIdentifierParts();

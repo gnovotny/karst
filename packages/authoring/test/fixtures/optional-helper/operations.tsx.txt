@@ -1,0 +1,90 @@
+import { create, find, findById, remove, update } from "karst/db";
+
+const selectResources = { id: true } as const;
+export async function listWorkspace() {
+  "use server";
+  const locations = await find({ collection: "locations", select: { id: true, name: true }, limit: null });
+  const rooms = await find({ collection: "rooms", select: { id: true, locationId: true, name: true, capacity: true }, limit: null });
+  const equipment = await find({ collection: "equipment", select: { id: true, locationId: true, name: true, quantity: true }, limit: null });
+  const members = await find({ collection: "members", select: { id: true, name: true, email: true }, limit: null });
+  const bookings = await find({ collection: "bookings", select: { id: true, memberId: true, roomId: true, locationId: true, start: true, end: true, state: true, seriesId: true, occurrenceKey: true, exception: true }, limit: null });
+  const requested = await find({ collection: "booking_equipment", select: { id: true, bookingId: true, equipmentId: true, quantity: true }, limit: null });
+  const history = await find({ collection: "booking_change_log", select: { id: true, bookingId: true, summary: true, createdAt: true }, limit: null });
+  return { locations, rooms, equipment, members, bookings, requested, history };
+}
+export async function addResource(kind: string, locationId: string, name: string, quantity: number) {
+  "use server";
+  if (!name.trim()) throw new Error("Enter a name.");
+  if (kind === "location") return create({ collection: "locations", data: { name: name.trim() }, select: selectResources });
+  if (kind === "room") return create({ collection: "rooms", data: { locationId, name: name.trim(), capacity: quantity }, select: selectResources });
+  if (kind === "equipment") return create({ collection: "equipment", data: { locationId, name: name.trim(), quantity }, select: selectResources });
+  if (kind === "member") return create({ collection: "members", data: { name: name.trim(), email: locationId }, select: selectResources });
+  throw new Error("Unknown resource.");
+}
+async function record(bookingId: string, summary: string) {
+  await create({ collection: "booking_change_log", data: { bookingId, summary, createdAt: new Date() } });
+}
+async function validate(roomId: string, start: Date, end: Date, equipment: readonly { equipmentId: string; quantity: number }[], skipId?: string) {
+  if (end <= start) throw new Error("End must be after start.");
+  const bookings = await find({ collection: "bookings", where: { state: { equals: "confirmed" } }, select: { id: true, roomId: true, start: true, end: true }, limit: null });
+  for (const booking of bookings) {
+    if (booking.id !== skipId && booking.roomId === roomId && booking.start && booking.end && start < booking.end && end > booking.start) throw new Error("That room is already booked during this time.");
+  }
+  for (const request of equipment) {
+    const pool = await findById({ collection: "equipment", id: request.equipmentId, select: { quantity: true } });
+    if (!pool || request.quantity < 1 || request.quantity > (pool.quantity ?? 0)) throw new Error("Invalid equipment quantity.");
+    const bookingsWithTimes = await find({ collection: "bookings", where: { state: { equals: "confirmed" } }, select: { id: true, start: true, end: true }, limit: null });
+    const ids = bookingsWithTimes.filter(b => b.id !== skipId && b.start && b.end && start < b.end && end > b.start).map(b => b.id);
+    const reserved = await find({ collection: "booking_equipment", where: { equipmentId: { equals: request.equipmentId } }, select: { bookingId: true, quantity: true }, limit: null });
+    const used = reserved.filter(row => ids.includes(row.bookingId)).reduce((sum, row) => sum + (row.quantity ?? 0), 0);
+    if (used + request.quantity > (pool.quantity ?? 0)) throw new Error("Equipment capacity is unavailable for this time.");
+  }
+}
+export async function saveBooking(input: { id?: string; memberId: string; roomId: string; locationId: string; start: Date; end: Date; state: "draft" | "confirmed" | "cancelled" | "waitlisted"; equipment: readonly { equipmentId: string; quantity: number }[] }) {
+  "use server";
+  await validate(input.roomId, input.start, input.end, input.equipment, input.id);
+  const prior = input.id ? await findById({ collection: "bookings", id: input.id }) : null;
+  const booking = input.id ? await update({ collection: "bookings", id: input.id, data: { memberId: input.memberId, roomId: input.roomId, locationId: input.locationId, start: input.start, end: input.end, state: input.state }, select: { id: true } }) : await create({ collection: "bookings", data: { memberId: input.memberId, roomId: input.roomId, locationId: input.locationId, start: input.start, end: input.end, state: input.state }, select: { id: true } });
+  const bookingId = booking.id;
+  const oldEquipment = await find({ collection: "booking_equipment", where: { bookingId: { equals: bookingId } }, select: { id: true }, limit: null });
+  for (const row of oldEquipment) await remove({ collection: "booking_equipment", id: row.id });
+  for (const item of input.equipment) await create({ collection: "booking_equipment", data: { bookingId, equipmentId: item.equipmentId, quantity: item.quantity } });
+  await record(bookingId, prior ? "Booking updated" : "Booking created");
+  return { id: bookingId };
+}
+export async function createSeries(input: { memberId: string; roomId: string; locationId: string; start: Date; end: Date; until: Date; timezone: string; equipment: readonly { equipmentId: string; quantity: number }[] }) {
+  "use server";
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: input.timezone, weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const seed = Object.fromEntries(parts.formatToParts(input.start).map(part => [part.type, part.value]));
+  const id = crypto.randomUUID();
+  const start = new Date(input.start);
+  const end = new Date(input.end);
+  for (let guard = 0; start <= input.until && guard < 520; guard++) {
+    const key = start.toISOString();
+    await saveBooking({ memberId: input.memberId, roomId: input.roomId, locationId: input.locationId, start: new Date(start), end: new Date(end), state: "confirmed", equipment: input.equipment });
+    start.setUTCDate(start.getUTCDate() + 7);
+    end.setUTCDate(end.getUTCDate() + 7);
+    if (!seed.weekday) break;
+  }
+  return { id };
+}
+export async function cancelBooking(id: string) {
+  "use server";
+  const row = await findById({ collection: "bookings", id });
+  if (!row || row.state === "cancelled") return false;
+  await update({ collection: "bookings", id, data: { state: "cancelled" } });
+  await record(id, "Booking cancelled; reservations released");
+  const waiting = await find({ collection: "bookings", where: { state: { equals: "waitlisted" } }, select: { id: true, roomId: true, start: true, end: true, memberId: true, locationId: true }, sort: [{ start: "asc" }], limit: null });
+  for (const candidate of waiting) {
+    if (candidate.roomId !== row.roomId || !candidate.start || !candidate.end) continue;
+    const requests = await find({ collection: "booking_equipment", where: { bookingId: { equals: candidate.id } }, select: { equipmentId: true, quantity: true }, limit: null });
+    try { await validate(candidate.roomId, candidate.start, candidate.end, requests.map(item => ({ equipmentId: item.equipmentId, quantity: item.quantity ?? 0 }))); await update({ collection: "bookings", id: candidate.id, data: { state: "confirmed" } }); await record(candidate.id, "Promoted from waitlist"); break; } catch { continue; }
+  }
+  return true;
+}
+export async function exportBookings() {
+  "use server";
+  const rows = await find({ collection: "bookings", select: { id: true, memberId: true, roomId: true, locationId: true, start: true, end: true, state: true }, limit: null });
+  const quote = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+  return ["id,member,room,location,start,end,status", ...rows.map(row => [row.id,row.memberId,row.roomId,row.locationId,row.start?.toISOString(),row.end?.toISOString(),row.state].map(quote).join(","))].join("\n");
+}

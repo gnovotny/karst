@@ -1,0 +1,29 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-27",
+  "question": "luna medium, the ask-first instruction set only, at main 56b4457590e7bb85882413da1b754b0777d62302: on the two vague briefs (dog-walker, plant-watering), three repetitions each, how often does it ask before building, what does it ask, and does the recommended answer change the build? [HUMAN 2026-11-27] chose this rerun before any change to the ask-first text (run 20261127T150010480Z-bab75f asked on dog-walker, not on plant-watering). Descriptive, no thresholds.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "ask-first",
+      "ref": "56b4457590e7bb85882413da1b754b0777d62302",
+      "instructionSet": ["probing"],
+      "promptMarker": "Ask about open choices first, then build."
+    }
+  ],
+  "briefs": [
+    "dog-walker",
+    "plant-watering"
+  ],
+  "repetitions": 3,
+  "orderSeed": 1131,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

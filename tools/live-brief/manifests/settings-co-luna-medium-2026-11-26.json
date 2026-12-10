@@ -1,0 +1,26 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "After LinkedRecords accepts target {ref: n} and the link listed in fields at main 426999b96a345a61720a9e2b685f0ccfbe5c82da: refusals by code before the saved write (KST_RECIPE_PARAM_INVALID), ok, hand edits and seed rows on luna medium customers-orders, against the 2026-11-26 remeasure (5 KST_RECIPE_PARAM_INVALID in 4 trials). Descriptive, no thresholds. Invalid trials are not counted.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "426999b96a345a61720a9e2b685f0ccfbe5c82da"
+    }
+  ],
+  "briefs": [
+    "customers-orders"
+  ],
+  "repetitions": 4,
+  "orderSeed": 1126,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds, the follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

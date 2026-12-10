@@ -1,0 +1,19 @@
+{
+ "source": "const stories=[[\"Birds\",\"The city at first light\",\"A dawn walk among overlooked lives above Manchester.\",\"the-city-at-first-light\"],[\"Green Spaces\",\"A pocket of wild\",\"On letting a small patch of ground become its own garden.\",\"a-pocket-of-wild\"],[\"Waterways\",\"Canal Wildlife\",\"Following quiet lives along the water, from towpath to reedbed.\",\"canal-wildlife\"],[\"Birds\",\"Listening for swifts\",\"Learning the shape of a summer sky.\",\"listening-for-swifts\"],[\"Green Spaces\",\"The trees between us\",\"Street trees and shared shade.\",\"the-trees-between-us\"],[\"Waterways\",\"Where the river bends\",\"Where water meets the city.\",\"where-the-river-bends\"]];\nexport default function Home(){return <main class=\"min-h-screen bg-[#f5f3ed] text-[#252b25]\"><header class=\"mx-auto flex max-w-6xl justify-between px-6 py-7\"><a href=\"/\" class=\"font-serif text-2xl\">Field Notes</a><nav class=\"flex gap-5 text-sm\"><a href=\"/stories?section=birds\">Birds</a><a href=\"/stories?section=green-spaces\">Green Spaces</a><a href=\"/stories?section=waterways\">Waterways</a><a href=\"/newsletter\">Newsletter</a></nav></header><section class=\"mx-auto max-w-6xl px-6 py-16\"><p class=\"text-xs uppercase tracking-[.25em]\">An independent magazine of urban ecology</p><h1 class=\"mt-5 font-serif text-7xl\">Pay attention<br/>to the living city.</h1><p class=\"mt-6 text-lg\">Stories from Manchester’s edges, waterways and everyday wild places.</p></section><section class=\"mx-auto max-w-6xl px-6 pb-20\"><h2 class=\"mb-6 font-serif text-3xl\">Recent stories</h2><div class=\"grid gap-6 md:grid-cols-3\">{stories.map(([section,title,desc,slug],i)=><a href={`/stories/${slug}`}><div class=\"flex aspect-[4/3] items-end bg-gradient-to-br from-[#82917a] to-[#273c38] p-5 text-white\"><span class=\"text-xs uppercase tracking-widest\">{section}</span></div><h3 class=\"mt-4 font-serif text-2xl\">{title}</h3><p class=\"mt-2 text-sm leading-6\">{desc}</p><p class=\"mt-2 text-xs\">By Field Notes writers</p></a>)}</div></section></main>}}\n",
+ "path": "src/routes/index.tsx",
+ "diagnostic": {
+  "code": "KST_PARSE_ERROR",
+  "fault": "user",
+  "message": "KST_PARSE_ERROR: parse failed: Declaration or statement expected. (candidate src/routes/index.tsx:2:1325)",
+  "repair": {
+   "id": "fix-parse-error",
+   "params": {
+    "candidateColumn": 1325,
+    "candidateEnd": 1970,
+    "candidateFile": "src/routes/index.tsx",
+    "candidateLine": 2,
+    "candidateStart": 1969
+   }
+  }
+ }
+}

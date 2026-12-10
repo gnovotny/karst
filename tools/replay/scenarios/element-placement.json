@@ -1,0 +1,134 @@
+{
+  "start": {
+    "starter": "empty"
+  },
+  "turns": [
+    {
+      "prompt": "add a task tracker and place a task count card after the list page's header",
+      "messages": [
+        {
+          "calls": [
+            {
+              "id": "write-recipe",
+              "tool": "application_write",
+              "arguments": {
+                "target": {
+                  "kind": "project"
+                },
+                "operations": [
+                  {
+                    "kind": "recipe.expand",
+                    "recipe": "TaskArea",
+                    "params": {
+                      "area": "tasks",
+                      "collection": "task",
+                      "withDueDate": false,
+                      "withNotes": false
+                    }
+                  }
+                ],
+                "metadata": {
+                  "title": "Build a task tracker",
+                  "description": "Create a simple task tracker with persistent task management."
+                }
+              },
+              "recorded": {
+                "status": "saved",
+                "codes": []
+              },
+              "group": "module-text"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "read-list-page",
+              "tool": "application_read",
+              "arguments": {
+                "node": "decl:routes/tasks/index#TaskCollectionPage"
+              },
+              "recorded": {
+                "status": "read",
+                "codes": []
+              },
+              "group": "node-read"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "read-list-elements",
+              "tool": "application_read",
+              "arguments": {
+                "node": "decl:routes/tasks/index#TaskCollectionPage",
+                "elements": true
+              },
+              "recorded": {
+                "status": "read",
+                "codes": []
+              },
+              "group": "node-read"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "write-count-card",
+              "tool": "application_write",
+              "arguments": {
+                "base": {
+                  "$text": "read-list-elements",
+                  "match": "^elements (\\S+)$"
+                },
+                "operations": [
+                  {
+                    "kind": "instance.create",
+                    "template": {
+                      "library": "CountCard"
+                    },
+                    "fills": {
+                      "collection": {
+                        "kind": "literal",
+                        "value": "task"
+                      },
+                      "label": {
+                        "kind": "literal",
+                        "value": "Tasks"
+                      }
+                    },
+                    "placement": {
+                      "kind": "jsx",
+                      "parent": {
+                        "$text": "read-list-elements",
+                        "match": "^(#TaskCollectionPage:s\\d+) main$"
+                      },
+                      "placement": {
+                        "kind": "after",
+                        "sibling": {
+                          "$text": "read-list-elements",
+                          "match": "^(#TaskCollectionPage:s\\d+) header in "
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "saved",
+                "codes": []
+              },
+              "group": "module-text"
+            }
+          ]
+        },
+        {}
+      ]
+    }
+  ],
+  "nodes": [
+    "decl:routes/tasks/index#TaskCollectionPage"
+  ]
+}

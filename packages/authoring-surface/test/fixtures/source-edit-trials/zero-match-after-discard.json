@@ -1,0 +1,23 @@
+{
+ "trial": "ee94d6 hand-written.support-dashboard.1 frame 1940",
+ "request": {
+  "files": [
+   {
+    "kind": "replace",
+    "path": "src/routes/index.tsx",
+    "replacements": [
+     {
+      "oldText": "<Select value={priority()} onChange={v=>v&&setPriority(v)}><SelectTrigger><SelectValue placeholder=\"Priority\"/></SelectTrigger><SelectContent><SelectItem item=\"low\">Low</SelectItem><SelectItem item=\"normal\">Normal</SelectItem><SelectItem item=\"urgent\">Urgent</SelectItem></SelectContent></Select>",
+      "newText": "<Select options={[\"low\",\"normal\",\"urgent\"]} value={priority()} onChange={v=>v&&setPriority(v)} itemComponent={props=><SelectItem item={props.item}>{props.item.rawValue}</SelectItem>}><SelectTrigger aria-label=\"Priority\"><SelectValue /></SelectTrigger><SelectContent /></Select>"
+     }
+    ]
+   }
+  ]
+ },
+ "draft": [
+  {
+   "path": "src/routes/index.tsx",
+   "source": "export default function Home() {\n  return <main class=\"min-h-screen\" />;\n}\n"
+  }
+ ]
+}

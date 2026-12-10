@@ -1,0 +1,141 @@
+import "./App.css";
+import { createMemo, createSignal, For, Loading } from "solid-js";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { withLiveRefresh } from "karst/reactive-data";
+import { addCustomer, adjustStock, createOrder, loadData, saveProduct, setOrderLine, transitionOrder } from "./operations";
+
+const data = withLiveRefresh(query(loadData, "inventory-data"));
+const saveProductAction = action(saveProduct);
+const addCustomerAction = action(addCustomer);
+const adjustAction = action(adjustStock);
+const createOrderAction = action(createOrder);
+const setLineAction = action(setOrderLine);
+const transitionAction = action(transitionOrder);
+const money = (value: number) => `$${value.toFixed(2)}`;
+
+export function Inventory() {
+  const rows = createMemo(() => data());
+  const saveProductRun = useAction(saveProductAction);
+  const addCustomerRun = useAction(addCustomerAction);
+  const adjustRun = useAction(adjustAction);
+  const createOrderRun = useAction(createOrderAction);
+  const setLineRun = useAction(setLineAction);
+  const transitionRun = useAction(transitionAction);
+  const [message, setMessage] = createSignal("");
+  const [search, setSearch] = createSignal("");
+  const [statusFilter, setStatusFilter] = createSignal("all");
+  const [sku, setSku] = createSignal("");
+  const [name, setName] = createSignal("");
+  const [category, setCategory] = createSignal("");
+  const [price, setPrice] = createSignal("");
+  const [stock, setStock] = createSignal("");
+  const [editingId, setEditingId] = createSignal("");
+  const [customerName, setCustomerName] = createSignal("");
+  const [email, setEmail] = createSignal("");
+  const [selectedCustomer, setSelectedCustomer] = createSignal("");
+  const [selectedOrder, setSelectedOrder] = createSignal("");
+  const [lineProduct, setLineProduct] = createSignal("");
+  const [lineQuantity, setLineQuantity] = createSignal("1");
+  const [adjustProduct, setAdjustProduct] = createSignal("");
+  const [adjustDelta, setAdjustDelta] = createSignal("");
+  const [adjustReason, setAdjustReason] = createSignal("");
+  const run = async (operation: () => Promise<unknown>, success: string) => {
+    try { await operation(); setMessage(success); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Operation failed."); }
+  };
+  const visibleProducts = () => rows().products.filter(product => `${product.sku} ${product.name} ${product.category}`.toLowerCase().includes(search().toLowerCase()));
+  const visibleOrders = () => rows().orders.filter(order => (statusFilter() === "all" || order.status === statusFilter()) && order.id.toLowerCase().includes(search().toLowerCase()));
+  const chosenOrder = () => rows().orders.find(order => order.id === selectedOrder());
+  const orderLines = () => rows().lines.filter(line => line.orderId === selectedOrder());
+  const total = () => orderLines().reduce((sum, line) => sum + line.quantity * line.unitPrice, 0);
+
+  return <main class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="bg-slate-950 px-8 py-6 text-white"><div class="mx-auto flex max-w-7xl items-center justify-between">
+      <div><p class="text-sm uppercase tracking-[0.25em] text-cyan-300">Stockroom</p><h1 class="text-3xl font-bold">Inventory & orders</h1></div>
+      <span class="rounded-full bg-emerald-400/15 px-4 py-2 text-sm text-emerald-200">Durable workspace</span>
+    </div></header>
+    <div class="mx-auto max-w-7xl space-y-8 p-6 md:p-8">
+      <p role="status" class="min-h-6 text-sm font-medium text-cyan-800">{message()}</p>
+      <Loading fallback={<p class="rounded-xl bg-white p-8 shadow">Loading inventory…</p>}>
+        <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <For each={["draft", "confirmed", "fulfilled", "cancelled"]}>{status =>
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <p class="text-sm capitalize text-slate-500">{status} orders</p>
+              <strong class="mt-2 block text-3xl">{rows().orders.filter(order => order.status === status).length}</strong>
+            </article>}
+          </For>
+        </section>
+        <section class="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <h2 class="font-semibold">Low stock <span class="text-sm font-normal text-slate-500">(5 or fewer)</span></h2>
+          <div class="mt-3 flex flex-wrap gap-2"><For each={rows().products.filter(product => product.stock <= 5)}>
+            {product => <span class="rounded-full bg-white px-3 py-1 text-sm">{product.name}: {product.stock}</span>}
+          </For></div>
+        </section>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <section class="rounded-2xl border bg-white p-6 shadow-sm">
+            <h2 class="text-xl font-semibold">Products</h2>
+            <form class="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={event => { event.preventDefault(); void run(() => saveProductRun({ id: editingId() || undefined, sku: sku(), name: name(), category: category(), price: Number(price()), stock: Number(stock()) }), "Product saved."); setEditingId(""); setSku(""); setName(""); setCategory(""); setPrice(""); setStock(""); }}>
+              <input class="rounded-lg border p-2" placeholder="SKU" value={sku()} onInput={event => setSku(event.currentTarget.value)} required />
+              <input class="rounded-lg border p-2" placeholder="Product name" value={name()} onInput={event => setName(event.currentTarget.value)} required />
+              <input class="rounded-lg border p-2" placeholder="Category" value={category()} onInput={event => setCategory(event.currentTarget.value)} required />
+              <input class="rounded-lg border p-2" placeholder="Unit price" type="number" min="0" step="0.01" value={price()} onInput={event => setPrice(event.currentTarget.value)} required />
+              <input class="rounded-lg border p-2" placeholder="Stock quantity" type="number" min="0" step="1" value={stock()} onInput={event => setStock(event.currentTarget.value)} required />
+              <button class="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white">{editingId() ? "Save product" : "Add product"}</button>
+            </form>
+            <input class="mt-4 w-full rounded-lg border p-2" placeholder="Search SKU, name, category" value={search()} onInput={event => setSearch(event.currentTarget.value)} />
+            <ul class="mt-3 divide-y"><For each={visibleProducts()}>{product => <li class="flex items-center justify-between gap-3 py-3">
+              <div><p class="font-medium">{product.name} <span class="text-xs text-slate-500">({product.sku})</span></p><p class="text-sm text-slate-500">{product.category} · {money(product.price)} · {product.stock} in stock</p></div>
+              <button class="text-sm font-semibold text-cyan-800" onClick={() => { setEditingId(product.id); setSku(product.sku); setName(product.name); setCategory(product.category); setPrice(String(product.price)); setStock(String(product.stock)); }}>Edit</button>
+            </li>}</For></ul>
+            <div class="mt-5 rounded-xl bg-slate-50 p-4">
+              <h3 class="font-semibold">Stock adjustment</h3><div class="mt-3 grid gap-2 sm:grid-cols-2">
+                <select class="rounded-lg border p-2" value={adjustProduct()} onChange={event => setAdjustProduct(event.currentTarget.value)}><option value="">Choose product</option><For each={rows().products}>{product => <option value={product.id}>{product.name} ({product.stock})</option>}</For></select>
+                <input class="rounded-lg border p-2" type="number" step="1" placeholder="+/- units" value={adjustDelta()} onInput={event => setAdjustDelta(event.currentTarget.value)} />
+                <input class="rounded-lg border p-2 sm:col-span-2" placeholder="Reason (saved to history)" value={adjustReason()} onInput={event => setAdjustReason(event.currentTarget.value)} />
+                <button class="rounded-lg border border-slate-300 px-3 py-2" onClick={() => void run(() => adjustRun(adjustProduct(), Number(adjustDelta()), adjustReason()), "Stock adjusted.")}>Save adjustment</button>
+              </div><ul class="mt-3 text-xs text-slate-500"><For each={rows().adjustments.slice().reverse().slice(0, 5)}>{entry => <li>{entry.createdAt}: {entry.delta > 0 ? "+" : ""}{entry.delta} — {entry.reason}</li>}</For></ul>
+            </div>
+          </section>
+          <section class="rounded-2xl border bg-white p-6 shadow-sm">
+            <h2 class="text-xl font-semibold">Customers</h2>
+            <form class="mt-4 grid gap-2 sm:grid-cols-3" onSubmit={event => { event.preventDefault(); void run(() => addCustomerRun(customerName(), email()), "Customer saved."); setCustomerName(""); setEmail(""); }}>
+              <input class="rounded-lg border p-2" placeholder="Name" value={customerName()} onInput={event => setCustomerName(event.currentTarget.value)} required />
+              <input class="rounded-lg border p-2" placeholder="Email" type="email" value={email()} onInput={event => setEmail(event.currentTarget.value)} required />
+              <button class="rounded-lg bg-slate-900 px-3 py-2 text-white">Add customer</button>
+            </form>
+            <ul class="mt-3 divide-y"><For each={rows().customers}>{customer => <li class="py-2">{customer.name} <span class="text-sm text-slate-500">· {customer.email}</span></li>}</For></ul>
+            <div class="mt-7 border-t pt-5">
+              <h2 class="text-xl font-semibold">Orders</h2>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <select class="rounded-lg border p-2" value={selectedCustomer()} onChange={event => setSelectedCustomer(event.currentTarget.value)}><option value="">Choose customer</option><For each={rows().customers}>{customer => <option value={customer.id}>{customer.name}</option>}</For></select>
+                <button class="rounded-lg bg-cyan-700 px-4 py-2 text-white" onClick={() => void run(async () => { const id = await createOrderRun(selectedCustomer()); setSelectedOrder(id); return id; }, "Draft order created.")}>New draft</button>
+                <select class="rounded-lg border p-2" value={statusFilter()} onChange={event => setStatusFilter(event.currentTarget.value)}><option value="all">All statuses</option><option value="draft">Draft</option><option value="confirmed">Confirmed</option><option value="fulfilled">Fulfilled</option><option value="cancelled">Cancelled</option></select>
+              </div>
+              <ul class="mt-3 divide-y"><For each={visibleOrders()}>{order => {
+                const customer = rows().customers.find(entry => entry.id === order.customerId);
+                return <li class="flex flex-wrap items-center justify-between gap-2 py-3">
+                  <button class="text-left" onClick={() => setSelectedOrder(order.id)}><span class="font-medium">#{order.id.slice(0, 8)}</span> · {customer?.name ?? "Customer"} <span class="ml-1 rounded bg-slate-100 px-2 py-1 text-xs capitalize">{order.status}</span></button>
+                  <div class="flex gap-2">{order.status === "draft" && <button class="text-sm text-emerald-700" onClick={() => void run(() => transitionRun(order.id, "confirmed"), "Order confirmed; stock allocated.")}>Confirm</button>}
+                    {order.status === "confirmed" && <button class="text-sm text-cyan-700" onClick={() => void run(() => transitionRun(order.id, "fulfilled"), "Order fulfilled.")}>Fulfill</button>}
+                    {(order.status === "draft" || order.status === "confirmed") && <button class="text-sm text-rose-700" onClick={() => void run(() => transitionRun(order.id, "cancelled"), "Order cancelled.")}>Cancel</button>}</div>
+                </li>;
+              }}</For></ul>
+            </div>
+          </section>
+        </div>
+        {chosenOrder() && <section class="rounded-2xl border bg-white p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-sm uppercase tracking-wider text-slate-500">Order detail</p><h2 class="text-xl font-semibold">#{chosenOrder()!.id.slice(0, 8)} · {chosenOrder()!.status}</h2></div>
+            {chosenOrder()!.status === "draft" && <div class="flex gap-2"><select class="rounded-lg border p-2" value={lineProduct()} onChange={event => setLineProduct(event.currentTarget.value)}><option value="">Choose product</option><For each={rows().products}>{product => <option value={product.id}>{product.name} · {money(product.price)}</option>}</For></select><input class="w-24 rounded-lg border p-2" type="number" min="0" step="1" value={lineQuantity()} onInput={event => setLineQuantity(event.currentTarget.value)} /><button class="rounded-lg bg-slate-900 px-3 text-white" onClick={() => void run(() => setLineRun(selectedOrder(), lineProduct(), Number(lineQuantity())), "Draft line saved.")}>Set line</button></div>}
+          </div>
+          <div class="mt-4 overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="border-b text-slate-500"><th class="py-2">Product snapshot</th><th>Qty</th><th>Unit price</th><th class="text-right">Line total</th></tr></thead><tbody><For each={orderLines()}>{line => <tr class="border-b"><td class="py-3">{line.name} <span class="text-xs text-slate-500">{line.sku}</span></td><td>{line.quantity}</td><td>{money(line.unitPrice)}</td><td class="text-right">{money(line.quantity * line.unitPrice)}</td></tr>}</For></tbody></table></div>
+          <p class="mt-4 text-right text-lg font-bold">Grand total: {money(total())}</p>
+        </section>}
+        <section class="rounded-2xl border bg-white p-6"><h2 class="font-semibold">Order totals by status</h2><div class="mt-3 grid gap-3 sm:grid-cols-4"><For each={["draft", "confirmed", "fulfilled", "cancelled"]}>{status => {
+          const amount = rows().orders.filter(order => order.status === status).reduce((sum, order) => sum + rows().lines.filter(line => line.orderId === order.id).reduce((subtotal, line) => subtotal + line.quantity * line.unitPrice, 0), 0);
+          return <div class="rounded-xl bg-slate-50 p-4"><p class="text-sm capitalize text-slate-500">{status}</p><strong>{money(amount)}</strong></div>;
+        }}</For></div></section>
+      </Loading>
+    </div>
+  </main>;
+}
+export const routes = defineRoutes([{ path: "/", component: Inventory }]);

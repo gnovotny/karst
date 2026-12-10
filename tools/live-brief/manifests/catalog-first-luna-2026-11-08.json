@@ -1,0 +1,25 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-08",
+  "question": "Does the prompt's catalog-first wording stop gpt-6-luna reading client guidance it does not need, without more failures or Solid errors? Compare with prompt-guidance-cuts-luna-2026-11-08. Watch which trials read solid, gaps-and-restrictions and catalog directory, and whether a trial that writes client source read them first.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "catalog-first",
+      "ref": "a821e3937ad36403f39fdde7473769372990fc82"
+    }
+  ],
+  "briefs": [
+    "reading-list"
+  ],
+  "repetitions": 3,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

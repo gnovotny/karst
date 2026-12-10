@@ -1,0 +1,56 @@
+/*
+ * Helm Logs' terminal palette, light and dark: the log's own background and default text, and the
+ * sixteen SGR colours (30-37 and 90-97). Each colour is at least 4.5:1 against `--ansi-background`
+ * in its scheme. The log owns its background, so the 4.5:1 holds under Helm's "application" theme
+ * too, where the project's `--card` could differ. In the dark scheme every bright colour is
+ * lighter than its normal one. In the light scheme bright black and the chromatic brights are
+ * lighter, but white and bright white are greys darker than bright black, bright white the darker
+ * of the two, so on the white background they stay legible.
+ *
+ * Helm-only: generated applications never render a terminal log, so the catalog theme they ship
+ * does not carry these. `scripts/gen-ui-style.mts` puts both blocks in Helm's `theme`
+ * layer and repeats them for Helm's forced themes (`[data-helm-theme]`), as it does the catalog's.
+ */
+
+:root {
+  --ansi-background: oklch(1 0 0);
+  --ansi-foreground: oklch(0.205 0.004 264);
+  --ansi-black: oklch(0.27 0 0);
+  --ansi-red: oklch(0.516 0.2 27);
+  --ansi-green: oklch(0.476 0.136 148);
+  --ansi-yellow: oklch(0.496 0.102 80);
+  --ansi-blue: oklch(0.498 0.184 258);
+  --ansi-magenta: oklch(0.518 0.2 320);
+  --ansi-cyan: oklch(0.483 0.082 205);
+  --ansi-white: oklch(0.465 0 0);
+  --ansi-bright-black: oklch(0.553 0 0);
+  --ansi-bright-red: oklch(0.589 0.22 27);
+  --ansi-bright-green: oklch(0.545 0.156 148);
+  --ansi-bright-yellow: oklch(0.563 0.114 90);
+  --ansi-bright-blue: oklch(0.568 0.2 258);
+  --ansi-bright-magenta: oklch(0.59 0.22 320);
+  --ansi-bright-cyan: oklch(0.552 0.094 205);
+  --ansi-bright-white: oklch(0.38 0 0);
+}
+
+.dark,
+[data-kb-theme="dark"] {
+  --ansi-background: oklch(0.243 0.004 264);
+  --ansi-foreground: oklch(0.985 0 0);
+  --ansi-black: oklch(0.629 0 0);
+  --ansi-red: oklch(0.686 0.2 27);
+  --ansi-green: oklch(0.643 0.17 148);
+  --ansi-yellow: oklch(0.665 0.136 80);
+  --ansi-blue: oklch(0.665 0.178 258);
+  --ansi-magenta: oklch(0.687 0.2 320);
+  --ansi-cyan: oklch(0.649 0.11 205);
+  --ansi-white: oklch(0.875 0 0);
+  --ansi-bright-black: oklch(0.682 0 0);
+  --ansi-bright-red: oklch(0.793 0.118 27);
+  --ansi-bright-green: oklch(0.757 0.2 148);
+  --ansi-bright-yellow: oklch(0.781 0.158 90);
+  --ansi-bright-blue: oklch(0.778 0.112 258);
+  --ansi-bright-magenta: oklch(0.798 0.166 320);
+  --ansi-bright-cyan: oklch(0.765 0.13 205);
+  --ansi-bright-white: oklch(0.975 0 0);
+}

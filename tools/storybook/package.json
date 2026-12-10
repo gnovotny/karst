@@ -1,0 +1,26 @@
+{
+  "name": "@karst/storybook",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Dev-only Storybook workbench for catalog and Helm components.",
+  "scripts": {
+    "storybook": "storybook dev -p 6106 --no-open --no-version-updates --disable-telemetry",
+    "build-storybook": "storybook build -o dist --disable-telemetry",
+    "typecheck": "tsrs -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "catalog:font",
+    "@solidjs/vite-plugin": "catalog:solid",
+    "@solidjs/web": "catalog:solid",
+    "@storybook/addon-a11y": "10.6.7",
+    "@tailwindcss/vite": "4.3.2",
+    "solid-js": "workspace:@karst/solid-kernel@*",
+    "storybook": "10.6.7",
+    "storybook-solidjs-vite": "10.7.4",
+    "tailwindcss": "4.3.2",
+    "tw-animate-css": "1.2.8",
+    "vite": "8.1.7"
+  }
+}

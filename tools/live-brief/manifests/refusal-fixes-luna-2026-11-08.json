@@ -1,0 +1,25 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-08",
+  "question": "Do the Collection name change, the moved row-action sentence, the two refusals and the short catalog read lower refused writes, with trials still passing?",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "refusal-fixes",
+      "ref": "096e35cde0156e8e66036bdf3fd116e459bcb263"
+    }
+  ],
+  "briefs": [
+    "reading-list"
+  ],
+  "repetitions": 6,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

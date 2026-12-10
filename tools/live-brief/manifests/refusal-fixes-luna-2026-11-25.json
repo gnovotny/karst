@@ -1,0 +1,28 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "After the slot-pointers run of 2026-11-25, do the refusal fixes cut wasted calls on the same briefs? The before arm is main just before them (e4e29a2ea), the after arm main with them (ff96b795e): D, an element address sent without its #Declaration names the member it matches; E, a collection preset on a non-module placement names the new-module placement; a recipe parameter that is optional or defaulted, given null or empty, is not given; a fill refusal of a recipe-written entry names the recipe parameter. The after arm also carries the Solid 2.0.4 kernel repin (615890a25), not separately measured; both arms run the default instruction set with one prompt. Descriptive: its main output is the fallback map per part for the two briefs. Read before the run, for the after arm against the before arm: TaskArea template_read or recipe.expand calls refused on a blank optional parameter (assignees) per todo trial; refused application_write calls per trial; each KST_SOURCE_TARGET_STALE unknown-roster refusal and whether it named a member and the next call used it; each collection-preset placement refusal and the next call; recipe-written refusals and whether the next call changed the named parameter; ok verdicts; the slot reads of the 2026-11-25 slot-pointers run (aggregateColumns, filterPresets, the field add reaching the TaskArea forms). Guardrails, after against before: mean refusals per trial higher by 1.0 or more; 3 or more additional trials with a cancelled question; 3 or more additional failed or not-served renders; 3 or more additional failed journal rows; 3 or more fewer ok verdicts; 2 or more additional trials with no saved build write; 2 or more additional noCollection trials. Invalid trials are not counted and their blocks drop.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "before",
+      "ref": "e4e29a2ea2d9a2cfbd40cb15dcbb924b7878714e"
+    },
+    {
+      "id": "after",
+      "ref": "ff96b795eb3b02dd49ee1c7c442cd0105b94cb94"
+    }
+  ],
+  "briefs": ["customers-orders", "todo"],
+  "repetitions": 3,
+  "orderSeed": 1125,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. The storage label and the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) are read per trial for the fallback map; refusals and the next call are read from each trial's journal."
+}

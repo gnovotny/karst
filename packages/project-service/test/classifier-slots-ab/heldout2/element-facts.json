@@ -1,0 +1,8770 @@
+{
+ "format": "karst-classifier-slots-ab-element-facts-v1",
+ "fixtures": {
+  "admin": {
+   "elements": {
+    "e0": {
+     "excerpt": "<div class=\"flex min-h-screen flex-col\">\n      <TopNav />\n      <div class=\"flex flex-1\">\n        <SideNav />\n        <main class=\"flex-1 space-y-6 p-6\">\n          <div class=\"flex items-center justify-between\">\n            <h1 class=\"text-…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:66be651a8dd031435de3b90d8c996027",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex min-h-screen flex-col"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e2": {
+     "excerpt": "<div class=\"flex flex-1\">\n        <SideNav />\n        <main class=\"flex-1 space-y-6 p-6\">\n          <div class=\"flex items-center justify-between\">\n            <h1 class=\"text-2xl font-semibold\">Dashboard</h1>\n            <InviteDialog />\n …",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:4f5485734f5cb5d8ca63ba02206a6b16",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex flex-1"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:66be651a8dd031435de3b90d8c996027",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:2269318ddc85c7761330cae9afc15c86",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:4f5485734f5cb5d8ca63ba02206a6b16",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:d8100213d4c5b4991af93aded6e7f596",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e4": {
+     "excerpt": "<main class=\"flex-1 space-y-6 p-6\">\n          <div class=\"flex items-center justify-between\">\n            <h1 class=\"text-2xl font-semibold\">Dashboard</h1>\n            <InviteDialog />\n          </div>\n          <Tabs defaultValue=\"orders\" …",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:1a9be41bdd59c625fc56207f6d4b7728",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "main"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex-1 space-y-6 p-6"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:4f5485734f5cb5d8ca63ba02206a6b16",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:e95be1d0f5fc31737773943d1858bcbf",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:1a9be41bdd59c625fc56207f6d4b7728",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e5": {
+     "excerpt": "<div class=\"flex items-center justify-between\">\n            <h1 class=\"text-2xl font-semibold\">Dashboard</h1>\n            <InviteDialog />\n          </div>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:2eab030401b45755ee126fd0f29569e1",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4,
+        4,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center justify-between"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:1a9be41bdd59c625fc56207f6d4b7728",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:2eab030401b45755ee126fd0f29569e1",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:a6ccac94e562b741794fbcf77464e76f",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e6": {
+     "excerpt": "<h1 class=\"text-2xl font-semibold\">Dashboard</h1>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:e900485d855b0ee21957a787c1126d95",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4,
+        4,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "h1"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-2xl font-semibold"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Dashboard"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:2eab030401b45755ee126fd0f29569e1",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0,
+         4,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:e900485d855b0ee21957a787c1126d95",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:41d59a5ea0bf81364b220a298e3f2d3a",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e8": {
+     "excerpt": "<Tabs defaultValue=\"orders\" class=\"space-y-4\">\n            <TabsList>\n              <TabsTrigger value=\"orders\">Orders</TabsTrigger>\n              <TabsTrigger value=\"customer\">New customer</TabsTrigger>\n              <TabsTrigger value=\"te…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:a6ccac94e562b741794fbcf77464e76f",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Tabs",
+       "component": "Tabs"
+      },
+      "attributes": [
+       {
+        "name": "defaultValue",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "orders"
+       },
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "space-y-4"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:1a9be41bdd59c625fc56207f6d4b7728",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:2eab030401b45755ee126fd0f29569e1",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:a6ccac94e562b741794fbcf77464e76f",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e10": {
+     "excerpt": "<TabsTrigger value=\"orders\">Orders</TabsTrigger>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:98b2d90376e9807b639bbbba43985fea",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4,
+        4,
+        4,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TabsTrigger",
+       "component": "TabsTrigger"
+      },
+      "attributes": [
+       {
+        "name": "value",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "orders"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Orders"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:d0d7a8077a35f4333fe1beabde97c36f",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0,
+         4,
+         4,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:98b2d90376e9807b639bbbba43985fea",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:2f2b936dbd8360fd5acda1afecaa2e52",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:89cea82304cdac482a8ccbd52d5d1f5d",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:f9fe74318070a0bb89ac36abc9012eb4",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e11": {
+     "excerpt": "<TabsTrigger value=\"customer\">New customer</TabsTrigger>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:2f2b936dbd8360fd5acda1afecaa2e52",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4,
+        4,
+        4,
+        3,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TabsTrigger",
+       "component": "TabsTrigger"
+      },
+      "attributes": [
+       {
+        "name": "value",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "customer"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "New customer"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:d0d7a8077a35f4333fe1beabde97c36f",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0,
+         4,
+         4,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:98b2d90376e9807b639bbbba43985fea",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:2f2b936dbd8360fd5acda1afecaa2e52",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:89cea82304cdac482a8ccbd52d5d1f5d",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:f9fe74318070a0bb89ac36abc9012eb4",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e12": {
+     "excerpt": "<TabsTrigger value=\"team\">Team</TabsTrigger>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:89cea82304cdac482a8ccbd52d5d1f5d",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4,
+        4,
+        4,
+        3,
+        5
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TabsTrigger",
+       "component": "TabsTrigger"
+      },
+      "attributes": [
+       {
+        "name": "value",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "team"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Team"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:d0d7a8077a35f4333fe1beabde97c36f",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0,
+         4,
+         4,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:98b2d90376e9807b639bbbba43985fea",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:2f2b936dbd8360fd5acda1afecaa2e52",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:89cea82304cdac482a8ccbd52d5d1f5d",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:f9fe74318070a0bb89ac36abc9012eb4",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e13": {
+     "excerpt": "<TabsTrigger value=\"reports\" disabled>\n                Reports\n              </TabsTrigger>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:f9fe74318070a0bb89ac36abc9012eb4",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4,
+        4,
+        4,
+        3,
+        6
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TabsTrigger",
+       "component": "TabsTrigger"
+      },
+      "attributes": [
+       {
+        "name": "value",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "reports"
+       },
+       {
+        "name": "disabled",
+        "spreadAfter": false,
+        "value": "boolean",
+        "boolean": true
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Reports"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:d0d7a8077a35f4333fe1beabde97c36f",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0,
+         4,
+         4,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:98b2d90376e9807b639bbbba43985fea",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:2f2b936dbd8360fd5acda1afecaa2e52",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:89cea82304cdac482a8ccbd52d5d1f5d",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:f9fe74318070a0bb89ac36abc9012eb4",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e14": {
+     "excerpt": "<TabsContent value=\"orders\">\n              <OrdersTable />\n            </TabsContent>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:86028845c809e099307d8762843edd0c",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TabsContent",
+       "component": "TabsContent"
+      },
+      "attributes": [
+       {
+        "name": "value",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "orders"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:a6ccac94e562b741794fbcf77464e76f",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0,
+         4,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:d0d7a8077a35f4333fe1beabde97c36f",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:86028845c809e099307d8762843edd0c",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:84b82462d280b03465a7b4308fa53e97",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:a65759734dbe0d81cc64216d749007dd",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e16": {
+     "excerpt": "<TabsContent value=\"customer\">\n              <CustomerForm />\n            </TabsContent>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:84b82462d280b03465a7b4308fa53e97",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4,
+        4,
+        4,
+        5
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TabsContent",
+       "component": "TabsContent"
+      },
+      "attributes": [
+       {
+        "name": "value",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "customer"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:a6ccac94e562b741794fbcf77464e76f",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0,
+         4,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:d0d7a8077a35f4333fe1beabde97c36f",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:86028845c809e099307d8762843edd0c",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:84b82462d280b03465a7b4308fa53e97",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:a65759734dbe0d81cc64216d749007dd",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e18": {
+     "excerpt": "<TabsContent value=\"team\">\n              <TeamList />\n            </TabsContent>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:a65759734dbe0d81cc64216d749007dd",
+       "occurrence": [
+        11,
+        2,
+        0,
+        0,
+        4,
+        4,
+        4,
+        6
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TabsContent",
+       "component": "TabsContent"
+      },
+      "attributes": [
+       {
+        "name": "value",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "team"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:a6ccac94e562b741794fbcf77464e76f",
+        "occurrence": [
+         11,
+         2,
+         0,
+         0,
+         4,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:d0d7a8077a35f4333fe1beabde97c36f",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:86028845c809e099307d8762843edd0c",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:84b82462d280b03465a7b4308fa53e97",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:a65759734dbe0d81cc64216d749007dd",
+         "occurrence": [
+          11,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e26": {
+     "excerpt": "<form class=\"grid gap-4\">\n          <TextField>\n            <TextFieldLabel>Name</TextFieldLabel>\n            <TextFieldInput placeholder=\"Ada Lovelace\" required />\n            <TextFieldErrorMessage>Name is required</TextFieldErrorMessage>…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:37687871546ce7d14d682a64068cf47c",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "form"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "grid gap-4"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:5e541a389d9f163ea93bdfade273d71f",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:37687871546ce7d14d682a64068cf47c",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e27": {
+     "excerpt": "<TextField>\n            <TextFieldLabel>Name</TextFieldLabel>\n            <TextFieldInput placeholder=\"Ada Lovelace\" required />\n            <TextFieldErrorMessage>Name is required</TextFieldErrorMessage>\n          </TextField>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:c05927327462a57dd6fc31e458ff1f78",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextField",
+       "component": "TextField"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:37687871546ce7d14d682a64068cf47c",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c05927327462a57dd6fc31e458ff1f78",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:fd176c86b7a36e2a60524b72aad48e0c",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c8514b546296194fd5be18f2833004ad",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:bbcbd860cfd94f86f2782b2bf1132db0",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:edd3abc80c1d38af251ecfc473aaca4a",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          7
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e29": {
+     "excerpt": "<TextFieldInput placeholder=\"Ada Lovelace\" required />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:be7a7b137ffa5bcd71b80629ccff09e5",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextFieldInput",
+       "component": "TextFieldInput"
+      },
+      "attributes": [
+       {
+        "name": "placeholder",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "Ada Lovelace"
+       },
+       {
+        "name": "required",
+        "spreadAfter": false,
+        "value": "boolean",
+        "boolean": true
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:c05927327462a57dd6fc31e458ff1f78",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:1bbb763d5dbc3235789131b70ae69893",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:be7a7b137ffa5bcd71b80629ccff09e5",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:8a4a46772a529b9851282a44ea8e75a9",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e30": {
+     "excerpt": "<TextFieldErrorMessage>Name is required</TextFieldErrorMessage>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:8a4a46772a529b9851282a44ea8e75a9",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        5
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextFieldErrorMessage",
+       "component": "TextFieldErrorMessage"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Name is required"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:c05927327462a57dd6fc31e458ff1f78",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:1bbb763d5dbc3235789131b70ae69893",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:be7a7b137ffa5bcd71b80629ccff09e5",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:8a4a46772a529b9851282a44ea8e75a9",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e31": {
+     "excerpt": "<TextField>\n            <TextFieldLabel>Email</TextFieldLabel>\n            <TextFieldInput type=\"email\" placeholder=\"ada@example.com\" />\n            <TextFieldErrorMessage>Enter a valid email address</TextFieldErrorMessage>\n          </Text…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:fd176c86b7a36e2a60524b72aad48e0c",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextField",
+       "component": "TextField"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:37687871546ce7d14d682a64068cf47c",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c05927327462a57dd6fc31e458ff1f78",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:fd176c86b7a36e2a60524b72aad48e0c",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c8514b546296194fd5be18f2833004ad",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:bbcbd860cfd94f86f2782b2bf1132db0",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:edd3abc80c1d38af251ecfc473aaca4a",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          7
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e33": {
+     "excerpt": "<TextFieldInput type=\"email\" placeholder=\"ada@example.com\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:890248ed14d60441037fd209a3d96564",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextFieldInput",
+       "component": "TextFieldInput"
+      },
+      "attributes": [
+       {
+        "name": "type",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "email"
+       },
+       {
+        "name": "placeholder",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ada@example.com"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:fd176c86b7a36e2a60524b72aad48e0c",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:87598205d1a983dea0c3c18f39b4b630",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:890248ed14d60441037fd209a3d96564",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:33e6990e75ca41d909a2069bff01b7a8",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e34": {
+     "excerpt": "<TextFieldErrorMessage>Enter a valid email address</TextFieldErrorMessage>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:33e6990e75ca41d909a2069bff01b7a8",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4,
+        5
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextFieldErrorMessage",
+       "component": "TextFieldErrorMessage"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Enter a valid email address"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:fd176c86b7a36e2a60524b72aad48e0c",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:87598205d1a983dea0c3c18f39b4b630",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:890248ed14d60441037fd209a3d96564",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:33e6990e75ca41d909a2069bff01b7a8",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e35": {
+     "excerpt": "<TextField>\n            <TextFieldLabel>Phone</TextFieldLabel>\n            <TextFieldInput type=\"tel\" />\n            <TextFieldDescription>Only for questions about a delivery</TextFieldDescription>\n          </TextField>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:c8514b546296194fd5be18f2833004ad",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        5
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextField",
+       "component": "TextField"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:37687871546ce7d14d682a64068cf47c",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c05927327462a57dd6fc31e458ff1f78",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:fd176c86b7a36e2a60524b72aad48e0c",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c8514b546296194fd5be18f2833004ad",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:bbcbd860cfd94f86f2782b2bf1132db0",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:edd3abc80c1d38af251ecfc473aaca4a",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          7
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e37": {
+     "excerpt": "<TextFieldInput type=\"tel\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:89e2852dade8e7d73bede81815c907dd",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        5,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextFieldInput",
+       "component": "TextFieldInput"
+      },
+      "attributes": [
+       {
+        "name": "type",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "tel"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:c8514b546296194fd5be18f2833004ad",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:f9f06929395d765b6014777bc7920e7c",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          5,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:89e2852dade8e7d73bede81815c907dd",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          5,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:eaf3cf9c8c15f95f712f648891dd4c26",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          5,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e39": {
+     "excerpt": "<fieldset class=\"grid gap-3 rounded-md border p-4\">\n            <legend class=\"px-1 text-sm font-medium\">Shipping address</legend>\n            <TextField>\n              <TextFieldLabel>Name</TextFieldLabel>\n              <TextFieldInput pla…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:bbcbd860cfd94f86f2782b2bf1132db0",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        6
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "fieldset"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "grid gap-3 rounded-md border p-4"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:37687871546ce7d14d682a64068cf47c",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c05927327462a57dd6fc31e458ff1f78",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:fd176c86b7a36e2a60524b72aad48e0c",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c8514b546296194fd5be18f2833004ad",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:bbcbd860cfd94f86f2782b2bf1132db0",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:edd3abc80c1d38af251ecfc473aaca4a",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          7
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e40": {
+     "excerpt": "<legend class=\"px-1 text-sm font-medium\">Shipping address</legend>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:ba3c0405ec3da3ea76e65a7dbc4a0909",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        6,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "legend"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "px-1 text-sm font-medium"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Shipping address"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:bbcbd860cfd94f86f2782b2bf1132db0",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         6
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:ba3c0405ec3da3ea76e65a7dbc4a0909",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c98a8288ece00cfe42e5804e65a6024f",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:a38d7dcdff9e6b67b854b07bf0b974f7",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:eda7ad24366eb09ba1e7a7b8a1db9046",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e41": {
+     "excerpt": "<TextField>\n              <TextFieldLabel>Name</TextFieldLabel>\n              <TextFieldInput placeholder=\"Who receives the parcel\" />\n            </TextField>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:c98a8288ece00cfe42e5804e65a6024f",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        6,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextField",
+       "component": "TextField"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:bbcbd860cfd94f86f2782b2bf1132db0",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         6
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:ba3c0405ec3da3ea76e65a7dbc4a0909",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c98a8288ece00cfe42e5804e65a6024f",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:a38d7dcdff9e6b67b854b07bf0b974f7",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:eda7ad24366eb09ba1e7a7b8a1db9046",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e43": {
+     "excerpt": "<TextFieldInput placeholder=\"Who receives the parcel\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:99d51e9bf4cfc9be7b41287e533aa2d5",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        6,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextFieldInput",
+       "component": "TextFieldInput"
+      },
+      "attributes": [
+       {
+        "name": "placeholder",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "Who receives the parcel"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:c98a8288ece00cfe42e5804e65a6024f",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         6,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:1bbb763d5dbc3235789131b70ae69893",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:99d51e9bf4cfc9be7b41287e533aa2d5",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e44": {
+     "excerpt": "<TextField>\n              <TextFieldLabel>Street</TextFieldLabel>\n              <TextFieldInput />\n            </TextField>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:a38d7dcdff9e6b67b854b07bf0b974f7",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        6,
+        5
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextField",
+       "component": "TextField"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:bbcbd860cfd94f86f2782b2bf1132db0",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         6
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:ba3c0405ec3da3ea76e65a7dbc4a0909",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c98a8288ece00cfe42e5804e65a6024f",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:a38d7dcdff9e6b67b854b07bf0b974f7",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:eda7ad24366eb09ba1e7a7b8a1db9046",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e46": {
+     "excerpt": "<TextFieldInput />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:116b57880397abe59ba8add8f79967d2",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        6,
+        5,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextFieldInput",
+       "component": "TextFieldInput"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:a38d7dcdff9e6b67b854b07bf0b974f7",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         6,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:0b608bbfbf23930a353ff5d80261324e",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          5,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:116b57880397abe59ba8add8f79967d2",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          5,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e47": {
+     "excerpt": "<TextField>\n              <TextFieldLabel>City</TextFieldLabel>\n              <TextFieldInput />\n            </TextField>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:eda7ad24366eb09ba1e7a7b8a1db9046",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        6,
+        6
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextField",
+       "component": "TextField"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:bbcbd860cfd94f86f2782b2bf1132db0",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         6
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:ba3c0405ec3da3ea76e65a7dbc4a0909",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c98a8288ece00cfe42e5804e65a6024f",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:a38d7dcdff9e6b67b854b07bf0b974f7",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:eda7ad24366eb09ba1e7a7b8a1db9046",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e49": {
+     "excerpt": "<TextFieldInput />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:116b57880397abe59ba8add8f79967d2",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        6,
+        6,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextFieldInput",
+       "component": "TextFieldInput"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:eda7ad24366eb09ba1e7a7b8a1db9046",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         6,
+         6
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:a670419f1f6f8d4234b6f70d752ae0ad",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          6,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:116b57880397abe59ba8add8f79967d2",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6,
+          6,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e50": {
+     "excerpt": "<label class=\"flex items-center gap-2 text-sm\">\n            <input type=\"checkbox\" />\n            Subscribe to the newsletter\n          </label>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:edd3abc80c1d38af251ecfc473aaca4a",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        7
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "label"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center gap-2 text-sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:37687871546ce7d14d682a64068cf47c",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c05927327462a57dd6fc31e458ff1f78",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:fd176c86b7a36e2a60524b72aad48e0c",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:c8514b546296194fd5be18f2833004ad",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:bbcbd860cfd94f86f2782b2bf1132db0",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          6
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:edd3abc80c1d38af251ecfc473aaca4a",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          7
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e51": {
+     "excerpt": "<input type=\"checkbox\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:4079a6756f634246fa59d8ca9e5a02ac",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3,
+        7,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "input"
+      },
+      "attributes": [
+       {
+        "name": "type",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "checkbox"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:edd3abc80c1d38af251ecfc473aaca4a",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4,
+         3,
+         7
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:4079a6756f634246fa59d8ca9e5a02ac",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3,
+          7,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e53": {
+     "excerpt": "<Button variant=\"outline\">Cancel</Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:b0ac96e61a78f042315ef79a947c463a",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        5,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Cancel"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:86c438be8f85ab148c20a955de2b3455",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:b0ac96e61a78f042315ef79a947c463a",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          5,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:63c386e6efe606f73e95f6ec324df941",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          5,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e54": {
+     "excerpt": "<Button type=\"submit\">Save customer</Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/customer-form.tsx",
+       "id": "b3:63c386e6efe606f73e95f6ec324df941",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        5,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "type",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "submit"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Save customer"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/customer-form.tsx",
+        "id": "b3:86c438be8f85ab148c20a955de2b3455",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:b0ac96e61a78f042315ef79a947c463a",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          5,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/customer-form.tsx",
+         "id": "b3:63c386e6efe606f73e95f6ec324df941",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          5,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e55": {
+     "excerpt": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" {...props}>\n      <path d=\"M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\" />\n    </svg>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:af75184c0f2a43c523c8bdfe08ed2442",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "svg"
+      },
+      "attributes": [
+       {
+        "name": "viewBox",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "0 0 24 24"
+       },
+       {
+        "name": "fill",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "none"
+       },
+       {
+        "name": "stroke",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "currentColor"
+       }
+      ],
+      "spread": true,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e56": {
+     "excerpt": "<path d=\"M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:1166714a8eea2e34d7c7ac56638cf347",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "path"
+      },
+      "attributes": [
+       {
+        "name": "d",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/icons.tsx",
+        "id": "b3:af75184c0f2a43c523c8bdfe08ed2442",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/icons.tsx",
+         "id": "b3:1166714a8eea2e34d7c7ac56638cf347",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e57": {
+     "excerpt": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" {...props}>\n      <path d=\"M3 3h2l2.4 12.2a2 2 0 0 0 2 1.8h7.7a2 2 0 0 0 2-1.6L21 8H6\" />\n    </svg>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:8e7ac09a4323b80c6bd4c941ef17a3d1",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "svg"
+      },
+      "attributes": [
+       {
+        "name": "viewBox",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "0 0 24 24"
+       },
+       {
+        "name": "fill",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "none"
+       },
+       {
+        "name": "stroke",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "currentColor"
+       }
+      ],
+      "spread": true,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e58": {
+     "excerpt": "<path d=\"M3 3h2l2.4 12.2a2 2 0 0 0 2 1.8h7.7a2 2 0 0 0 2-1.6L21 8H6\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:125099da66378afdc7d771688a62479e",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "path"
+      },
+      "attributes": [
+       {
+        "name": "d",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "M3 3h2l2.4 12.2a2 2 0 0 0 2 1.8h7.7a2 2 0 0 0 2-1.6L21 8H6"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/icons.tsx",
+        "id": "b3:8e7ac09a4323b80c6bd4c941ef17a3d1",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/icons.tsx",
+         "id": "b3:125099da66378afdc7d771688a62479e",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e59": {
+     "excerpt": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" {...props}>\n      <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z\" />\n    </svg>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:20fafdf2ba5b779b7ad6a2854aca060b",
+       "occurrence": [
+        4,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "svg"
+      },
+      "attributes": [
+       {
+        "name": "viewBox",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "0 0 24 24"
+       },
+       {
+        "name": "fill",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "none"
+       },
+       {
+        "name": "stroke",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "currentColor"
+       }
+      ],
+      "spread": true,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e60": {
+     "excerpt": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:443810608f1c7ddf47490c36ae8bcd5b",
+       "occurrence": [
+        4,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "path"
+      },
+      "attributes": [
+       {
+        "name": "d",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/icons.tsx",
+        "id": "b3:20fafdf2ba5b779b7ad6a2854aca060b",
+        "occurrence": [
+         4,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/icons.tsx",
+         "id": "b3:443810608f1c7ddf47490c36ae8bcd5b",
+         "occurrence": [
+          4,
+          2,
+          0,
+          0,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e61": {
+     "excerpt": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" {...props}>\n      <path d=\"M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z\" />\n    </svg>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:36e901ec174dcf26b4fa2005294930b0",
+       "occurrence": [
+        5,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "svg"
+      },
+      "attributes": [
+       {
+        "name": "viewBox",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "0 0 24 24"
+       },
+       {
+        "name": "fill",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "none"
+       },
+       {
+        "name": "stroke",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "currentColor"
+       }
+      ],
+      "spread": true,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e62": {
+     "excerpt": "<path d=\"M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:6b1b8cd7bf7d1cb6fa5c9ad378c84bd1",
+       "occurrence": [
+        5,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "path"
+      },
+      "attributes": [
+       {
+        "name": "d",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/icons.tsx",
+        "id": "b3:36e901ec174dcf26b4fa2005294930b0",
+        "occurrence": [
+         5,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/icons.tsx",
+         "id": "b3:6b1b8cd7bf7d1cb6fa5c9ad378c84bd1",
+         "occurrence": [
+          5,
+          2,
+          0,
+          0,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e63": {
+     "excerpt": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" {...props}>\n      <path d=\"M7 15l5 5 5-5M7 9l5-5 5 5\" />\n    </svg>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:0a5a010dc6a3f16460463e72d47e0c54",
+       "occurrence": [
+        6,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "svg"
+      },
+      "attributes": [
+       {
+        "name": "viewBox",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "0 0 24 24"
+       },
+       {
+        "name": "fill",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "none"
+       },
+       {
+        "name": "stroke",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "currentColor"
+       }
+      ],
+      "spread": true,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "repeated",
+       "reason": "uses"
+      }
+     }
+    },
+    "e64": {
+     "excerpt": "<path d=\"M7 15l5 5 5-5M7 9l5-5 5 5\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:75590f666aee9d60dd5979ae344fdfd7",
+       "occurrence": [
+        6,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "path"
+      },
+      "attributes": [
+       {
+        "name": "d",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "M7 15l5 5 5-5M7 9l5-5 5 5"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/icons.tsx",
+        "id": "b3:0a5a010dc6a3f16460463e72d47e0c54",
+        "occurrence": [
+         6,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/icons.tsx",
+         "id": "b3:75590f666aee9d60dd5979ae344fdfd7",
+         "occurrence": [
+          6,
+          2,
+          0,
+          0,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "repeated",
+       "reason": "uses"
+      }
+     }
+    },
+    "e65": {
+     "excerpt": "<Dialog open={open()} onOpenChange={setOpen}>\n      <DialogTrigger as={Button} variant=\"outline\">\n        Invite member\n      </DialogTrigger>\n      <DialogContent>\n        <DialogHeader>\n          <DialogTitle>Invite a member</DialogTitle>…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/invite-dialog.tsx",
+       "id": "b3:50e5a2fedc26c71789df85c9dd62427a",
+       "occurrence": [
+        2,
+        2,
+        1,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Dialog",
+       "component": "Dialog"
+      },
+      "attributes": [
+       {
+        "name": "open",
+        "spreadAfter": false,
+        "value": "expression"
+       },
+       {
+        "name": "onOpenChange",
+        "spreadAfter": false,
+        "value": "expression"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e66": {
+     "excerpt": "<DialogTrigger as={Button} variant=\"outline\">\n        Invite member\n      </DialogTrigger>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/invite-dialog.tsx",
+       "id": "b3:bfd31b4c0a5a3d84181795ee16c5886c",
+       "occurrence": [
+        2,
+        2,
+        1,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "DialogTrigger",
+       "component": "DialogTrigger"
+      },
+      "attributes": [
+       {
+        "name": "as",
+        "spreadAfter": false,
+        "value": "expression"
+       },
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Invite member"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/invite-dialog.tsx",
+        "id": "b3:50e5a2fedc26c71789df85c9dd62427a",
+        "occurrence": [
+         2,
+         2,
+         1,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:bfd31b4c0a5a3d84181795ee16c5886c",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:cfcad6a8424227116812058625e01051",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e67": {
+     "excerpt": "<DialogContent>\n        <DialogHeader>\n          <DialogTitle>Invite a member</DialogTitle>\n          <DialogDescription>They get an email with a link to join the store.</DialogDescription>\n        </DialogHeader>\n        <TextField>\n      …",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/invite-dialog.tsx",
+       "id": "b3:cfcad6a8424227116812058625e01051",
+       "occurrence": [
+        2,
+        2,
+        1,
+        0,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "DialogContent",
+       "component": "DialogContent"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/invite-dialog.tsx",
+        "id": "b3:50e5a2fedc26c71789df85c9dd62427a",
+        "occurrence": [
+         2,
+         2,
+         1,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:bfd31b4c0a5a3d84181795ee16c5886c",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:cfcad6a8424227116812058625e01051",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e71": {
+     "excerpt": "<TextField>\n          <TextFieldLabel>Work email</TextFieldLabel>\n          <TextFieldInput type=\"email\" placeholder=\"name@company.com\" />\n        </TextField>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/invite-dialog.tsx",
+       "id": "b3:fcc03dc4af9160418265b7866222160a",
+       "occurrence": [
+        2,
+        2,
+        1,
+        0,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextField",
+       "component": "TextField"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/invite-dialog.tsx",
+        "id": "b3:cfcad6a8424227116812058625e01051",
+        "occurrence": [
+         2,
+         2,
+         1,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:12d16410237f69018ebda2046f0e1c43",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:fcc03dc4af9160418265b7866222160a",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          4,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:d5161f814e0b3923d04118c88b59ea20",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          4,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e73": {
+     "excerpt": "<TextFieldInput type=\"email\" placeholder=\"name@company.com\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/invite-dialog.tsx",
+       "id": "b3:87524b5be935eda5a91fcc2af9fef00d",
+       "occurrence": [
+        2,
+        2,
+        1,
+        0,
+        4,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "TextFieldInput",
+       "component": "TextFieldInput"
+      },
+      "attributes": [
+       {
+        "name": "type",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "email"
+       },
+       {
+        "name": "placeholder",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "name@company.com"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/invite-dialog.tsx",
+        "id": "b3:fcc03dc4af9160418265b7866222160a",
+        "occurrence": [
+         2,
+         2,
+         1,
+         0,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:e4719407ccf2b0041dc3f4bef10c93eb",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:87524b5be935eda5a91fcc2af9fef00d",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          4,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e75": {
+     "excerpt": "<Button variant=\"outline\" onClick={() => setOpen(false)}>\n            Cancel\n          </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/invite-dialog.tsx",
+       "id": "b3:79c30c96fb45a2212ef22cdc2234b3c1",
+       "occurrence": [
+        2,
+        2,
+        1,
+        0,
+        4,
+        5,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       },
+       {
+        "name": "onClick",
+        "spreadAfter": false,
+        "value": "expression"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Cancel"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/invite-dialog.tsx",
+        "id": "b3:d5161f814e0b3923d04118c88b59ea20",
+        "occurrence": [
+         2,
+         2,
+         1,
+         0,
+         4,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:79c30c96fb45a2212ef22cdc2234b3c1",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          4,
+          5,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:ec7002dc2614c5b2cd848b0daef22f2b",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          4,
+          5,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e76": {
+     "excerpt": "<Button onClick={() => setOpen(false)}>Send invite</Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/invite-dialog.tsx",
+       "id": "b3:ec7002dc2614c5b2cd848b0daef22f2b",
+       "occurrence": [
+        2,
+        2,
+        1,
+        0,
+        4,
+        5,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "onClick",
+        "spreadAfter": false,
+        "value": "expression"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Send invite"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/invite-dialog.tsx",
+        "id": "b3:d5161f814e0b3923d04118c88b59ea20",
+        "occurrence": [
+         2,
+         2,
+         1,
+         0,
+         4,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:79c30c96fb45a2212ef22cdc2234b3c1",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          4,
+          5,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/invite-dialog.tsx",
+         "id": "b3:ec7002dc2614c5b2cd848b0daef22f2b",
+         "occurrence": [
+          2,
+          2,
+          1,
+          0,
+          4,
+          5,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e79": {
+     "excerpt": "<div>\n          <CardTitle>Recent orders</CardTitle>\n          <CardDescription>The last three orders placed in the store</CardDescription>\n        </div>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:9ef0a0ebde47079529d7c668076f27aa",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:15af9953252cb9ce0b13e6d59f7f7603",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:9ef0a0ebde47079529d7c668076f27aa",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:45e39cdc0f64cdf977d38fbc3a738aa8",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e82": {
+     "excerpt": "<Button variant=\"outline\" size=\"sm\">\n          Export\n        </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:45e39cdc0f64cdf977d38fbc3a738aa8",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        3,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Export"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:15af9953252cb9ce0b13e6d59f7f7603",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:9ef0a0ebde47079529d7c668076f27aa",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:45e39cdc0f64cdf977d38fbc3a738aa8",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e88": {
+     "excerpt": "<Button variant=\"ghost\" size=\"sm\">\n                  Order\n                  <IconSort class=\"ml-2 size-4\" />\n                </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:201176a9bf37c7604da21248e01be325",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        3,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:9a00db82bf743d1f16d493a8f7f0008b",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3,
+         3,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:201176a9bf37c7604da21248e01be325",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e91": {
+     "excerpt": "<Button variant=\"ghost\" size=\"sm\">\n                  Customer\n                  <IconSort class=\"ml-2 size-4\" />\n                </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:ddd481efad18d8f24164d86d8a3be4d6",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        3,
+        4,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:736a60b968bc9b8b7aa8d46bfa53bb85",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3,
+         3,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:ddd481efad18d8f24164d86d8a3be4d6",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          3,
+          4,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e94": {
+     "excerpt": "<Button variant=\"ghost\" size=\"sm\">\n                  Status\n                  <IconSort class=\"ml-2 size-4\" />\n                </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:bcc9d464c4f62ab2c4486353b31dac7d",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        3,
+        5,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:16ae67e0ef5b72b728e60f7e0a29f804",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3,
+         3,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:bcc9d464c4f62ab2c4486353b31dac7d",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          3,
+          5,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e103": {
+     "excerpt": "<Badge variant=\"secondary\">Paid</Badge>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:014b7e94e01c3b54f6d346a95ce98041",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4,
+        3,
+        5,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Badge",
+       "component": "Badge"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "secondary"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Paid"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:076b01d3a0ae37f59a9b86bd8ce4d2e5",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         4,
+         3,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:014b7e94e01c3b54f6d346a95ce98041",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          3,
+          5,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e106": {
+     "excerpt": "<Button variant=\"ghost\" size=\"sm\">\n                  Edit\n                </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:524ffc57840df1a4ed599488f9096f00",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4,
+        3,
+        7,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Edit"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:86a417d147e167d0b60da670c47cd63e",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         4,
+         3,
+         7
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:524ffc57840df1a4ed599488f9096f00",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          3,
+          7,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:ef5149f355dcce11a22c2d1accf54c5d",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          3,
+          7,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e107": {
+     "excerpt": "<Button variant=\"ghost\" size=\"sm\">\n                  Delete\n                </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:ef5149f355dcce11a22c2d1accf54c5d",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4,
+        3,
+        7,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Delete"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:86a417d147e167d0b60da670c47cd63e",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         4,
+         3,
+         7
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:524ffc57840df1a4ed599488f9096f00",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          3,
+          7,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:ef5149f355dcce11a22c2d1accf54c5d",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          3,
+          7,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e112": {
+     "excerpt": "<Badge variant=\"outline\">Pending</Badge>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:b7d95ec3032dfa06373810bffe62d981",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4,
+        4,
+        5,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Badge",
+       "component": "Badge"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Pending"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:a1c75e080ece784fa14704fdb2c82136",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         4,
+         4,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:b7d95ec3032dfa06373810bffe62d981",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          4,
+          5,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e115": {
+     "excerpt": "<Button variant=\"ghost\" size=\"sm\">\n                  Edit\n                </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:524ffc57840df1a4ed599488f9096f00",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4,
+        4,
+        7,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Edit"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:86a417d147e167d0b60da670c47cd63e",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         4,
+         4,
+         7
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:524ffc57840df1a4ed599488f9096f00",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          4,
+          7,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:ef5149f355dcce11a22c2d1accf54c5d",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          4,
+          7,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e116": {
+     "excerpt": "<Button variant=\"ghost\" size=\"sm\">\n                  Delete\n                </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:ef5149f355dcce11a22c2d1accf54c5d",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4,
+        4,
+        7,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Delete"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:86a417d147e167d0b60da670c47cd63e",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         4,
+         4,
+         7
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:524ffc57840df1a4ed599488f9096f00",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          4,
+          7,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:ef5149f355dcce11a22c2d1accf54c5d",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          4,
+          7,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e121": {
+     "excerpt": "<Badge variant=\"outline\">Refunded</Badge>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:ec8f10151309a57488d8b1010c4fcb2d",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4,
+        5,
+        5,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Badge",
+       "component": "Badge"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Refunded"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:faf7dd5d8fcedd4bff5d70adf69d2da7",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         4,
+         5,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:ec8f10151309a57488d8b1010c4fcb2d",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          5,
+          5,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e124": {
+     "excerpt": "<Button variant=\"ghost\" size=\"sm\">\n                  Edit\n                </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:524ffc57840df1a4ed599488f9096f00",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4,
+        5,
+        7,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Edit"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:86a417d147e167d0b60da670c47cd63e",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         4,
+         5,
+         7
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:524ffc57840df1a4ed599488f9096f00",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          5,
+          7,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:ef5149f355dcce11a22c2d1accf54c5d",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          5,
+          7,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e125": {
+     "excerpt": "<Button variant=\"ghost\" size=\"sm\">\n                  Delete\n                </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:ef5149f355dcce11a22c2d1accf54c5d",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4,
+        5,
+        7,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Delete"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:86a417d147e167d0b60da670c47cd63e",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         4,
+         5,
+         7
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:524ffc57840df1a4ed599488f9096f00",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          5,
+          7,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:ef5149f355dcce11a22c2d1accf54c5d",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4,
+          5,
+          7,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e127": {
+     "excerpt": "<div class=\"flex justify-end gap-2 pt-4\">\n          <Button variant=\"outline\" size=\"sm\" disabled>\n            Previous\n          </Button>\n          <Button variant=\"outline\" size=\"sm\">\n            Next\n          </Button>\n        </div>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:6af06bbddd654a9aa6aa55ca0f31342f",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex justify-end gap-2 pt-4"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:07fb20da246805cf690f32b2e09a3419",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:bf96e2b5cca0f43bbaafc3f443309af1",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:6af06bbddd654a9aa6aa55ca0f31342f",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e128": {
+     "excerpt": "<Button variant=\"outline\" size=\"sm\" disabled>\n            Previous\n          </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:4005d5f780a21b1cae11d8c5f22ce7f1",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       },
+       {
+        "name": "disabled",
+        "spreadAfter": false,
+        "value": "boolean",
+        "boolean": true
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Previous"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:6af06bbddd654a9aa6aa55ca0f31342f",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:4005d5f780a21b1cae11d8c5f22ce7f1",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:6cd48af632fcaef1a4eb3958799b916b",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e129": {
+     "excerpt": "<Button variant=\"outline\" size=\"sm\">\n            Next\n          </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/orders-table.tsx",
+       "id": "b3:6cd48af632fcaef1a4eb3958799b916b",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Next"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/orders-table.tsx",
+        "id": "b3:6af06bbddd654a9aa6aa55ca0f31342f",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:4005d5f780a21b1cae11d8c5f22ce7f1",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/orders-table.tsx",
+         "id": "b3:6cd48af632fcaef1a4eb3958799b916b",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e130": {
+     "excerpt": "<aside class=\"flex w-56 flex-col justify-between border-r bg-muted/40 p-4\">\n      <nav class=\"grid gap-1 text-sm\">\n        <a href=\"/\" class=\"flex items-center gap-2 rounded-md px-3 py-2 font-medium\">\n          <IconHome class=\"size-4 text-…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/side-nav.tsx",
+       "id": "b3:64c6326bd5c12e1b622c76c0ddf23d1e",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "aside"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex w-56 flex-col justify-between border-r bg-muted/40 p-4"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e131": {
+     "excerpt": "<nav class=\"grid gap-1 text-sm\">\n        <a href=\"/\" class=\"flex items-center gap-2 rounded-md px-3 py-2 font-medium\">\n          <IconHome class=\"size-4 text-muted-foreground\" />\n          Dashboard\n        </a>\n        <a href=\"/\" class=\"f…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/side-nav.tsx",
+       "id": "b3:253c3dcc6386b50d54f7b4cb3d872777",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "nav"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "grid gap-1 text-sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/side-nav.tsx",
+        "id": "b3:64c6326bd5c12e1b622c76c0ddf23d1e",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:253c3dcc6386b50d54f7b4cb3d872777",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:c3d112f46dc9282f989397a1e44d7d35",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e132": {
+     "excerpt": "<a href=\"/\" class=\"flex items-center gap-2 rounded-md px-3 py-2 font-medium\">\n          <IconHome class=\"size-4 text-muted-foreground\" />\n          Dashboard\n        </a>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/side-nav.tsx",
+       "id": "b3:adce83e21f5669def53b7b4610f21f80",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "a"
+      },
+      "attributes": [
+       {
+        "name": "href",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "/"
+       },
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center gap-2 rounded-md px-3 py-2 font-medium"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/side-nav.tsx",
+        "id": "b3:253c3dcc6386b50d54f7b4cb3d872777",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:adce83e21f5669def53b7b4610f21f80",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:bdfeab5fae94f0e345ba65e070c65821",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:e740842f17ba46ef6282dc1b7af68122",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:cdb4ee4732a4b5c3fc1ee37f52ca81bb",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e134": {
+     "excerpt": "<a href=\"/\" class=\"flex items-center gap-2 rounded-md px-3 py-2\">\n          <IconCart class=\"size-4 text-muted-foreground\" />\n          Orders\n        </a>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/side-nav.tsx",
+       "id": "b3:bdfeab5fae94f0e345ba65e070c65821",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        3,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "a"
+      },
+      "attributes": [
+       {
+        "name": "href",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "/"
+       },
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center gap-2 rounded-md px-3 py-2"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/side-nav.tsx",
+        "id": "b3:253c3dcc6386b50d54f7b4cb3d872777",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:adce83e21f5669def53b7b4610f21f80",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:bdfeab5fae94f0e345ba65e070c65821",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:e740842f17ba46ef6282dc1b7af68122",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:cdb4ee4732a4b5c3fc1ee37f52ca81bb",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e136": {
+     "excerpt": "<a href=\"/\" class=\"flex items-center gap-2 rounded-md px-3 py-2\">\n          <IconUsers class=\"size-4 text-muted-foreground\" />\n          Customers\n        </a>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/side-nav.tsx",
+       "id": "b3:e740842f17ba46ef6282dc1b7af68122",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        3,
+        5
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "a"
+      },
+      "attributes": [
+       {
+        "name": "href",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "/"
+       },
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center gap-2 rounded-md px-3 py-2"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/side-nav.tsx",
+        "id": "b3:253c3dcc6386b50d54f7b4cb3d872777",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:adce83e21f5669def53b7b4610f21f80",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:bdfeab5fae94f0e345ba65e070c65821",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:e740842f17ba46ef6282dc1b7af68122",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:cdb4ee4732a4b5c3fc1ee37f52ca81bb",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e138": {
+     "excerpt": "<a href=\"/\" class=\"flex items-center gap-2 rounded-md px-3 py-2\">\n          <IconBadge class=\"size-4 text-muted-foreground\" />\n          Team\n        </a>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/side-nav.tsx",
+       "id": "b3:cdb4ee4732a4b5c3fc1ee37f52ca81bb",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        3,
+        6
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "a"
+      },
+      "attributes": [
+       {
+        "name": "href",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "/"
+       },
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center gap-2 rounded-md px-3 py-2"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/side-nav.tsx",
+        "id": "b3:253c3dcc6386b50d54f7b4cb3d872777",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:adce83e21f5669def53b7b4610f21f80",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:bdfeab5fae94f0e345ba65e070c65821",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:e740842f17ba46ef6282dc1b7af68122",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:cdb4ee4732a4b5c3fc1ee37f52ca81bb",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e140": {
+     "excerpt": "<section class=\"grid gap-2 rounded-md border p-3 text-sm\">\n        <p class=\"text-muted-foreground\">Questions about an order?</p>\n        <Button variant=\"outline\" size=\"sm\">\n          Contact support\n        </Button>\n      </section>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/side-nav.tsx",
+       "id": "b3:c3d112f46dc9282f989397a1e44d7d35",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "section"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "grid gap-2 rounded-md border p-3 text-sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/side-nav.tsx",
+        "id": "b3:64c6326bd5c12e1b622c76c0ddf23d1e",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:253c3dcc6386b50d54f7b4cb3d872777",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:c3d112f46dc9282f989397a1e44d7d35",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e141": {
+     "excerpt": "<p class=\"text-muted-foreground\">Questions about an order?</p>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/side-nav.tsx",
+       "id": "b3:bc5f31a39c084f19887edb7684847d07",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "p"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-muted-foreground"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Questions about an order?"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/side-nav.tsx",
+        "id": "b3:c3d112f46dc9282f989397a1e44d7d35",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:bc5f31a39c084f19887edb7684847d07",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:51771fe99403f12efe77c8a36f2875fc",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e142": {
+     "excerpt": "<Button variant=\"outline\" size=\"sm\">\n          Contact support\n        </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/side-nav.tsx",
+       "id": "b3:51771fe99403f12efe77c8a36f2875fc",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Contact support"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/side-nav.tsx",
+        "id": "b3:c3d112f46dc9282f989397a1e44d7d35",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:bc5f31a39c084f19887edb7684847d07",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/side-nav.tsx",
+         "id": "b3:51771fe99403f12efe77c8a36f2875fc",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e143": {
+     "excerpt": "<section class=\"space-y-3\">\n      <h2 class=\"text-lg font-semibold\">Team</h2>\n      <ul class=\"divide-y rounded-md border\">\n        <For each={TEAM}>\n          {(member) => (\n            <li class=\"flex items-center justify-between p-3\">\n  …",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/team-list.tsx",
+       "id": "b3:705cc3d60f8b92cd68995b22ba7fbcb9",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "section"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "space-y-3"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e144": {
+     "excerpt": "<h2 class=\"text-lg font-semibold\">Team</h2>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/team-list.tsx",
+       "id": "b3:d03eaf278e6fb3bc565f4b73652182c0",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "h2"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-lg font-semibold"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Team"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:705cc3d60f8b92cd68995b22ba7fbcb9",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:d03eaf278e6fb3bc565f4b73652182c0",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:a029b72c94780a6c85b59090e63c0a79",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:d977c5bda201e6551bc561662dcf209e",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e145": {
+     "excerpt": "<ul class=\"divide-y rounded-md border\">\n        <For each={TEAM}>\n          {(member) => (\n            <li class=\"flex items-center justify-between p-3\">\n              <div>\n                <p class=\"font-medium\">{member.name}</p>\n         …",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/team-list.tsx",
+       "id": "b3:a029b72c94780a6c85b59090e63c0a79",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "ul"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "divide-y rounded-md border"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:705cc3d60f8b92cd68995b22ba7fbcb9",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:d03eaf278e6fb3bc565f4b73652182c0",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:a029b72c94780a6c85b59090e63c0a79",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:d977c5bda201e6551bc561662dcf209e",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e147": {
+     "excerpt": "<li class=\"flex items-center justify-between p-3\">\n              <div>\n                <p class=\"font-medium\">{member.name}</p>\n                <p class=\"text-sm text-muted-foreground\">{member.role}</p>\n              </div>\n              <B…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/team-list.tsx",
+       "id": "b3:7f72765a5c8f41c38ba6583156583d7f",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        2
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "li"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center justify-between p-3"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "repeating": {
+       "construct": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:c25187e8171443055c7e7b80851b2b12",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3
+        ]
+       },
+       "itemRoot": true
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "repeated",
+       "reason": "loop"
+      }
+     }
+    },
+    "e148": {
+     "excerpt": "<div>\n                <p class=\"font-medium\">{member.name}</p>\n                <p class=\"text-sm text-muted-foreground\">{member.role}</p>\n              </div>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/team-list.tsx",
+       "id": "b3:43b0aa5717f060e22c5e38d1daff3c35",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        2,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:7f72765a5c8f41c38ba6583156583d7f",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3,
+         2
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:43b0aa5717f060e22c5e38d1daff3c35",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          2,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:524ffc57840df1a4ed599488f9096f00",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          2,
+          4
+         ]
+        }
+       ]
+      },
+      "repeating": {
+       "construct": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:c25187e8171443055c7e7b80851b2b12",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3
+        ]
+       },
+       "itemRoot": false
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "repeated",
+       "reason": "loop"
+      }
+     }
+    },
+    "e149": {
+     "excerpt": "<p class=\"font-medium\">{member.name}</p>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/team-list.tsx",
+       "id": "b3:314311aed47e6c54cd1ec4e9b2d005e6",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        2,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "p"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "font-medium"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:43b0aa5717f060e22c5e38d1daff3c35",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3,
+         2,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:314311aed47e6c54cd1ec4e9b2d005e6",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          2,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:ab1e95e892392d7ae95bb5be33643bbc",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          2,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "repeating": {
+       "construct": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:c25187e8171443055c7e7b80851b2b12",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3
+        ]
+       },
+       "itemRoot": false
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "repeated",
+       "reason": "loop"
+      }
+     }
+    },
+    "e150": {
+     "excerpt": "<p class=\"text-sm text-muted-foreground\">{member.role}</p>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/team-list.tsx",
+       "id": "b3:ab1e95e892392d7ae95bb5be33643bbc",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        2,
+        3,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "p"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-sm text-muted-foreground"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:43b0aa5717f060e22c5e38d1daff3c35",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3,
+         2,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:314311aed47e6c54cd1ec4e9b2d005e6",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          2,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:ab1e95e892392d7ae95bb5be33643bbc",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          2,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "repeating": {
+       "construct": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:c25187e8171443055c7e7b80851b2b12",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3
+        ]
+       },
+       "itemRoot": false
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "repeated",
+       "reason": "loop"
+      }
+     }
+    },
+    "e151": {
+     "excerpt": "<Button variant=\"ghost\" size=\"sm\">\n                Edit\n              </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/team-list.tsx",
+       "id": "b3:524ffc57840df1a4ed599488f9096f00",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        2,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Edit"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:7f72765a5c8f41c38ba6583156583d7f",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3,
+         2
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:43b0aa5717f060e22c5e38d1daff3c35",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          2,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:524ffc57840df1a4ed599488f9096f00",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          2,
+          4
+         ]
+        }
+       ]
+      },
+      "repeating": {
+       "construct": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:c25187e8171443055c7e7b80851b2b12",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3
+        ]
+       },
+       "itemRoot": false
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "repeated",
+       "reason": "loop"
+      }
+     }
+    },
+    "e152": {
+     "excerpt": "<Button>Add teammate</Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/team-list.tsx",
+       "id": "b3:d977c5bda201e6551bc561662dcf209e",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0,
+        5
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Add teammate"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/team-list.tsx",
+        "id": "b3:705cc3d60f8b92cd68995b22ba7fbcb9",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:d03eaf278e6fb3bc565f4b73652182c0",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:a029b72c94780a6c85b59090e63c0a79",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/team-list.tsx",
+         "id": "b3:d977c5bda201e6551bc561662dcf209e",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e153": {
+     "excerpt": "<header class=\"flex h-14 items-center gap-6 border-b px-6\">\n      <a href=\"/\" class=\"font-semibold\">\n        Acme Store\n      </a>\n      <nav class=\"flex items-center gap-4 text-sm\">\n        <a href=\"/\" class=\"font-medium\">\n          Overvi…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/top-nav.tsx",
+       "id": "b3:3ec64051e6275fd3375ee44f185d562e",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "header"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex h-14 items-center gap-6 border-b px-6"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e154": {
+     "excerpt": "<a href=\"/\" class=\"font-semibold\">\n        Acme Store\n      </a>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/top-nav.tsx",
+       "id": "b3:b1eef2eb983bccff03ff766f670d67dc",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "a"
+      },
+      "attributes": [
+       {
+        "name": "href",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "/"
+       },
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "font-semibold"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Acme Store"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/top-nav.tsx",
+        "id": "b3:3ec64051e6275fd3375ee44f185d562e",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:b1eef2eb983bccff03ff766f670d67dc",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:d980d9c109bb1dd034073ac56494f4e3",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:6dbe6c100ae1e72c2263df35bd46f3be",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e155": {
+     "excerpt": "<nav class=\"flex items-center gap-4 text-sm\">\n        <a href=\"/\" class=\"font-medium\">\n          Overview\n        </a>\n        <a href=\"/\" class=\"text-muted-foreground\">\n          Orders\n        </a>\n        <a href=\"/\" class=\"text-muted-fo…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/top-nav.tsx",
+       "id": "b3:d980d9c109bb1dd034073ac56494f4e3",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "nav"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center gap-4 text-sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/top-nav.tsx",
+        "id": "b3:3ec64051e6275fd3375ee44f185d562e",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:b1eef2eb983bccff03ff766f670d67dc",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:d980d9c109bb1dd034073ac56494f4e3",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:6dbe6c100ae1e72c2263df35bd46f3be",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e156": {
+     "excerpt": "<a href=\"/\" class=\"font-medium\">\n          Overview\n        </a>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/top-nav.tsx",
+       "id": "b3:c166b5d5730fc4530327f687560dd93b",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "a"
+      },
+      "attributes": [
+       {
+        "name": "href",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "/"
+       },
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "font-medium"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Overview"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/top-nav.tsx",
+        "id": "b3:d980d9c109bb1dd034073ac56494f4e3",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:c166b5d5730fc4530327f687560dd93b",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:2c789bd8f980adb863c6bdadaaa5e3a8",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:6c8b96958c99ed078c485ab6ee8c4389",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:c32c6ac9db7088673cd9fd2b840fe87e",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e157": {
+     "excerpt": "<a href=\"/\" class=\"text-muted-foreground\">\n          Orders\n        </a>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/top-nav.tsx",
+       "id": "b3:2c789bd8f980adb863c6bdadaaa5e3a8",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "a"
+      },
+      "attributes": [
+       {
+        "name": "href",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "/"
+       },
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-muted-foreground"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Orders"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/top-nav.tsx",
+        "id": "b3:d980d9c109bb1dd034073ac56494f4e3",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:c166b5d5730fc4530327f687560dd93b",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:2c789bd8f980adb863c6bdadaaa5e3a8",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:6c8b96958c99ed078c485ab6ee8c4389",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:c32c6ac9db7088673cd9fd2b840fe87e",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e158": {
+     "excerpt": "<a href=\"/\" class=\"text-muted-foreground\">\n          Products\n        </a>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/top-nav.tsx",
+       "id": "b3:6c8b96958c99ed078c485ab6ee8c4389",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        5
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "a"
+      },
+      "attributes": [
+       {
+        "name": "href",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "/"
+       },
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-muted-foreground"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Products"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/top-nav.tsx",
+        "id": "b3:d980d9c109bb1dd034073ac56494f4e3",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:c166b5d5730fc4530327f687560dd93b",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:2c789bd8f980adb863c6bdadaaa5e3a8",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:6c8b96958c99ed078c485ab6ee8c4389",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:c32c6ac9db7088673cd9fd2b840fe87e",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e159": {
+     "excerpt": "<a href=\"/\" class=\"text-muted-foreground\">\n          Settings\n        </a>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/top-nav.tsx",
+       "id": "b3:c32c6ac9db7088673cd9fd2b840fe87e",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        4,
+        6
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "a"
+      },
+      "attributes": [
+       {
+        "name": "href",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "/"
+       },
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-muted-foreground"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Settings"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/top-nav.tsx",
+        "id": "b3:d980d9c109bb1dd034073ac56494f4e3",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:c166b5d5730fc4530327f687560dd93b",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:2c789bd8f980adb863c6bdadaaa5e3a8",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:6c8b96958c99ed078c485ab6ee8c4389",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:c32c6ac9db7088673cd9fd2b840fe87e",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e160": {
+     "excerpt": "<Button variant=\"ghost\" size=\"sm\" class=\"ml-auto\">\n        Sign out\n      </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/top-nav.tsx",
+       "id": "b3:6dbe6c100ae1e72c2263df35bd46f3be",
+       "occurrence": [
+        1,
+        2,
+        0,
+        0,
+        5
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "sm"
+       },
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ml-auto"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Sign out"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/top-nav.tsx",
+        "id": "b3:3ec64051e6275fd3375ee44f185d562e",
+        "occurrence": [
+         1,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:b1eef2eb983bccff03ff766f670d67dc",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:d980d9c109bb1dd034073ac56494f4e3",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/top-nav.tsx",
+         "id": "b3:6dbe6c100ae1e72c2263df35bd46f3be",
+         "occurrence": [
+          1,
+          2,
+          0,
+          0,
+          5
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    }
+   },
+   "probe": {
+    "case": "a2-2",
+    "target": "e130",
+    "requests": [
+     {
+      "purpose": "classifier-edit-element",
+      "ids": [
+       "e130-edit-prop-value"
+      ],
+      "sha256": "28040cb578dbc82c995a3f81e8e6d7dbb52b34c999b419575a8e9a93e8a0b2e4"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "@karst/browser-shell",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    "./program-protocol": "./src/program-protocol.ts",
+    "./module-broker": "./src/module-broker.ts",
+    "./preview-focus": "./src/preview-focus.ts",
+    "./preview-protocol": "./src/preview-protocol.ts",
+    "./project-bootstrap-protocol": "./src/project-bootstrap-protocol.ts",
+    "./project-browser-client": "./src/project-browser-client.ts",
+    "./project-browser-protocol": "./src/project-browser-protocol.ts",
+    "./project-browser-transport": "./src/project-browser-transport.ts",
+    "./project-ui-delivery-protocol": "./src/project-ui-delivery-protocol.ts",
+    "./project-shell-assets": "./src/project-shell-assets.ts",
+    "./stream-mux-protocol": "./src/stream-mux-protocol.ts",
+    "./stream-mux": "./src/stream-mux.ts"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/crypto": "workspace:*",
+    "@karst/os": "workspace:*",
+    "@karst/atlas": "workspace:*",
+    "@karst/catalog": "workspace:*",
+    "@karst/client-runtime": "workspace:*",
+    "@karst/style-engine": "workspace:*",
+    "@karst/server-operation": "workspace:*",
+    "@karst/chat": "workspace:*",
+    "@karst/nf-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "catalog:font",
+    "@types/node": "24.13.2",
+    "esbuild": "0.28.1",
+    "jsdom": "29.1.1",
+    "playwright": "1.61.1"
+  }
+}

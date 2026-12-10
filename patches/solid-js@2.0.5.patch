@@ -1,0 +1,22 @@
+diff --git a/types/index.d.ts b/types/index.d.ts
+index 959be4a9c623fdeaa1efe4faf1ee8d21775dd86d..26659f0bb5599cdcb2f1e1683e787dd4147b5293 100644
+--- a/types/index.d.ts
++++ b/types/index.d.ts
+@@ -30,3 +30,4 @@ export type { Dev, Observe, ServerObserve, Records, RecordTypes, HostRecordTypes
+ export type { BoundaryEvent, BoundaryLive, BoundaryListener, ServerTrace } from "./server/observe.js";
+ export type { RecoveryEvent, RecoveryLive, RecoveryListener } from "./recovery.js";
+ export type { ChangeOrigin } from "@solidjs/signals/attribution";
++export { createErrorBoundary, createLoadingBoundary, createRevealOrder } from "./internal.js";
+diff --git a/types/server/signals.d.ts b/types/server/signals.d.ts
+index feb0ab7ae372efefb942eafbd4a252f2160e461d..f089e9953680a6b9019d1a7e5c0cb76185004dc7 100644
+--- a/types/server/signals.d.ts
++++ b/types/server/signals.d.ts
+@@ -354,6 +354,8 @@ export interface ClientErrorsConfig {
+     onError?: ClientErrorHook;
+ }
+ export declare function configureClientErrors(_config: ClientErrorsConfig): void;
++/** @internal */
++export declare const ROOT_ERROR_HOOK: unique symbol;
+ export declare function resolve<T>(fn: () => T): Promise<T>;
+ export declare function until<T>(fn: () => T, options?: UntilOptions): Promise<T>;
+ export declare function isPending(fn: () => any): boolean;

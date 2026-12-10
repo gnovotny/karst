@@ -1,0 +1,177 @@
+import "./App.css";
+import { createMemo, createOptimistic, createSignal, Errored, For, Loading, Show } from "solid-js";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { withLiveRefresh } from "karst/reactive-data";
+import { addProject, addTask, listProjects, listTasks, removeTask, renameProject, saveTask, setTaskDone } from "./operations";
+
+const projects = withLiveRefresh(query(listProjects, "projects"));
+const tasks = withLiveRefresh(query(listTasks, "tasks"));
+export const createProject = action(addProject);
+export const rename = action(renameProject);
+export const createTask = action(addTask);
+export const editTask = action(saveTask);
+export const toggleTask = action(setTaskDone);
+export const deleteTask = action(removeTask);
+
+export function App() {
+  const projectRows = createMemo(() => projects());
+  const taskRows = createMemo(() => tasks());
+  const runCreateProject = useAction(createProject);
+  const runRename = useAction(rename);
+  const runCreateTask = useAction(createTask);
+  const runEdit = useAction(editTask);
+  const runToggle = useAction(toggleTask);
+  const runDelete = useAction(deleteTask);
+  const [busy, setBusy] = createOptimistic(false);
+  const [projectName, setProjectName] = createSignal("");
+  const [renaming, setRenaming] = createSignal<string | null>(null);
+  const [renameText, setRenameText] = createSignal("");
+  const [taskProject, setTaskProject] = createSignal("");
+  const [title, setTitle] = createSignal("");
+  const [notes, setNotes] = createSignal("");
+  const [priority, setPriority] = createSignal("Normal");
+  const [dueDate, setDueDate] = createSignal("");
+  const [filterProject, setFilterProject] = createSignal("");
+  const [filterStatus, setFilterStatus] = createSignal("all");
+  const [search, setSearch] = createSignal("");
+  const [message, setMessage] = createSignal("");
+
+  async function perform(run: () => Promise<unknown>, success: string) {
+    if (busy()) return;
+    setBusy(true);
+    try {
+      await run();
+      setMessage(success);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Change failed.");
+    }
+  }
+
+  async function createNewProject() {
+    const name = projectName().trim();
+    if (!name) { setMessage("Enter a project name."); return; }
+    await perform(async () => { await runCreateProject(name); setProjectName(""); }, "Project created.");
+  }
+
+  async function createNewTask() {
+    if (!taskProject()) { setMessage("Choose a project."); return; }
+    if (!title().trim()) { setMessage("Enter a task title."); return; }
+    await perform(async () => {
+      await runCreateTask(taskProject(), title().trim(), notes(), priority(), dueDate() || null);
+      setTitle(""); setNotes(""); setDueDate("");
+    }, "Task created.");
+  }
+
+  return (
+    <main class="min-h-screen bg-slate-50 text-slate-900">
+      <header class="border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
+          <div><p class="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-600">Workspace</p><h1 class="mt-1 text-3xl font-bold">Projects & tasks</h1></div>
+          <span class="rounded-full bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700">Progress, made visible</span>
+        </div>
+      </header>
+      <div class="mx-auto grid max-w-7xl gap-6 px-6 py-8 lg:grid-cols-[320px_1fr]">
+        <aside class="space-y-6">
+          <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="text-lg font-bold">Projects</h2>
+            <form class="mt-4 flex gap-2" onSubmit={event => { event.preventDefault(); void createNewProject(); }}>
+              <input class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" aria-label="New project name" placeholder="Project name" value={projectName()} onInput={event => setProjectName(event.currentTarget.value)} />
+              <button class="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700" disabled={busy()}>Add</button>
+            </form>
+            <Errored fallback={<p class="mt-4 text-sm text-red-600">Projects could not be loaded.</p>}>
+              <Loading fallback={<p class="mt-4 text-sm text-slate-500">Loading projects…</p>}>
+                <ul class="mt-4 space-y-3">
+                  <For each={projectRows()} keyed={project => project.id}>
+                    {project => {
+                      const count = createMemo(() => taskRows().filter(task => task.projectId === project().id).length);
+                      const done = createMemo(() => taskRows().filter(task => task.projectId === project().id && task.done).length);
+                      return <li class="rounded-xl bg-slate-50 p-3">
+                        {renaming() === project().id
+                          ? <form class="flex gap-2" onSubmit={event => { event.preventDefault(); void perform(() => runRename(project().id, renameText().trim()), "Project renamed."); setRenaming(null); }}>
+                              <input class="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1 text-sm" value={renameText()} onInput={event => setRenameText(event.currentTarget.value)} aria-label="Rename project" />
+                              <button class="text-sm font-semibold text-indigo-700">Save</button>
+                            </form>
+                          : <div class="flex items-start justify-between gap-2"><div><button class="text-left font-semibold hover:text-indigo-700" onClick={() => setFilterProject(project().id)}>{project().name ?? "Untitled project"}</button><p class="mt-1 text-xs text-slate-500">{done()} of {count()} tasks complete</p></div><button class="text-xs font-medium text-slate-500 hover:text-indigo-700" onClick={() => { setRenaming(project().id); setRenameText(project().name ?? ""); }}>Rename</button></div>}
+                        <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full bg-emerald-500" style={{ width: count() ? `${done() / count() * 100}%` : "0%" }} /></div>
+                      </li>;
+                    }}
+                  </For>
+                </ul>
+              </Loading>
+            </Errored>
+          </section>
+          <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="text-lg font-bold">New task</h2>
+            <form class="mt-4 space-y-3" onSubmit={event => { event.preventDefault(); void createNewTask(); }}>
+              <select class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" aria-label="Project" value={taskProject()} onChange={event => setTaskProject(event.currentTarget.value)}>
+                <option value="">Choose a project</option>
+                <For each={projectRows()}>{project => <option value={project.id}>{project.name}</option>}</For>
+              </select>
+              <input class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Task title" aria-label="Task title" value={title()} onInput={event => setTitle(event.currentTarget.value)} />
+              <textarea class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Notes (optional)" aria-label="Task notes" rows="3" value={notes()} onInput={event => setNotes(event.currentTarget.value)} />
+              <div class="grid grid-cols-2 gap-3">
+                <select class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" aria-label="Priority" value={priority()} onChange={event => setPriority(event.currentTarget.value)}><option>Low</option><option>Normal</option><option>High</option></select>
+                <input class="rounded-lg border border-slate-300 px-3 py-2 text-sm" type="date" aria-label="Due date" value={dueDate()} onInput={event => setDueDate(event.currentTarget.value)} />
+              </div>
+              <button class="w-full rounded-lg bg-indigo-600 px-4 py-2.5 font-semibold text-white hover:bg-indigo-700" disabled={busy()}>Create task</button>
+            </form>
+          </section>
+        </aside>
+        <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div><p class="text-sm font-medium text-slate-500">Your work</p><h2 class="text-2xl font-bold">Task board</h2></div>
+            <div class="flex flex-wrap gap-2">
+              <select class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" aria-label="Filter by project" value={filterProject()} onChange={event => setFilterProject(event.currentTarget.value)}><option value="">All projects</option><For each={projectRows()}>{project => <option value={project.id}>{project.name}</option>}</For></select>
+              <select class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" aria-label="Filter by status" value={filterStatus()} onChange={event => setFilterStatus(event.currentTarget.value)}><option value="all">All statuses</option><option value="open">Open</option><option value="done">Completed</option></select>
+              <input class="w-48 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Search tasks…" aria-label="Search tasks" value={search()} onInput={event => setSearch(event.currentTarget.value)} />
+            </div>
+          </div>
+          <p class="mt-2 text-sm text-slate-500" role="status">{busy() ? "Saving…" : message()}</p>
+          <Errored fallback={<p class="mt-8 rounded-xl bg-red-50 p-5 text-red-700">Tasks could not be loaded.</p>}>
+            <Loading fallback={<p class="mt-8 text-slate-500">Loading tasks…</p>}>
+              <ul class="mt-6 divide-y divide-slate-100">
+                <For each={taskRows().filter(task => (!filterProject() || task.projectId === filterProject()) && (filterStatus() === "all" || (filterStatus() === "done") === task.done) && `${task.title ?? ""} ${task.notes ?? ""}`.toLowerCase().includes(search().toLowerCase()))} keyed={task => task.id} fallback={<li class="rounded-xl bg-slate-50 px-5 py-10 text-center text-slate-500">No matching tasks. Create one to get started.</li>}>
+                  {task => <li class="flex flex-wrap items-start gap-4 py-5">
+                    <button class={`mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${task().done ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-300 text-transparent hover:border-indigo-500"}`} aria-label={task().done ? "Reopen task" : "Complete task"} onClick={() => void perform(() => runToggle(task().id, !task().done), task().done ? "Task reopened." : "Task completed.")}>{task().done ? "✓" : "✓"}</button>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-2"><h3 class={`font-semibold ${task().done ? "text-slate-400 line-through" : "text-slate-900"}`}>{task().title ?? "Untitled task"}</h3><span class={`rounded-full px-2.5 py-1 text-xs font-semibold ${task().priority === "High" ? "bg-rose-100 text-rose-700" : task().priority === "Low" ? "bg-slate-100 text-slate-600" : "bg-amber-100 text-amber-700"}`}>{task().priority ?? "Normal"}</span><span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">{projectRows().find(project => project.id === task().projectId)?.name ?? "Project"}</span></div>
+                      <Show when={task().notes}><p class="mt-1 whitespace-pre-wrap text-sm text-slate-600">{task().notes}</p></Show>
+                      <p class="mt-2 text-xs text-slate-500">{task().dueDate ? `Due ${task().dueDate}` : "No due date"}</p>
+                      <details class="mt-3"><summary class="cursor-pointer text-xs font-semibold text-indigo-700">Edit task</summary>
+                        <TaskEditor task={task()} save={runEdit} onSaved={() => setMessage("Task updated.")} />
+                      </details>
+                    </div>
+                    <button class="rounded-lg px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50" aria-label="Delete task" onClick={() => void perform(() => runDelete(task().id), "Task deleted.")}>Delete</button>
+                  </li>}
+                </For>
+              </ul>
+            </Loading>
+          </Errored>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function TaskEditor(props: { task: { id: string; title: string | null; notes: string | null; priority: string | null; dueDate: string | null }; save: (id: string, title: string, notes: string, priority: string, dueDate: string | null) => Promise<unknown>; onSaved: () => void }) {
+  const [title, setTitle] = createSignal(props.task.title ?? "");
+  const [notes, setNotes] = createSignal(props.task.notes ?? "");
+  const [priority, setPriority] = createSignal(props.task.priority ?? "Normal");
+  const [dueDate, setDueDate] = createSignal(props.task.dueDate ?? "");
+  const [saving, setSaving] = createOptimistic(false);
+  async function save() {
+    if (saving() || !title().trim()) return;
+    setSaving(true);
+    try { await props.save(props.task.id, title().trim(), notes(), priority(), dueDate() || null); props.onSaved(); }
+    catch { /* Keep the user's edit available for correction or retry. */ }
+  }
+  return <div class="mt-3 grid gap-2 rounded-xl bg-slate-50 p-3 sm:grid-cols-2">
+    <input class="rounded border border-slate-300 px-2 py-1.5 text-sm" aria-label="Edit title" value={title()} onInput={event => setTitle(event.currentTarget.value)} />
+    <input class="rounded border border-slate-300 px-2 py-1.5 text-sm" aria-label="Edit due date" type="date" value={dueDate()} onInput={event => setDueDate(event.currentTarget.value)} />
+    <textarea class="rounded border border-slate-300 px-2 py-1.5 text-sm sm:col-span-2" aria-label="Edit notes" value={notes()} onInput={event => setNotes(event.currentTarget.value)} />
+    <select class="rounded border border-slate-300 bg-white px-2 py-1.5 text-sm" aria-label="Edit priority" value={priority()} onChange={event => setPriority(event.currentTarget.value)}><option>Low</option><option>Normal</option><option>High</option></select>
+    <button class="rounded bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white" disabled={saving()} onClick={save}>{saving() ? "Saving…" : "Save changes"}</button>
+  </div>;
+}
+
+export const routes = defineRoutes([{ path: "/", component: App }]);

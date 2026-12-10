@@ -1,0 +1,34 @@
+{
+  // Owns the Storybook config and every story file. The catalog, Helm and chat tsconfigs exclude
+  // `*.stories.tsx`: stories import Storybook, which those packages do not install, and the catalog
+  // generators read the catalog program (ruling R4).
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "esModuleInterop": true,
+    // `.storybook/main.ts` runs under Node type stripping, which needs the extension.
+    "allowImportingTsExtensions": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "paths": {
+      "solid-js": ["../../packages/solid-kernel/types/solid/src/index.d.ts"],
+      "solid-js/internal": ["../../packages/solid-kernel/types/solid/src/internal.d.ts"],
+      // `@solidjs/vite-plugin`'s option types reach `@solidjs/web/performance-tracks`.
+      "solid-js/attribution": ["../../packages/solid-kernel/types/signals/src/attribution.d.ts"],
+      "@solidjs/signals": ["../../packages/solid-kernel/types/signals/src/index.d.ts"],
+      // Story files sit in packages that do not install Storybook.
+      "storybook-solidjs-vite": ["./node_modules/storybook-solidjs-vite/dist/index.d.ts"]
+    }
+  },
+  "include": [
+    // A directory include skips dot-directories; name the files.
+    ".storybook/*.ts",
+    ".storybook/*.tsx",
+    "vite.config.ts",
+    "../../packages/catalog/src/**/*.stories.tsx",
+    "../../packages/helm/src/**/*.stories.tsx",
+    "../../packages/chat/src/**/*.stories.tsx",
+    "../../packages/browser-runtime/web/page-view/*.stories.tsx"
+  ]
+}

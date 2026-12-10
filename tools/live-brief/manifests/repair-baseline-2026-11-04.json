@@ -1,0 +1,30 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-04",
+  "question": "Which briefs still fail on main with the ternary read and guidance name fixes, and do guidance misses drop? One arm, one repetition: a baseline for the bounded repair plan, not a comparison, since the rc.21 merge also landed since the last run.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "main",
+      "ref": "6361100ce8598dd978c598ea70ef38c309539f17"
+    }
+  ],
+  "briefs": [
+    "todo",
+    "tracker",
+    "customers-orders",
+    "stargazing",
+    "bakery",
+    "editorial"
+  ],
+  "repetitions": 1,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

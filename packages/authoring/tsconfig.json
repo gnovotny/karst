@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // @typescript/typescript6 is a CJS `export =` module (span extraction).
+    "esModuleInterop": true,
+    // Tests and the client-compiler source they compile run against DOM types.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // WAL is file-backed (node:fs); types live at the workspace root.
+    "types": ["node"],
+    "paths": {
+      "solid-js": ["../solid-kernel/types/solid/src/index.d.ts"],
+      "solid-js/internal": ["../solid-kernel/types/solid/src/internal.d.ts"],
+      "solid-js/signals": ["../solid-kernel/types/signals/src/index.d.ts"],
+      "solid-js/instrument": ["../solid-kernel/types/signals/src/core/instrument.d.ts"],
+      "@solidjs/signals": ["../solid-kernel/types/signals/src/index.d.ts"]
+    }
+  },
+  "include": ["src", "test", "bench", "vitest.config.ts", "scripts"]
+}

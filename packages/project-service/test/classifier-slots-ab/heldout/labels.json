@@ -1,0 +1,42 @@
+{
+ "format": "karst-classifier-slots-ab-labels-v1",
+ "facts": "948de9573d3d572c6a3e1bdc94696e310fa19bf4d788dff969d272f77240b551",
+ "cases": {
+  "h1-1": { "changes": [ { "keys": ["e2"], "actions": ["label"] } ] },
+  "h1-2": { "changes": [ { "keys": ["e37"], "actions": ["visibility"] } ], "note": "HUMAN 2026-11-22: an icon button is the Button, not the icon inside it" },
+  "h1-3": { "changes": [ { "keys": ["col0"], "actions": ["fields"] } ] },
+  "h1-4": { "changes": [ { "keys": ["e40"], "actions": ["size"] } ] },
+  "h2-1": { "changes": [ { "keys": ["e31"], "actions": ["label"] }, { "keys": ["e53"], "actions": ["color"] } ] },
+  "h2-2": { "changes": [ { "keys": ["e3"], "actions": ["visibility"] }, { "keys": ["e2"], "actions": ["size"] } ], "note": "HUMAN 2026-11-22: an icon button is the Button (e3), not the icon inside it" },
+  "h2-3": { "changes": [ { "keys": ["e36"], "actions": ["color"] }, { "keys": ["e9"], "actions": ["size"] } ], "note": "HUMAN 2026-11-22: the footer is Home's page <footer>, not a card's CardFooter" },
+  "h2-4": { "changes": [ { "keys": ["e14"], "actions": ["label"] }, { "keys": ["e37"], "actions": ["remove"] } ] },
+  "h2-5": { "changes": [ { "keys": ["e39"], "actions": ["color"] }, { "keys": ["e27"], "actions": ["size"] } ], "note": "HUMAN 2026-11-22: the card's background is the <Card> e39, not the <ReadingList> element e7 that renders it" },
+  "h2-6": { "changes": [ { "keys": ["col0"], "actions": ["fields"] }, { "keys": ["e2"], "actions": ["color"] } ] },
+  "h3-1": { "changes": [ { "keys": ["e31"], "actions": ["size"] }, { "keys": ["e41"], "actions": ["size"] }, { "keys": ["e13"], "actions": ["size"] } ] },
+  "h3-2": { "changes": [ { "keys": ["e36"], "actions": ["visibility"] }, { "keys": ["e2"], "actions": ["color"] }, { "keys": ["e9"], "actions": ["label"] } ], "note": "HUMAN 2026-11-22: the footer is Home's page <footer>, not a card's CardFooter" },
+  "h3-3": {
+   "changes": [ { "keys": ["i:k311979cb62"], "actions": ["slot"] }, { "keys": ["e53"], "actions": ["color"] }, { "keys": ["e3"], "actions": ["visibility"] } ],
+   "note": "The count card's label is the CountCard instance's label slot (precedent mx-2). HUMAN 2026-11-22: the bell button is the Button e3, not the icon"
+  },
+  "h3-4": { "changes": [ { "keys": ["e26"], "actions": ["move"] }, { "keys": ["e42"], "actions": ["size"] }, { "keys": ["e36"], "actions": ["color"] } ] },
+  "h4-1": {
+   "changes": [ { "keys": ["e31"], "actions": ["color"] }, { "keys": ["e41"], "actions": ["color"] }, { "keys": ["e13"], "actions": ["color"] }, { "keys": ["e2"], "actions": ["size"] } ]
+  },
+  "h4-2": {
+   "changes": [ { "keys": ["e36"], "actions": ["size"] }, { "keys": ["e53"], "actions": ["size"] }, { "keys": ["e27"], "actions": ["size"] }, { "keys": ["e37"], "actions": ["size"] } ]
+  },
+  "h5-1": {
+   "changes": [
+    { "keys": ["e2"], "actions": ["color"] },
+    { "keys": ["e9"], "actions": ["size"] },
+    { "keys": ["e3"], "actions": ["visibility"] },
+    { "keys": ["e36"], "actions": ["color"] },
+    { "keys": ["e13"], "actions": ["label"] }
+   ],
+   "note": "HUMAN 2026-11-22: the bell button is the Button e3, not the icon; the footer is Home's page <footer>"
+  },
+  "hs-1": { "changes": [ { "keys": ["e20", "e25"], "actions": ["size"] } ] },
+  "hs-2": { "changes": [ { "keys": ["e46", "e50"], "actions": ["visibility"] } ], "note": "HUMAN 2026-11-22: an icon button is the Button, not the icon inside it" },
+  "hs-3": { "changes": [ { "keys": ["e31", "e41", "e13"], "actions": ["color"] } ], "note": "HUMAN 2026-11-22: the right reading offers the three CardTitles; offering the Books read count card's label as well is allowed, not required" }
+ }
+}

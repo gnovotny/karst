@@ -1,0 +1,91 @@
+import { GET } from "@solidjs/web/server-functions";
+import { create, find, findById, update } from "karst/db";
+
+function overlaps(a: number, b: number, c: number, d: number) {
+  return a < d && c < b;
+}
+
+export const loadWorkspace = GET(async () => {
+  "use server";
+  const [locations, resources, members, bookings, changes] = await Promise.all([
+    find({ collection: "locations", limit: null }),
+    find({ collection: "resources", limit: null }),
+    find({ collection: "members", limit: null }),
+    find({ collection: "bookings", limit: null }),
+    find({ collection: "booking_changes", sort: [{ changedAt: "desc" }], limit: 100 }),
+  ]);
+  return { locations, resources, members, bookings, changes };
+});
+
+export async function saveResource(input: { name: string; kind: "room" | "equipment"; locationId: string; capacity: number; id?: string }) {
+  "use server";
+  if (!input.name.trim() || input.capacity < 1) throw new Error("Enter a name and positive capacity.");
+  if (input.id) await update({ collection: "resources", id: input.id, data: { name: input.name.trim(), kind: input.kind, locationId: input.locationId, capacity: input.capacity } });
+  else await create({ collection: "resources", data: { name: input.name.trim(), kind: input.kind, locationId: input.locationId, capacity: input.capacity } });
+  return true;
+}
+export async function saveMember(input: { name: string; email: string; id?: string }) {
+  "use server";
+  if (!input.name.trim() || !input.email.includes("@")) throw new Error("Enter a name and valid email.");
+  if (input.id) await update({ collection: "members", id: input.id, data: { name: input.name.trim(), email: input.email.trim() } });
+  else await create({ collection: "members", data: { name: input.name.trim(), email: input.email.trim() } });
+  return true;
+}
+export async function saveLocation(input: { name: string; address: string }) {
+  "use server";
+  if (!input.name.trim()) throw new Error("Enter a location name.");
+  await create({ collection: "locations", data: { name: input.name.trim(), address: input.address.trim() } });
+  return true;
+}
+export async function saveBooking(input: { id?: string; memberId: string; roomId: string; equipment: Record<string, number>; startsAt: string; endsAt: string; timezone: string; status: "draft" | "confirmed" | "cancelled" | "waitlisted"; seriesId?: string; occurrenceKey?: string }) {
+  "use server";
+  const start = new Date(input.startsAt);
+  const end = new Date(input.endsAt);
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) throw new Error("Choose a valid start and end time.");
+  const all = await find({ collection: "bookings", limit: null });
+  if (input.status === "confirmed") {
+    const conflicts = all.filter(row => row.id !== input.id && row.status === "confirmed" && overlaps(start.getTime(), end.getTime(), new Date(row.startsAt as unknown as string).getTime(), new Date(row.endsAt as unknown as string).getTime()));
+    if (conflicts.some(row => row.roomId === input.roomId)) throw new Error("Room is already reserved for this time.");
+    for (const [resourceId, quantity] of Object.entries(input.equipment)) {
+      const resource = await findById({ collection: "resources", id: resourceId });
+      if (!resource || resource.kind !== "equipment") throw new Error("Unknown equipment resource.");
+      const peak = conflicts.filter(row => {
+        const allocation = JSON.parse(row.equipment ?? "{}") as Record<string, number>;
+        return overlaps(start.getTime(), end.getTime(), new Date(row.startsAt as unknown as string).getTime(), new Date(row.endsAt as unknown as string).getTime()) && (allocation[resourceId] ?? 0) > 0;
+      }).reduce((sum, row) => sum + (JSON.parse(row.equipment ?? "{}") as Record<string, number>)[resourceId], 0);
+      if (quantity < 0 || peak + quantity > (resource.capacity ?? 0)) throw new Error("Equipment capacity is unavailable.");
+    }
+  }
+  const values = { memberId: input.memberId, roomId: input.roomId, equipment: JSON.stringify(input.equipment), startsAt: start, endsAt: end, timezone: input.timezone, status: input.status, seriesId: input.seriesId ?? null, occurrenceKey: input.occurrenceKey ?? null, cancelledAt: input.status === "cancelled" ? new Date() : null };
+  let id = input.id;
+  if (id) await update({ collection: "bookings", id, data: values });
+  else { const row = await create({ collection: "bookings", data: values, select: { id: true } }); id = row.id; }
+  await create({ collection: "booking_changes", data: { bookingId: id, changedAt: new Date(), summary: `${input.status}: ${input.memberId} • ${start.toISOString()}` } });
+  return true;
+}
+export async function cancelBooking(id: string) {
+  "use server";
+  const booking = await findById({ collection: "bookings", id });
+  if (!booking) throw new Error("Booking not found.");
+  if (booking.status !== "cancelled") {
+    await update({ collection: "bookings", id, data: { status: "cancelled", cancelledAt: new Date() } });
+    await create({ collection: "booking_changes", data: { bookingId: id, changedAt: new Date(), summary: "Booking cancelled; reservation released." } });
+  }
+  return true;
+}
+export async function createWeeklySeries(input: { memberId: string; roomId: string; equipment: Record<string, number>; startsAt: string; endsAt: string; timezone: string; endDate: string; status: "draft" | "confirmed" | "waitlisted" }) {
+  "use server";
+  const firstStart = new Date(input.startsAt);
+  const firstEnd = new Date(input.endsAt);
+  const boundary = new Date(`${input.endDate}T23:59:59.999Z`);
+  const duration = firstEnd.getTime() - firstStart.getTime();
+  const seriesId = crypto.randomUUID();
+  const rows: { startsAt: Date; endsAt: Date; occurrenceKey: string }[] = [];
+  for (let index = 0; index < 520; index++) {
+    const start = new Date(firstStart.getTime() + index * 7 * 24 * 60 * 60 * 1000);
+    if (start > boundary) break;
+    rows.push({ startsAt: start, endsAt: new Date(start.getTime() + duration), occurrenceKey: start.toISOString() });
+  }
+  for (const row of rows) await saveBooking({ ...input, seriesId, occurrenceKey: row.occurrenceKey, startsAt: row.startsAt.toISOString(), endsAt: row.endsAt.toISOString() });
+  return true;
+}

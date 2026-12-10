@@ -1,0 +1,2758 @@
+{
+ "format": "karst-classifier-slots-ab-element-facts-v1",
+ "fixtures": {
+  "bookclub": {
+   "elements": {
+    "e0": {
+     "excerpt": "<main class=\"grid gap-6 p-8\">\n      <header class=\"flex items-center justify-between\">\n        <h1 class=\"text-3xl font-bold\">Book club</h1>\n        <Button variant=\"ghost\" size=\"icon\">\n          <IconBell class=\"size-4\" />\n        </Button…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:c7180d0b8d9d605bcdf895857289bc58",
+       "occurrence": [
+        10,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "main"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "grid gap-6 p-8"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e1": {
+     "excerpt": "<header class=\"flex items-center justify-between\">\n        <h1 class=\"text-3xl font-bold\">Book club</h1>\n        <Button variant=\"ghost\" size=\"icon\">\n          <IconBell class=\"size-4\" />\n        </Button>\n      </header>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:b1e6f0d88047124650be18e12087c8ad",
+       "occurrence": [
+        10,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "header"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center justify-between"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:c7180d0b8d9d605bcdf895857289bc58",
+        "occurrence": [
+         10,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:b1e6f0d88047124650be18e12087c8ad",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:2946f41ac85f6ff2cb16bd0efe6d5436",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:bdcefd88f51dd41d53300708f079a3d1",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:e6b0ec0db4c483aa370403279aa8ccdf",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e2": {
+     "excerpt": "<h1 class=\"text-3xl font-bold\">Book club</h1>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:76b6312ca9f54ce962a9697b1613a95d",
+       "occurrence": [
+        10,
+        2,
+        0,
+        0,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "h1"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-3xl font-bold"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Book club"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:b1e6f0d88047124650be18e12087c8ad",
+        "occurrence": [
+         10,
+         2,
+         0,
+         0,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:76b6312ca9f54ce962a9697b1613a95d",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:e4ba7a706a0c29bb2e9619df22640264",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e3": {
+     "excerpt": "<Button variant=\"ghost\" size=\"icon\">\n          <IconBell class=\"size-4\" />\n        </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:e4ba7a706a0c29bb2e9619df22640264",
+       "occurrence": [
+        10,
+        2,
+        0,
+        0,
+        3,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "icon"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:b1e6f0d88047124650be18e12087c8ad",
+        "occurrence": [
+         10,
+         2,
+         0,
+         0,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:76b6312ca9f54ce962a9697b1613a95d",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:e4ba7a706a0c29bb2e9619df22640264",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e5": {
+     "excerpt": "<div class=\"grid gap-4 md:grid-cols-2\">\n        <NextMeeting />\n        <ReadingList />\n        <Members />\n      </div>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:2946f41ac85f6ff2cb16bd0efe6d5436",
+       "occurrence": [
+        10,
+        2,
+        0,
+        0,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "grid gap-4 md:grid-cols-2"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:c7180d0b8d9d605bcdf895857289bc58",
+        "occurrence": [
+         10,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:b1e6f0d88047124650be18e12087c8ad",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:2946f41ac85f6ff2cb16bd0efe6d5436",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:bdcefd88f51dd41d53300708f079a3d1",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:e6b0ec0db4c483aa370403279aa8ccdf",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e9": {
+     "excerpt": "<footer class=\"text-sm text-muted-foreground\">We meet every second Thursday</footer>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/app.tsx",
+       "id": "b3:bdcefd88f51dd41d53300708f079a3d1",
+       "occurrence": [
+        10,
+        2,
+        0,
+        0,
+        5
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "footer"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-sm text-muted-foreground"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "We meet every second Thursday"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/app.tsx",
+        "id": "b3:c7180d0b8d9d605bcdf895857289bc58",
+        "occurrence": [
+         10,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:b1e6f0d88047124650be18e12087c8ad",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:2946f41ac85f6ff2cb16bd0efe6d5436",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          4
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:bdcefd88f51dd41d53300708f079a3d1",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          5
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/app.tsx",
+         "id": "b3:e6b0ec0db4c483aa370403279aa8ccdf",
+         "occurrence": [
+          10,
+          2,
+          0,
+          0,
+          6
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e16": {
+     "excerpt": "<div class=\"flex items-center justify-between\">\n          <div>\n            <p class=\"font-medium\">Ada Park</p>\n            <p class=\"text-sm text-muted-foreground\">ada@example.com</p>\n          </div>\n          <Button variant=\"outline\">Me…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/members.tsx",
+       "id": "b3:2ba5ec51af482b7174f09eda2c4c9f45",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center justify-between"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/members.tsx",
+        "id": "b3:b665db15faca63c399710dbabae57ad8",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:2ba5ec51af482b7174f09eda2c4c9f45",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:933ff92f5d29301c623d3ccd8a6884a8",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e17": {
+     "excerpt": "<div>\n            <p class=\"font-medium\">Ada Park</p>\n            <p class=\"text-sm text-muted-foreground\">ada@example.com</p>\n          </div>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/members.tsx",
+       "id": "b3:c5dad8f4a8e23f79c98e0bbeca12b3e3",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/members.tsx",
+        "id": "b3:2ba5ec51af482b7174f09eda2c4c9f45",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:c5dad8f4a8e23f79c98e0bbeca12b3e3",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:7bf83abeab84aa9a60ceeb2c50871c6f",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e18": {
+     "excerpt": "<p class=\"font-medium\">Ada Park</p>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/members.tsx",
+       "id": "b3:dd3b0e424a1e80303e2cda2069d9c6e9",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "p"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "font-medium"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Ada Park"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/members.tsx",
+        "id": "b3:c5dad8f4a8e23f79c98e0bbeca12b3e3",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:dd3b0e424a1e80303e2cda2069d9c6e9",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:01c6586130bc84acf643e944665db589",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e19": {
+     "excerpt": "<p class=\"text-sm text-muted-foreground\">ada@example.com</p>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/members.tsx",
+       "id": "b3:01c6586130bc84acf643e944665db589",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "p"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-sm text-muted-foreground"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "ada@example.com"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/members.tsx",
+        "id": "b3:c5dad8f4a8e23f79c98e0bbeca12b3e3",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:dd3b0e424a1e80303e2cda2069d9c6e9",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:01c6586130bc84acf643e944665db589",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e20": {
+     "excerpt": "<Button variant=\"outline\">Message</Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/members.tsx",
+       "id": "b3:7bf83abeab84aa9a60ceeb2c50871c6f",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Message"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/members.tsx",
+        "id": "b3:2ba5ec51af482b7174f09eda2c4c9f45",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:c5dad8f4a8e23f79c98e0bbeca12b3e3",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:7bf83abeab84aa9a60ceeb2c50871c6f",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e21": {
+     "excerpt": "<div class=\"flex items-center justify-between\">\n          <div>\n            <p class=\"font-medium\">Ben Ortiz</p>\n            <p class=\"text-sm text-muted-foreground\">ben@example.com</p>\n          </div>\n          <Button variant=\"outline\">M…",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/members.tsx",
+       "id": "b3:933ff92f5d29301c623d3ccd8a6884a8",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center justify-between"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/members.tsx",
+        "id": "b3:b665db15faca63c399710dbabae57ad8",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:2ba5ec51af482b7174f09eda2c4c9f45",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:933ff92f5d29301c623d3ccd8a6884a8",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e22": {
+     "excerpt": "<div>\n            <p class=\"font-medium\">Ben Ortiz</p>\n            <p class=\"text-sm text-muted-foreground\">ben@example.com</p>\n          </div>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/members.tsx",
+       "id": "b3:18d3a3d946f38046de83abd9dee79c91",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/members.tsx",
+        "id": "b3:933ff92f5d29301c623d3ccd8a6884a8",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:18d3a3d946f38046de83abd9dee79c91",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:7bf83abeab84aa9a60ceeb2c50871c6f",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e23": {
+     "excerpt": "<p class=\"font-medium\">Ben Ortiz</p>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/members.tsx",
+       "id": "b3:8bedfb96c1c6ffb059725e388fa990fb",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "p"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "font-medium"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Ben Ortiz"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/members.tsx",
+        "id": "b3:18d3a3d946f38046de83abd9dee79c91",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:8bedfb96c1c6ffb059725e388fa990fb",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:cbf09f29a16da9c4d445ff152237d383",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e24": {
+     "excerpt": "<p class=\"text-sm text-muted-foreground\">ben@example.com</p>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/members.tsx",
+       "id": "b3:cbf09f29a16da9c4d445ff152237d383",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4,
+        3,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "p"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-sm text-muted-foreground"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "ben@example.com"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/members.tsx",
+        "id": "b3:18d3a3d946f38046de83abd9dee79c91",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:8bedfb96c1c6ffb059725e388fa990fb",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:cbf09f29a16da9c4d445ff152237d383",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e25": {
+     "excerpt": "<Button variant=\"outline\">Message</Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/members.tsx",
+       "id": "b3:7bf83abeab84aa9a60ceeb2c50871c6f",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Message"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/members.tsx",
+        "id": "b3:933ff92f5d29301c623d3ccd8a6884a8",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:18d3a3d946f38046de83abd9dee79c91",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:7bf83abeab84aa9a60ceeb2c50871c6f",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e27": {
+     "excerpt": "<Button class=\"w-full\">\n          <IconUserPlus class=\"mr-2 size-4\" />\n          Invite a member\n        </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/members.tsx",
+       "id": "b3:ab48e8c696ec478e36fcd7abb2aebe77",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        5,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "w-full"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/members.tsx",
+        "id": "b3:e0b278ec307d889659724d6bc6244553",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/members.tsx",
+         "id": "b3:ab48e8c696ec478e36fcd7abb2aebe77",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          5,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e34": {
+     "excerpt": "<p class=\"text-sm\">This month we discuss The Left Hand of Darkness.</p>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/next-meeting.tsx",
+       "id": "b3:9043e93ec37e998987abd2485494e5ea",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "p"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "text-sm"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "This month we discuss The Left Hand of Darkness."
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/next-meeting.tsx",
+        "id": "b3:e8f83400ae0450089bba9b6d6ad810e3",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/next-meeting.tsx",
+         "id": "b3:9043e93ec37e998987abd2485494e5ea",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e36": {
+     "excerpt": "<Button>RSVP</Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/next-meeting.tsx",
+       "id": "b3:465fae00d9be5a99a870f3335cf358c3",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        5,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "RSVP"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/next-meeting.tsx",
+        "id": "b3:169c6976d6140bd77f877a07145ad044",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/next-meeting.tsx",
+         "id": "b3:465fae00d9be5a99a870f3335cf358c3",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          5,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/next-meeting.tsx",
+         "id": "b3:4c693f2d03b07d49fa0f0d97af073173",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          5,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e37": {
+     "excerpt": "<Button variant=\"outline\">\n          <IconCalendar class=\"mr-2 size-4\" />\n          Add to calendar\n        </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/next-meeting.tsx",
+       "id": "b3:4c693f2d03b07d49fa0f0d97af073173",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        5,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "outline"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/next-meeting.tsx",
+        "id": "b3:169c6976d6140bd77f877a07145ad044",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/next-meeting.tsx",
+         "id": "b3:465fae00d9be5a99a870f3335cf358c3",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          5,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/next-meeting.tsx",
+         "id": "b3:4c693f2d03b07d49fa0f0d97af073173",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          5,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e44": {
+     "excerpt": "<div class=\"flex items-center justify-between\">\n          <span>Piranesi</span>\n          <Button variant=\"ghost\" size=\"icon\">\n            <IconTrash class=\"size-4\" />\n          </Button>\n        </div>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/reading-list.tsx",
+       "id": "b3:6966e6331f095f36d675b8bab135e628",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center justify-between"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/reading-list.tsx",
+        "id": "b3:7c1cf352591f378a4e694e16d035936e",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:6966e6331f095f36d675b8bab135e628",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:b5d605c9b8e0851f4f18d973520a9cf1",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e45": {
+     "excerpt": "<span>Piranesi</span>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/reading-list.tsx",
+       "id": "b3:452a1677a4f728194061087bc797eb92",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "span"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Piranesi"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/reading-list.tsx",
+        "id": "b3:6966e6331f095f36d675b8bab135e628",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:452a1677a4f728194061087bc797eb92",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:9ec68feeb3bb76f1a0f910f3cab6848a",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e46": {
+     "excerpt": "<Button variant=\"ghost\" size=\"icon\">\n            <IconTrash class=\"size-4\" />\n          </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/reading-list.tsx",
+       "id": "b3:9ec68feeb3bb76f1a0f910f3cab6848a",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        3,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "icon"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/reading-list.tsx",
+        "id": "b3:6966e6331f095f36d675b8bab135e628",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         3
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:452a1677a4f728194061087bc797eb92",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:9ec68feeb3bb76f1a0f910f3cab6848a",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e48": {
+     "excerpt": "<div class=\"flex items-center justify-between\">\n          <span>Kindred</span>\n          <Button variant=\"ghost\" size=\"icon\">\n            <IconTrash class=\"size-4\" />\n          </Button>\n        </div>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/reading-list.tsx",
+       "id": "b3:b5d605c9b8e0851f4f18d973520a9cf1",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "div"
+      },
+      "attributes": [
+       {
+        "name": "class",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "flex items-center justify-between"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/reading-list.tsx",
+        "id": "b3:7c1cf352591f378a4e694e16d035936e",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:6966e6331f095f36d675b8bab135e628",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:b5d605c9b8e0851f4f18d973520a9cf1",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e49": {
+     "excerpt": "<span>Kindred</span>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/reading-list.tsx",
+       "id": "b3:5ef5f17c67d76e69873eb631ab51d44b",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "span"
+      },
+      "attributes": [],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Kindred"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/reading-list.tsx",
+        "id": "b3:b5d605c9b8e0851f4f18d973520a9cf1",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:5ef5f17c67d76e69873eb631ab51d44b",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:9ec68feeb3bb76f1a0f910f3cab6848a",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e50": {
+     "excerpt": "<Button variant=\"ghost\" size=\"icon\">\n            <IconTrash class=\"size-4\" />\n          </Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/reading-list.tsx",
+       "id": "b3:9ec68feeb3bb76f1a0f910f3cab6848a",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        4,
+        4,
+        4
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "ghost"
+       },
+       {
+        "name": "size",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "icon"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/reading-list.tsx",
+        "id": "b3:b5d605c9b8e0851f4f18d973520a9cf1",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         4,
+         4
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:5ef5f17c67d76e69873eb631ab51d44b",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          3
+         ]
+        },
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:9ec68feeb3bb76f1a0f910f3cab6848a",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          4,
+          4,
+          4
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e53": {
+     "excerpt": "<Button variant=\"secondary\">Suggest a book</Button>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/cards/reading-list.tsx",
+       "id": "b3:1344e51120f058311622cbbbf5761237",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        5,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "catalog",
+       "tag": "Button",
+       "component": "Button"
+      },
+      "attributes": [
+       {
+        "name": "variant",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "secondary"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "text",
+       "text": "Suggest a book"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/cards/reading-list.tsx",
+        "id": "b3:cae941d0fe29b62f84901b0c17e53e09",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0,
+         5
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/cards/reading-list.tsx",
+         "id": "b3:1344e51120f058311622cbbbf5761237",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          5,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e54": {
+     "excerpt": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" {...props}>\n      <path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\" />\n    </svg>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:8967fc3c75f9e8fa62c18042b5da94d4",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "svg"
+      },
+      "attributes": [
+       {
+        "name": "viewBox",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "0 0 24 24"
+       },
+       {
+        "name": "fill",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "none"
+       },
+       {
+        "name": "stroke",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "currentColor"
+       }
+      ],
+      "spread": true,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e55": {
+     "excerpt": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:f62fa156e424e29be1cdd27a980f26bd",
+       "occurrence": [
+        2,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "path"
+      },
+      "attributes": [
+       {
+        "name": "d",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/icons.tsx",
+        "id": "b3:8967fc3c75f9e8fa62c18042b5da94d4",
+        "occurrence": [
+         2,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/icons.tsx",
+         "id": "b3:f62fa156e424e29be1cdd27a980f26bd",
+         "occurrence": [
+          2,
+          2,
+          0,
+          0,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e56": {
+     "excerpt": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" {...props}>\n      <path d=\"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\" />\n    </svg>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:56c22e01ff6b5617d982c54e9bdec44e",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "svg"
+      },
+      "attributes": [
+       {
+        "name": "viewBox",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "0 0 24 24"
+       },
+       {
+        "name": "fill",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "none"
+       },
+       {
+        "name": "stroke",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "currentColor"
+       }
+      ],
+      "spread": true,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e57": {
+     "excerpt": "<path d=\"M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:8ed36f5c2272ff31c9479f616bae2013",
+       "occurrence": [
+        3,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "path"
+      },
+      "attributes": [
+       {
+        "name": "d",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/icons.tsx",
+        "id": "b3:56c22e01ff6b5617d982c54e9bdec44e",
+        "occurrence": [
+         3,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/icons.tsx",
+         "id": "b3:8ed36f5c2272ff31c9479f616bae2013",
+         "occurrence": [
+          3,
+          2,
+          0,
+          0,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e58": {
+     "excerpt": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" {...props}>\n      <path d=\"M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6\" />\n    </svg>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:da7243f090a3d658cd84981c01c73dbf",
+       "occurrence": [
+        4,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "svg"
+      },
+      "attributes": [
+       {
+        "name": "viewBox",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "0 0 24 24"
+       },
+       {
+        "name": "fill",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "none"
+       },
+       {
+        "name": "stroke",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "currentColor"
+       }
+      ],
+      "spread": true,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "repeated",
+       "reason": "uses"
+      }
+     }
+    },
+    "e59": {
+     "excerpt": "<path d=\"M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:c26bbb67c59f7af29092cfd80b328d0f",
+       "occurrence": [
+        4,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "path"
+      },
+      "attributes": [
+       {
+        "name": "d",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/icons.tsx",
+        "id": "b3:da7243f090a3d658cd84981c01c73dbf",
+        "occurrence": [
+         4,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/icons.tsx",
+         "id": "b3:c26bbb67c59f7af29092cfd80b328d0f",
+         "occurrence": [
+          4,
+          2,
+          0,
+          0,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "repeated",
+       "reason": "uses"
+      }
+     }
+    },
+    "e60": {
+     "excerpt": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" {...props}>\n      <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6\" />\n    </svg>",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:200ee42b46ab26a69d0cc8c5d5f9adc7",
+       "occurrence": [
+        5,
+        2,
+        0,
+        0
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "svg"
+      },
+      "attributes": [
+       {
+        "name": "viewBox",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "0 0 24 24"
+       },
+       {
+        "name": "fill",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "none"
+       },
+       {
+        "name": "stroke",
+        "spreadAfter": true,
+        "value": "string",
+        "text": "currentColor"
+       }
+      ],
+      "spread": true,
+      "content": {
+       "kind": "other"
+      },
+      "holder": {
+       "kind": "other"
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    },
+    "e61": {
+     "excerpt": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6\" />",
+     "facts": {
+      "element": {
+       "kind": "node",
+       "path": "src/icons.tsx",
+       "id": "b3:fe6f45eddcb1d92da82f332061f980f5",
+       "occurrence": [
+        5,
+        2,
+        0,
+        0,
+        3
+       ]
+      },
+      "tag": {
+       "kind": "intrinsic",
+       "tag": "path"
+      },
+      "attributes": [
+       {
+        "name": "d",
+        "spreadAfter": false,
+        "value": "string",
+        "text": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6"
+       }
+      ],
+      "spread": false,
+      "content": {
+       "kind": "none"
+      },
+      "holder": {
+       "kind": "element",
+       "parent": {
+        "kind": "node",
+        "path": "src/icons.tsx",
+        "id": "b3:200ee42b46ab26a69d0cc8c5d5f9adc7",
+        "occurrence": [
+         5,
+         2,
+         0,
+         0
+        ]
+       },
+       "children": [
+        {
+         "kind": "node",
+         "path": "src/icons.tsx",
+         "id": "b3:fe6f45eddcb1d92da82f332061f980f5",
+         "occurrence": [
+          5,
+          2,
+          0,
+          0,
+          3
+         ]
+        }
+       ]
+      },
+      "writable": true,
+      "executor": "esm",
+      "renderScope": {
+       "scope": "once"
+      }
+     }
+    }
+   },
+   "probe": {
+    "case": "h3-2",
+    "target": "e2",
+    "requests": [
+     {
+      "purpose": "classifier-edit-element",
+      "ids": [
+       "e2-edit-prop-value"
+      ],
+      "sha256": "6f54ecad36d4b7442fceb6be658a06e21e57228a9e685d76895999243dc7534d"
+     }
+    ]
+   }
+  }
+ }
+}

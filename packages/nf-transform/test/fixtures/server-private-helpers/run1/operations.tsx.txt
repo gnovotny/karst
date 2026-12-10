@@ -1,0 +1,125 @@
+import { create, find, findById, update } from "karst/db";
+
+type Status = "draft" | "confirmed" | "cancelled" | "waitlisted";
+type EquipmentNeed = { resourceId: string; quantity: number };
+
+type BookingInput = {
+  memberId: string; roomId: string; equipment: EquipmentNeed[]; title: string;
+  startAt: string; endAt: string; timezone: string; status: Status;
+  seriesId?: string; occurrenceKey?: string; recurrenceEnd?: string;
+  exceptionOf?: string; bookingId?: string;
+};
+
+async function record(bookingId: string, action: string, detail: string) {
+  await create({ collection: "booking_history", data: {
+    bookingId, action, detail, happenedAt: new Date(),
+  } });
+}
+
+export async function listWorkspace() {
+  "use server";
+  const [locations, resources, members, bookings, history] = await Promise.all([
+    find({ collection: "locations", limit: null }),
+    find({ collection: "resources", limit: null }),
+    find({ collection: "members", limit: null }),
+    find({ collection: "bookings", limit: null }),
+    find({ collection: "booking_history", sort: [{ happenedAt: "desc" }], limit: 100 }),
+  ]);
+  return { locations, resources, members, bookings, history };
+}
+
+export async function saveResource(kind: "location" | "resource" | "member", id: string, name: string, locationId: string, resourceKind: "room" | "equipment", capacity: number, detail: string) {
+  "use server";
+  if (!name.trim()) throw new Error("Name is required.");
+  const collection = kind === "location" ? "locations" : kind === "member" ? "members" : "resources";
+  const data = kind === "location" ? { name: name.trim(), address: detail } : kind === "member" ? { name: name.trim(), email: detail, active: true } : { name: name.trim(), locationId, kind: resourceKind, capacity: Math.max(0, capacity), description: detail };
+  if (id) await update({ collection, id, data });
+  else await create({ collection, data });
+  return true;
+}
+
+function overlaps(a: Date, b: Date, c: Date, d: Date) {
+  return a.getTime() < d.getTime() && c.getTime() < b.getTime();
+}
+
+async function conflicts(input: BookingInput, ignoreId = "") {
+  const [bookings, resources] = await Promise.all([
+    find({ collection: "bookings", limit: null }),
+    find({ collection: "resources", limit: null }),
+  ]);
+  const start = new Date(input.startAt);
+  const end = new Date(input.endAt);
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || start >= end) return "Choose a valid end time after the start time.";
+  const room = resources.find(row => row.id === input.roomId);
+  if (!room || room.kind !== "room") return "Choose a valid room.";
+  const requested = new Map<string, number>();
+  for (const need of input.equipment) {
+    if (!Number.isInteger(need.quantity) || need.quantity < 1) return "Equipment quantities must be positive whole numbers.";
+    requested.set(need.resourceId, (requested.get(need.resourceId) ?? 0) + need.quantity);
+  }
+  for (const [resourceId, quantity] of requested) {
+    const resource = resources.find(row => row.id === resourceId);
+    if (!resource || resource.kind !== "equipment" || quantity > (resource.capacity ?? 0)) return "Requested equipment exceeds an available pool.";
+  }
+  const active = bookings.filter(row => row.id !== ignoreId && (row.status === "confirmed" || row.status === "waitlisted") && overlaps(start, end, new Date(row.startAt), new Date(row.endAt)));
+  if (active.some(row => row.roomId === input.roomId && row.status === "confirmed")) return "Room is already booked for that time.";
+  for (const [resourceId, capacity] of requested) {
+    let occupied = 0;
+    for (const row of active) {
+      if (row.status !== "confirmed") continue;
+      const needs = JSON.parse(row.equipmentJson ?? "[]") as EquipmentNeed[];
+      occupied += needs.filter(need => need.resourceId === resourceId).reduce((sum, need) => sum + need.quantity, 0);
+    }
+    if (occupied + capacity > (resources.find(row => row.id === resourceId)?.capacity ?? 0)) return "Equipment is already fully reserved for that time.";
+  }
+  return "";
+}
+
+export async function saveBooking(input: BookingInput) {
+  "use server";
+  if (!input.memberId || !input.title.trim()) throw new Error("Member and booking title are required.");
+  if (!Intl.supportedValuesOf("timeZone").includes(input.timezone) && input.timezone !== "UTC") throw new Error("Choose a valid IANA timezone.");
+  if (input.status === "confirmed" || input.status === "waitlisted") {
+    const problem = await conflicts(input, input.bookingId ?? "");
+    if (problem) throw new Error(problem);
+  }
+  const data = { memberId: input.memberId, roomId: input.roomId, equipmentJson: JSON.stringify(input.equipment), title: input.title.trim(), startAt: new Date(input.startAt), endAt: new Date(input.endAt), timezone: input.timezone, status: input.status, seriesId: input.seriesId ?? null, occurrenceKey: input.occurrenceKey ?? null, recurrenceEnd: input.recurrenceEnd ? new Date(input.recurrenceEnd) : null, exceptionOf: input.exceptionOf ?? null };
+  const row = input.bookingId ? await update({ collection: "bookings", id: input.bookingId, data, select: { id: true } }) : await create({ collection: "bookings", data, select: { id: true } });
+  await record(row.id, input.bookingId ? "edited" : "created", JSON.stringify({ title: data.title, status: data.status }));
+  return row.id;
+}
+
+export async function cancelBooking(bookingId: string) {
+  "use server";
+  const row = await findById({ collection: "bookings", id: bookingId });
+  if (!row) throw new Error("Booking not found.");
+  if (row.status === "cancelled") return false;
+  await update({ collection: "bookings", id: bookingId, data: { status: "cancelled" } });
+  await record(bookingId, "cancelled", "Reservation released.");
+  const candidateRows = await find({ collection: "bookings", where: { status: { equals: "waitlisted" }, roomId: { equals: row.roomId } }, sort: [{ createdAt: "asc" }], limit: null });
+  for (const candidate of candidateRows) {
+    const candidateInput: BookingInput = { memberId: candidate.memberId ?? "", roomId: candidate.roomId ?? "", equipment: JSON.parse(candidate.equipmentJson ?? "[]"), title: candidate.title ?? "", startAt: new Date(candidate.startAt).toISOString(), endAt: new Date(candidate.endAt).toISOString(), timezone: candidate.timezone ?? "UTC", status: "confirmed", bookingId: candidate.id };
+    if (!await conflicts(candidateInput, candidate.id)) {
+      await update({ collection: "bookings", id: candidate.id, data: { status: "confirmed" } });
+      await record(candidate.id, "promoted", "Waitlist reservation confirmed.");
+      break;
+    }
+  }
+  return true;
+}
+
+export async function listHistory(bookingId: string) {
+  "use server";
+  return find({ collection: "booking_history", where: { bookingId: { equals: bookingId } }, sort: [{ happenedAt: "desc" }], limit: null });
+}
+
+export async function exportBookings(filter: { query: string; locationId: string; status: string }) {
+  "use server";
+  const [bookings, resources, members, locations] = await Promise.all([
+    find({ collection: "bookings", limit: null }), find({ collection: "resources", limit: null }), find({ collection: "members", limit: null }), find({ collection: "locations", limit: null }),
+  ]);
+  const q = filter.query.toLowerCase();
+  const rows = bookings.filter(row => (!filter.status || row.status === filter.status) && (!filter.query || (row.title ?? "").toLowerCase().includes(q) || members.some(member => member.id === row.memberId && (member.name ?? "").toLowerCase().includes(q)) || resources.some(resource => resource.id === row.roomId && (resource.name ?? "").toLowerCase().includes(q))) && (!filter.locationId || resources.some(resource => resource.id === row.roomId && resource.locationId === filter.locationId)));
+  const quote = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+  return ["id,title,member,room,start,end,status,timezone", ...rows.map(row => [row.id, row.title, members.find(member => member.id === row.memberId)?.name, resources.find(resource => resource.id === row.roomId)?.name, row.startAt, row.endAt, row.status, row.timezone].map(quote).join(","))].join("\r\n");
+}

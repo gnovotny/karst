@@ -1,0 +1,21 @@
+[
+ ["ack", "acknowledgementFor|validateProjectContent|source-acknowledgement-store|source-blob-store|ProjectContentAcknowledgement|canonicalAcknowledgedSources|capturedAcknowledgedContent"],
+ ["workspace-scan", "portable-workspace-snapshotter|chokidar|readdirp"],
+ ["source-sync", "final-native-workspace-delivery|installAccepted|catalog-records-write-back"],
+ ["commit-install", "retainHeadDerivedState|immutableLoadedAcceptedProjectMaterial|sqlite-store|file-composition"],
+ ["preparer-settle", "project-revision-preparer-join|retainAccepted|semanticReuseKeyId"],
+ ["early-candidate", "prepareEarlyCandidate|candidateMaterial|earlyProductionDeployArtifactBytes"],
+ ["history-load", "loadAcceptedRevision|retainedProjectPublicationFromAcceptedRevision"],
+ ["history-commit", "accepted-project-history/"],
+ ["delivery-build", "project-authoring-host|project-delivery-materializer|runtime-signal-plan|current-client-application-plan|client-revision-core|project-revision-codecs"],
+ ["publication", "publication-store|publication-receipt|publication-checkpoint|owned-filesystem|owned-directory"],
+ ["host-activation", "production-host-activation|artifact-image|release-image|production-deploy-artifact|served-manifest|accepted-artifact-pieces"],
+ ["lifecycle", "project-lifecycle|local-process-lifecycle|atomic-store|pglite-runtime-manifest|pglite-infrastructure"],
+ ["broadcast-promotion", "project-browser-service|interpreted-successor-issuer|nf-delta|nf-successor|project-promotion|gateway/|activity.ts|project-library-preloads"],
+ ["gate-assess", "project-admission-policy|project-access-role-admission|project-shape-rename-admission|pglite-transport|shape-database|physical-database|project-authoring.ts|gate"],
+ ["delivery-adapter", "project-delivery-adapter|accepted-delivery-retry|paused-binding|session-composition|runtime.ts"],
+ ["binding", "native-workspace-binding"],
+ ["atlas-source", "accepted-project-source"],
+ ["gc", "^\\(garbage collector\\)"],
+ ["program", "^\\(program\\)"]
+]

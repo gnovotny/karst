@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ruling-34c-unclaimed-authored-error",
+    "mode": "two-arm",
+    "expectation": "diverge",
+    "stock": "halts-page",
+    "client": "owner-slot-diagnostic-KST_UNCAUGHT_REACTIVE_ERROR-and-last-good"
+  },
+  {
+    "id": "ruling-34d-delivery-failure",
+    "mode": "client-only",
+    "expectation": "hold",
+    "client": "coded-KST_ACTIVATION_TRANSACTION_FAILED-keep-last-good-then-in-place-heal"
+  },
+  {
+    "id": "selective-authored-boundary",
+    "mode": "two-arm",
+    "expectation": "diverge",
+    "stock": "authored-fallback",
+    "client": "authored-fallback-and-contained-KST_UNCAUGHT_REACTIVE_ERROR-for-the-rendering-slot",
+    "reason": "An app Errored that collects a component's error still gets that component's contained report (client-delivery.md, app Errored; 17de8392df). Stock Solid reports nothing. The fallback HTML and the caught error stay equal."
+  }
+]

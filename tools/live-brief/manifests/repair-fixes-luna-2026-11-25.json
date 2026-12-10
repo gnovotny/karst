@@ -1,0 +1,31 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "After the refusal-fixes run of 2026-11-25, do four follow-up fixes turn its model misses into finished slots? The before arm is main before them (5fb7a6373), the after arm main with them (67a741083): the slot notice says to keep the printed repair; a diverged instance.update's refusal prints that update with the replace repair added; recipe refusals name the recipe parameter (relation, the created area, fields); an application_write short handle sent without base resolves when exactly one site at the basis has it, with a KST_SHORT_HANDLE_RESOLVED notice. Both arms run the default instruction set with one prompt. Descriptive: its main output is the fallback map per part for the two briefs. Read before the run, for the after arm against the before arm: each KST_TEMPLATE_INSTANCE_EDITED notice and whether the next instance.update kept the printed repair; each KST_TEMPLATE_INSTANCE_DIVERGED refusal and whether the next call resent the update with the repair, detached, or left the slot; each short handle sent without base and whether it resolved, refused listing sites, or refused asking for base, and whether the resolved site was the one the model read; recipe-written refusals and whether the next call changed the named parameter; refused application_write calls per trial; ok verdicts; the slot reads of the 2026-11-25 runs (aggregateColumns, filterPresets, the field add reaching the TaskArea forms). Guardrails, after against before: mean refusals per trial higher by 1.0 or more; 3 or more additional trials with a cancelled question; 3 or more additional failed or not-served renders; 3 or more additional failed journal rows; 3 or more fewer ok verdicts; 2 or more additional trials with no saved build write; 2 or more additional noCollection trials. Invalid trials are not counted and their blocks drop.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "before",
+      "ref": "5fb7a6373ed6a535f9335e12402e7e4fc1874ec5"
+    },
+    {
+      "id": "after",
+      "ref": "67a7410837bbf9abb0ecdbb4d8707e4917c83e1a"
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo"
+  ],
+  "repetitions": 3,
+  "orderSeed": 1125,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. The storage label and the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) are read per trial for the fallback map; refusals and the next call are read from each trial's journal."
+}

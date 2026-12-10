@@ -1,0 +1,59 @@
+import { GET } from "@solidjs/web/server-functions";
+import { create, find, update, remove } from "karst/db";
+
+export const listProjects = GET(async () => {
+  "use server";
+  const rows = await find({
+    collection: "project",
+    select: {
+      id: true,
+      name: true,
+      tasks: { select: { id: true, projectId: true, title: true, notes: true, priority: true, dueDate: true, done: true }, limit: null },
+    },
+    sort: [{ name: "asc" }],
+    limit: null,
+  });
+  return rows.map(project => ({
+    ...project,
+    tasks: project.tasks ?? [],
+    total: project.tasks?.length ?? 0,
+    done: project.tasks?.filter(task => task.done === true).length ?? 0,
+  }));
+});
+
+export async function addProject(name: string) {
+  "use server";
+  const value = name.trim();
+  if (!value) throw new Error("Enter a project name.");
+  return create({ collection: "project", data: { name: value }, select: { id: true } });
+}
+
+export async function renameProject(id: string, name: string) {
+  "use server";
+  const value = name.trim();
+  if (!value) throw new Error("Enter a project name.");
+  return update({ collection: "project", id, data: { name: value } });
+}
+
+export async function addTask(input: { projectId: string; title: string; notes: string; priority: "low" | "medium" | "high"; dueDate: string }) {
+  "use server";
+  const title = input.title.trim();
+  if (!title) throw new Error("Enter a task title.");
+  return create({ collection: "task", data: { projectId: input.projectId, title, notes: input.notes, priority: input.priority, dueDate: input.dueDate } });
+}
+
+export async function updateTask(input: { id: string; title?: string; notes?: string; priority?: "low" | "medium" | "high"; dueDate?: string; done?: boolean }) {
+  "use server";
+  return update({ collection: "task", id: input.id, data: {
+    title: input.title === undefined ? undefined : input.title.trim(),
+    notes: input.notes,
+    priority: input.priority,
+    dueDate: input.dueDate,
+    done: input.done,
+  } });
+}
+
+export async function removeTask(id: string) {
+  "use server";
+  return remove({ collection: "task", id });
+}

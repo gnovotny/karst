@@ -1,0 +1,103 @@
+import "./App.css";
+import { createMemo, createSignal, Errored, For, Loading, Show } from "solid-js";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { withLiveRefresh } from "karst/reactive-data";
+import { adjustStock, changeOrder, createOrder, editDraft, listInventory, saveCustomer, saveProduct } from "./operations";
+
+const inventory = withLiveRefresh(query(listInventory, "inventory"));
+export const saveProductAction = action(saveProduct);
+export const saveCustomerAction = action(saveCustomer);
+export const adjustStockAction = action(adjustStock);
+export const createOrderAction = action(createOrder);
+export const editDraftAction = action(editDraft);
+export const changeOrderAction = action(changeOrder);
+
+export default function App() {
+  const data = createMemo(() => inventory());
+  const runProduct = useAction(saveProductAction);
+  const runCustomer = useAction(saveCustomerAction);
+  const runAdjust = useAction(adjustStockAction);
+  const runCreateOrder = useAction(createOrderAction);
+  const runChangeOrder = useAction(changeOrderAction);
+  const [sku, setSku] = createSignal("");
+  const [name, setName] = createSignal("");
+  const [category, setCategory] = createSignal("");
+  const [price, setPrice] = createSignal("0");
+  const [stock, setStock] = createSignal("0");
+  const [customerName, setCustomerName] = createSignal("");
+  const [email, setEmail] = createSignal("");
+  const [customerId, setCustomerId] = createSignal("");
+  const [productId, setProductId] = createSignal("");
+  const [quantity, setQuantity] = createSignal("1");
+  const [search, setSearch] = createSignal("");
+  const [statusFilter, setStatusFilter] = createSignal("all");
+  const [adjustment, setAdjustment] = createSignal("1");
+  const [reason, setReason] = createSignal("");
+  const [message, setMessage] = createSignal("");
+  async function perform(task: () => Promise<unknown>, success: string) {
+    try { await task(); setMessage(success); } catch (error) { setMessage(error instanceof Error ? error.message : "Change failed."); }
+  }
+  return <main class="mx-auto max-w-7xl space-y-8 p-6">
+    <header><h1 class="text-3xl font-bold">Stockroom</h1><p class="text-muted-foreground">Inventory and order management</p></header>
+    <p role="status" class="rounded bg-muted p-3">{message()}</p>
+    <Errored fallback={<p role="alert">Saved inventory could not be loaded.</p>}>
+      <Loading fallback={<p>Loading saved inventory…</p>}>
+        <section class="grid gap-4 md:grid-cols-3">
+          <article class="rounded-lg border p-4"><h2 class="font-semibold">Products</h2><p>{data().products.length} items</p></article>
+          <article class="rounded-lg border p-4"><h2 class="font-semibold">Customers</h2><p>{data().customers.length} customers</p></article>
+          <article class="rounded-lg border p-4"><h2 class="font-semibold">Orders</h2><For each={["draft", "confirmed", "fulfilled", "cancelled"]}>{status => <p>{status}: {data().orders.filter(order => order.status === status).length}</p>}</For></article>
+        </section>
+        <section class="grid gap-6 lg:grid-cols-2">
+          <form class="space-y-2 rounded-lg border p-4" onSubmit={event => { event.preventDefault(); void perform(() => runProduct({ sku: sku(), name: name(), category: category(), unitPrice: Number(price()), stock: Number(stock()) }), "Product saved."); }}>
+            <h2 class="text-xl font-semibold">Add product</h2>
+            <input class="w-full rounded border p-2" placeholder="Unique SKU" value={sku()} onInput={e => setSku(e.currentTarget.value)} required />
+            <input class="w-full rounded border p-2" placeholder="Product name" value={name()} onInput={e => setName(e.currentTarget.value)} required />
+            <input class="w-full rounded border p-2" placeholder="Category" value={category()} onInput={e => setCategory(e.currentTarget.value)} required />
+            <input class="w-full rounded border p-2" type="number" min="0" step="0.01" aria-label="Unit price" value={price()} onInput={e => setPrice(e.currentTarget.value)} />
+            <input class="w-full rounded border p-2" type="number" min="0" aria-label="Initial stock" value={stock()} onInput={e => setStock(e.currentTarget.value)} />
+            <button class="rounded bg-primary px-4 py-2 text-primary-foreground">Save product</button>
+          </form>
+          <form class="space-y-2 rounded-lg border p-4" onSubmit={event => { event.preventDefault(); void perform(() => runCustomer({ name: customerName(), email: email() }), "Customer saved."); }}>
+            <h2 class="text-xl font-semibold">Add customer</h2>
+            <input class="w-full rounded border p-2" placeholder="Customer name" value={customerName()} onInput={e => setCustomerName(e.currentTarget.value)} required />
+            <input class="w-full rounded border p-2" type="email" placeholder="Email" value={email()} onInput={e => setEmail(e.currentTarget.value)} required />
+            <button class="rounded bg-primary px-4 py-2 text-primary-foreground">Save customer</button>
+          </form>
+        </section>
+        <section class="space-y-3 rounded-lg border p-4">
+          <h2 class="text-xl font-semibold">Inventory</h2>
+          <input class="rounded border p-2" placeholder="Search SKU, product, or category" value={search()} onInput={e => setSearch(e.currentTarget.value)} />
+          <div class="grid gap-2 md:grid-cols-2"><For each={data().products.filter(product => `${product.sku} ${product.name} ${product.category}`.toLowerCase().includes(search().toLowerCase()))}>{product => <div class="rounded bg-muted p-3"><strong>{product.name}</strong> · {product.sku} · {product.category}<p>${Number(product.unitPrice).toFixed(2)} · Stock: {product.stock}</p>{Number(product.stock) <= 5 && <p class="font-semibold text-warning-foreground">Low stock</p>}</div>}</For></div>
+          <form class="flex flex-wrap gap-2" onSubmit={event => { event.preventDefault(); void perform(() => runAdjust(productId(), Number(adjustment()), reason()), "Stock adjusted."); }}>
+            <select class="rounded border p-2" value={productId()} onChange={e => setProductId(e.currentTarget.value)}><option value="">Select product</option><For each={data().products}>{p => <option value={p.id}>{p.name} ({p.stock})</option>}</For></select>
+            <input class="w-24 rounded border p-2" type="number" value={adjustment()} onInput={e => setAdjustment(e.currentTarget.value)} />
+            <input class="rounded border p-2" placeholder="Adjustment reason" value={reason()} onInput={e => setReason(e.currentTarget.value)} required />
+            <button class="rounded border px-3 py-2">Adjust stock</button>
+          </form>
+        </section>
+        <section class="space-y-3 rounded-lg border p-4">
+          <h2 class="text-xl font-semibold">New draft order</h2>
+          <div class="flex flex-wrap gap-2">
+            <select class="rounded border p-2" value={customerId()} onChange={e => setCustomerId(e.currentTarget.value)}><option value="">Customer</option><For each={data().customers}>{c => <option value={c.id}>{c.name}</option>}</For></select>
+            <select class="rounded border p-2" value={productId()} onChange={e => setProductId(e.currentTarget.value)}><option value="">Product</option><For each={data().products}>{p => <option value={p.id}>{p.name} · ${Number(p.unitPrice).toFixed(2)}</option>}</For></select>
+            <input class="w-20 rounded border p-2" type="number" min="1" value={quantity()} onInput={e => setQuantity(e.currentTarget.value)} />
+            <button class="rounded bg-primary px-3 py-2 text-primary-foreground" onClick={() => void perform(() => runCreateOrder(customerId(), [{ productId: productId(), quantity: Number(quantity()) }]), "Draft order created.")}>Create draft</button>
+          </div><p class="text-sm text-muted-foreground">Create one or more drafts; each draft captures the current unit price.</p>
+        </section>
+        <section class="space-y-3 rounded-lg border p-4">
+          <h2 class="text-xl font-semibold">Orders</h2>
+          <div class="flex gap-2"><input class="rounded border p-2" placeholder="Search orders" value={search()} onInput={e => setSearch(e.currentTarget.value)} /><select class="rounded border p-2" value={statusFilter()} onChange={e => setStatusFilter(e.currentTarget.value)}><option value="all">All statuses</option><For each={["draft", "confirmed", "fulfilled", "cancelled"]}>{s => <option value={s}>{s}</option>}</For></select></div>
+          <For each={data().orders.filter(order => (statusFilter() === "all" || order.status === statusFilter()) && (order.id.toLowerCase().includes(search().toLowerCase()) || (data().customers.find(c => c.id === order.customerId)?.name ?? "").toLowerCase().includes(search().toLowerCase())))}>{order => {
+            const lines = data().lines.filter(line => line.orderId === order.id);
+            const total = lines.reduce((sum, line) => sum + Number(line.unitPrice) * Number(line.quantity), 0);
+            const customer = data().customers.find(c => c.id === order.customerId);
+            return <article class="space-y-2 rounded bg-muted p-3"><h3 class="font-semibold">Order {order.id} · {customer?.name ?? "Customer"} · {order.status}</h3><For each={lines}>{line => <p>{line.productName} × {line.quantity} · ${Number(line.unitPrice).toFixed(2)} each = ${(Number(line.unitPrice) * Number(line.quantity)).toFixed(2)}</p>}</For><p class="font-semibold">Total: ${total.toFixed(2)}</p><div class="flex gap-2"><Show when={order.status === "draft"}><button class="rounded border px-3 py-1" onClick={() => void perform(() => runChangeOrder(order.id, "confirmed"), "Order confirmed; stock reserved.")}>Confirm</button><button class="rounded border px-3 py-1" onClick={() => void perform(() => runChangeOrder(order.id, "cancelled"), "Draft cancelled.")}>Cancel</button></Show><Show when={order.status === "confirmed"}><button class="rounded border px-3 py-1" onClick={() => void perform(() => runChangeOrder(order.id, "fulfilled"), "Order fulfilled.")}>Fulfill</button><button class="rounded border px-3 py-1" onClick={() => void perform(() => runChangeOrder(order.id, "cancelled"), "Order cancelled and stock restored.")}>Cancel and restore stock</button></Show></div></article>;
+          }}</For>
+        </section>
+        <section class="rounded-lg border p-4"><h2 class="text-xl font-semibold">Stock adjustment history</h2><For each={data().history}>{entry => <p>{(entry.delta ?? 0) > 0 ? "+" : ""}{entry.delta} · {data().products.find(p => p.id === entry.productId)?.name ?? "Product"} · {entry.reason}</p>}</For></section>
+      </Loading>
+    </Errored>
+  </main>;
+}
+
+export const routes = defineRoutes([{ path: "/", component: App }]);

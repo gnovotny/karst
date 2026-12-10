@@ -1,0 +1,106 @@
+packages:
+  - packages/*
+  - tools/storybook
+ignoreWorkspaceCycles: true
+allowBuilds:
+  "@google/genai": false
+  # just-bash optional native compressors for tar; unused by the agent bash runner.
+  "@mongodb-js/zstd": false
+  bufferutil: true
+  esbuild: true
+  node-liblzma: false
+  pnpm: true
+  protobufjs: true
+  utf-8-validate: true
+# The Solid family Karst builds with and scaffolds into projects. This catalog is the only
+# place these versions are written: workspace manifests use `catalog:solid`, and
+# `node scripts/solid-kernel-vendor.mjs sync` derives every other copy. Upgrade: docs/guides/solid-upgrade.md.
+catalogs:
+  solid:
+    "@kobalte/core": 2.1.0
+    "@lucide/solid": 1.75.0
+    "@solid-primitives/props": 4.0.0
+    "@solid-primitives/refs": 3.0.0
+    "@solid-primitives/transition-group": 2.0.0
+    "@solidjs/babel-plugin": 2.0.4
+    "@solidjs/compiler": 2.0.4
+    "@solidjs/meta": 2.0.0
+    "@solidjs/router": 2.0.1
+    "@solidjs/signals": 2.0.5
+    "@solidjs/vite-plugin": 3.0.1
+    "@solidjs/web": 2.0.5
+    solid-js: 2.0.5
+  # DM Sans, the catalog theme's `--font-sans` face: the shell build and Storybook take one version (D46).
+  font:
+    "@fontsource-variable/dm-sans": 5.3.0
+minimumReleaseAgeExclude:
+  # Catalog members move only by an explicit catalog edit; exclude them by name, not version.
+  - "@kobalte/core"
+  - "@lucide/solid"
+  - "@solid-primitives/*"
+  - "@solidjs/*"
+  - solid-js
+  # The Solid ecosystem outside the catalog takes its latest release too (HUMAN 2026-11-18).
+  - filesystem-routing
+  - seroval
+  - seroval-plugins
+# Fail installs when no version meets the release-age cutoff instead of adding it to the excludes.
+minimumReleaseAgeStrict: true
+dedupePeerDependents: false
+# The root devDependencies `typebox` and `typescript` exist for drizzle-orm's optional peers (and
+# valibot's): every importer resolves them from the root, so drizzle-orm loads as one module copy.
+# tools/storybook: pnpm auto-installs required peers. storybook-solidjs-vite peers on the Solid 1
+# `vite-plugin-solid`; tools/storybook supplies `@solidjs/vite-plugin` instead
+# (tools/storybook/vite.config.ts). Storybook's own React peers are satisfied by the React its
+# manager bundle carries; an installed React would become the optional React peer of catalog packages.
+packageExtensions:
+  "@storybook/icons@2.2.0":
+    peerDependenciesMeta:
+      react:
+        optional: true
+  use-sync-external-store@1.7.0:
+    peerDependenciesMeta:
+      react:
+        optional: true
+  storybook-solidjs-vite@10.7.4:
+    peerDependenciesMeta:
+      vite-plugin-solid:
+        optional: true
+overrides:
+  "drizzle-orm>@electric-sql/pglite": "-"
+  # Keep the private release builder's stock Solid input on the catalog family.
+  "solid-js>@solidjs/signals": "catalog:solid"
+  # Created projects pin PGlite's ws edge to 8.22.0 (create-templates.ts); the browser payload's
+  # locks resolve from this lockfile, so the workspace resolves that one ws.
+  ws: 8.22.0
+  # One vite for every edge, peers included: filesystem-routing's vite peer otherwise keeps an older
+  # resolution after a manifest bump. Move it with the manifest pins and create-templates.ts.
+  vite: 8.1.7
+  # One TypeScript: just-bash's `typescript` dependency exists to fill run's optional peer, whose
+  # type stripping falls back to `ts.transpileModule` (run/dist/utils/source-cache.js). Holding it
+  # on the workspace's 6.0.3 gives run the patched compiler (patches/typescript@6.0.3.patch).
+  "just-bash>typescript": 6.0.3
+  # Advisory fixes under exact or tilde pins in their parents (2026-11-22): just-bash 3.6.1 pins
+  # guarded-fetch 0.1.3, which pins undici 7.29.0; dev-only verdaccio 6.10.1 (loopback release proof)
+  # pins compression, @verdaccio/hooks pins handlebars, @verdaccio/config pins js-yaml, and its
+  # express 4 takes qs ~6.15. Drop each when its parent ships the fixed version.
+  "guarded-fetch>undici": 7.30.2
+  "verdaccio>compression": 1.8.2
+  "@verdaccio/hooks>handlebars": 4.7.10
+  "@verdaccio/config>js-yaml": 5.4.1
+  "express@4>qs": 6.16.2
+  # Not overridden: @verdaccio/core 8.x pins minimatch 10.2.6 (GHSA-g3hv-75wg-m249). minimatch 11 drops
+  # the `makeRe` verdaccio matches package rules with, so every request fails; the advisory needs an
+  # attacker-controlled glob, and verdaccio's globs come from its own config.
+  # Kobalte 2.1.0 and @kobalte/utils 2.0.0 pin @solid-primitives/utils 7.0.1 exactly; the stable
+  # primitives' ^7.0.0 and ^7.0.1 edges would float to a later 7.x, and a release closure holding both
+  # fails assembly (KST_RELEASE_PIN_CONFLICT). Move it with Kobalte's pin.
+  "@solid-primitives/utils": 7.0.1
+patchedDependencies:
+  "@earendil-works/pi-agent-core@1.7.0": patches/@earendil-works__pi-agent-core@1.7.0.patch
+  "@kobalte/core@2.1.0": patches/@kobalte__core@2.1.0.patch
+  "@solidjs/router@2.0.1": patches/@solidjs__router@2.0.1.patch
+  "@solidjs/web@2.0.5": patches/@solidjs__web@2.0.5.patch
+  buffer@6.0.3: patches/buffer@6.0.3.patch
+  solid-js@2.0.5: patches/solid-js@2.0.5.patch
+  typescript@6.0.3: patches/typescript@6.0.3.patch

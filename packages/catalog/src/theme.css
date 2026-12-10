@@ -1,0 +1,518 @@
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-kb-theme=dark], [data-kb-theme=dark] *));
+
+:root {
+  color-scheme: light;
+  /* The app's default light/dark mode; a project's own `:root` declaration replaces it. */
+  --karst-color-mode: system;
+  /* The app's catalog theme, which Helm follows; a catalog theme file's `:root` replaces it. */
+  --karst-theme: default;
+
+  --background: oklch(0.965 0.003 264);
+  --foreground: oklch(0.205 0.004 264);
+  --card: oklch(0.997 0.001 264);
+  --card-foreground: oklch(0.205 0.004 264);
+  --popover: oklch(0.988 0.002 264);
+  --popover-foreground: oklch(0.205 0.004 264);
+  --primary: oklch(0.24 0.008 264);
+  --primary-foreground: oklch(0.99 0.002 264);
+  --secondary: oklch(0.95 0.005 264);
+  --secondary-foreground: oklch(0.205 0.004 264);
+  --muted: oklch(0.95 0.005 264);
+  --muted-foreground: oklch(0.52 0.012 264);
+  --accent: oklch(0.205 0.004 264 / 0.055);
+  --accent-foreground: oklch(0.205 0.004 264);
+  --destructive: oklch(0.52 0.195 29.5);
+  --destructive-foreground: oklch(0.99 0.002 264);
+
+  --info: oklch(0.95 0.024 244);
+  --info-foreground: oklch(0.505 0.17 252);
+  --success: oklch(0.95 0.024 157);
+  --success-foreground: oklch(0.5 0.12 149);
+  --warning: oklch(0.955 0.034 79);
+  --warning-foreground: oklch(0.505 0.12 54);
+  --error: oklch(0.945 0.024 17);
+  --error-foreground: oklch(0.52 0.195 29.5);
+
+  --tag-blue: oklch(0.93 0.034 255);
+  --tag-blue-foreground: oklch(0.4 0.13 255);
+  --tag-green: oklch(0.93 0.06 150);
+  --tag-green-foreground: oklch(0.4 0.11 150);
+  --tag-amber: oklch(0.93 0.06 80);
+  --tag-amber-foreground: oklch(0.4 0.082 80);
+  --tag-purple: oklch(0.93 0.04 305);
+  --tag-purple-foreground: oklch(0.4 0.15 305);
+  --tag-teal: oklch(0.93 0.06 190);
+  --tag-teal-foreground: oklch(0.4 0.068 190);
+  --tag-orange: oklch(0.93 0.038 50);
+  --tag-orange-foreground: oklch(0.4 0.104 50);
+  --tag-pink: oklch(0.93 0.038 355);
+  --tag-pink-foreground: oklch(0.4 0.15 355);
+  --tag-red: oklch(0.93 0.034 25);
+  --tag-red-foreground: oklch(0.4 0.15 25);
+  --tag-gray: oklch(0.93 0.006 260);
+  --tag-gray-foreground: oklch(0.4 0.015 260);
+
+  --border: oklch(0.205 0.004 264 / 0.08);
+  --input: oklch(0.922 0.004 264);
+  --ring: oklch(0.52 0.012 264);
+
+  --sidebar: oklch(0.965 0.003 264);
+  --sidebar-foreground: oklch(0.205 0.004 264);
+  --sidebar-primary: oklch(0.24 0.008 264);
+  --sidebar-primary-foreground: oklch(0.99 0.002 264);
+  --sidebar-accent: oklch(0.205 0.004 264 / 0.055);
+  --sidebar-accent-foreground: oklch(0.205 0.004 264);
+  --sidebar-border: oklch(0.205 0.004 264 / 0.08);
+  --sidebar-ring: oklch(0.52 0.012 264);
+
+  /* The Tailwind shadow scale, as variables a catalog theme overrides (mapped below). */
+  --shadow-2xs: 0 1px rgb(0 0 0 / 0.05);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+
+.dark,
+[data-kb-theme="dark"] {
+  color-scheme: dark;
+
+  --background: oklch(0.212 0.003 264);
+  --foreground: oklch(0.99 0.002 264);
+  --card: oklch(0.243 0.004 264);
+  --card-foreground: oklch(0.99 0.002 264);
+  --popover: oklch(0.256 0.004 264);
+  --popover-foreground: oklch(0.99 0.002 264);
+  --primary: oklch(0.945 0.003 264);
+  --primary-foreground: oklch(0.205 0.004 264);
+  --secondary: oklch(0.292 0.005 264);
+  --secondary-foreground: oklch(0.99 0.002 264);
+  --muted: oklch(0.256 0.004 264);
+  --muted-foreground: oklch(0.69 0.006 264);
+  --accent: oklch(0.99 0.002 264 / 0.065);
+  --accent-foreground: oklch(0.99 0.002 264);
+  --destructive: oklch(0.705 0.185 24);
+  --destructive-foreground: oklch(0.205 0.004 264);
+
+  --info: oklch(0.29 0.042 245);
+  --info-foreground: oklch(0.71 0.16 248);
+  --success: oklch(0.3 0.034 155);
+  --success-foreground: oklch(0.765 0.17 149);
+  --warning: oklch(0.305 0.036 75);
+  --warning-foreground: oklch(0.775 0.165 64);
+  --error: oklch(0.295 0.048 20);
+  --error-foreground: oklch(0.705 0.185 24);
+
+  --tag-blue: oklch(0.3 0.07 255);
+  --tag-blue-foreground: oklch(0.87 0.064 255);
+  --tag-green: oklch(0.3 0.07 150);
+  --tag-green-foreground: oklch(0.87 0.12 150);
+  --tag-amber: oklch(0.3 0.062 80);
+  --tag-amber-foreground: oklch(0.87 0.12 80);
+  --tag-purple: oklch(0.3 0.07 305);
+  --tag-purple-foreground: oklch(0.87 0.078 305);
+  --tag-teal: oklch(0.3 0.05 190);
+  --tag-teal-foreground: oklch(0.87 0.12 190);
+  --tag-orange: oklch(0.3 0.07 50);
+  --tag-orange-foreground: oklch(0.87 0.076 50);
+  --tag-pink: oklch(0.3 0.07 355);
+  --tag-pink-foreground: oklch(0.87 0.078 355);
+  --tag-red: oklch(0.3 0.07 25);
+  --tag-red-foreground: oklch(0.87 0.068 25);
+  --tag-gray: oklch(0.3 0.007 260);
+  --tag-gray-foreground: oklch(0.87 0.012 260);
+
+  --border: oklch(0.99 0.002 264 / 0.04);
+  --input: oklch(0.282 0.004 264);
+  --ring: oklch(0.69 0.006 264);
+
+  --sidebar: oklch(0.212 0.003 264);
+  --sidebar-foreground: oklch(0.99 0.002 264);
+  --sidebar-primary: oklch(0.945 0.003 264);
+  --sidebar-primary-foreground: oklch(0.205 0.004 264);
+  --sidebar-accent: oklch(0.99 0.002 264 / 0.065);
+  --sidebar-accent-foreground: oklch(0.99 0.002 264);
+  --sidebar-border: oklch(0.99 0.002 264 / 0.04);
+  --sidebar-ring: oklch(0.69 0.006 264);
+}
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+
+  --color-tag-blue: var(--tag-blue);
+  --color-tag-blue-foreground: var(--tag-blue-foreground);
+  --color-tag-green: var(--tag-green);
+  --color-tag-green-foreground: var(--tag-green-foreground);
+  --color-tag-amber: var(--tag-amber);
+  --color-tag-amber-foreground: var(--tag-amber-foreground);
+  --color-tag-purple: var(--tag-purple);
+  --color-tag-purple-foreground: var(--tag-purple-foreground);
+  --color-tag-teal: var(--tag-teal);
+  --color-tag-teal-foreground: var(--tag-teal-foreground);
+  --color-tag-orange: var(--tag-orange);
+  --color-tag-orange-foreground: var(--tag-orange-foreground);
+  --color-tag-pink: var(--tag-pink);
+  --color-tag-pink-foreground: var(--tag-pink-foreground);
+  --color-tag-red: var(--tag-red);
+  --color-tag-red-foreground: var(--tag-red-foreground);
+  --color-tag-gray: var(--tag-gray);
+  --color-tag-gray-foreground: var(--tag-gray-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius: 0.5rem;
+  --radius-xs: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+
+  /* DM Sans: every Karst project page serves its faces as shell assets. */
+  --font-sans:
+    "DM Sans Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+
+  --ease-out: cubic-bezier(0.25, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.2, 1);
+
+  /* Kobalte's collapsible: tw-animate's `collapsible-*` read only Radix and Bits variables. */
+  --animate-kb-collapsible-down: kb-collapsible-down 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+  --animate-kb-collapsible-up: kb-collapsible-up 0.2s cubic-bezier(0.25, 1, 0.3, 1) forwards;
+
+  /* Loading placeholders: a 360 ms grace, then a 150 ms fade. */
+  --animate-loading-in: loading-in 150ms cubic-bezier(0.25, 1, 0.3, 1) 360ms both;
+
+  /* List entry: a fade and a 4 px rise over 160 ms, 30 ms apart by --list-index (list-entry.ts). */
+  --animate-list-in: list-in 160ms cubic-bezier(0.25, 1, 0.3, 1) calc(var(--list-index, 0) * 30ms)
+    both;
+  /* The same entry without the rise, for table rows inside a scrolling frame. */
+  --animate-list-fade: loading-in 160ms cubic-bezier(0.25, 1, 0.3, 1)
+    calc(var(--list-index, 0) * 30ms) both;
+
+  @keyframes list-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes loading-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* A form step change (InputForm, RecordForm, SignInForm): the heading slides 12 px and the body
+     18 px a moment later, both out of a blur, over 260 ms. */
+  --animate-step-heading-forward: step-heading-forward 260ms cubic-bezier(0.25, 1, 0.3, 1) both;
+  --animate-step-heading-back: step-heading-back 260ms cubic-bezier(0.25, 1, 0.3, 1) both;
+  --animate-step-body-forward: step-body-forward 260ms cubic-bezier(0.25, 1, 0.3, 1) 40ms both;
+  --animate-step-body-back: step-body-back 260ms cubic-bezier(0.25, 1, 0.3, 1) 40ms both;
+
+  @keyframes step-heading-forward {
+    from {
+      filter: blur(3px);
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
+
+  @keyframes step-heading-back {
+    from {
+      filter: blur(3px);
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+
+  @keyframes step-body-forward {
+    from {
+      filter: blur(5px);
+      opacity: 0;
+      transform: translateX(18px) scale(0.98);
+    }
+  }
+
+  @keyframes step-body-back {
+    from {
+      filter: blur(5px);
+      opacity: 0;
+      transform: translateX(-18px) scale(0.98);
+    }
+  }
+
+  @keyframes kb-collapsible-down {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+
+    to {
+      height: var(--kb-collapsible-content-height);
+      opacity: 1;
+    }
+  }
+
+  @keyframes kb-collapsible-up {
+    from {
+      height: var(--kb-collapsible-content-height);
+      opacity: 1;
+    }
+
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+
+    to {
+      height: var(--kb-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--kb-accordion-content-height);
+    }
+
+    to {
+      height: 0;
+    }
+  }
+
+  /* The trailing dots of ShimmerText brighten in turn, 200 ms apart; its light is the `shimmer` utility. */
+  --animate-shimmer-dot: shimmer-dot 1.2s infinite;
+
+  /* The `tw-shimmer` keyframes of shadcn (packages/shadcn/src/tailwind.css, MIT), for `shimmer`. */
+  @keyframes tw-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  @keyframes shimmer-dot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.2;
+    }
+
+    40% {
+      opacity: 1;
+    }
+  }
+}
+
+@utility h-dvh {
+  /*
+   * Full-height layouts end above the Helm dock where it rests on the bottom edge of the page,
+   * collapsed or minimized (`--host-helm-dock-rest`, which Helm sets on `<html>`; unset without a
+   * shown dock), so a composer or button row at the bottom of an `h-dvh` page stays reachable
+   * without scrolling. The open card comes and goes, so it does not count. These replace the
+   * Tailwind utilities of the same names: Tailwind emits a stylesheet `@utility` after its built-in
+   * one, so it wins under every variant. `h-screen`, `min-h-screen`, `h-svh` and `min-h-svh` take
+   * the `dvh` form too. Sidebar uses them for the main content and the gap beside its panel; its
+   * panel is the raw viewport height and pads its content by the rest height instead, so its
+   * background reaches the bottom of the page.
+   */
+  height: calc(100dvh - var(--host-helm-dock-rest, 0px));
+}
+
+@utility h-screen {
+  height: calc(100dvh - var(--host-helm-dock-rest, 0px));
+}
+
+@utility min-h-dvh {
+  min-height: calc(100dvh - var(--host-helm-dock-rest, 0px));
+}
+
+@utility min-h-screen {
+  min-height: calc(100dvh - var(--host-helm-dock-rest, 0px));
+}
+
+@utility max-h-dvh {
+  max-height: calc(100dvh - var(--host-helm-dock-rest, 0px));
+}
+
+@utility h-svh {
+  height: calc(100dvh - var(--host-helm-dock-rest, 0px));
+}
+
+@utility min-h-svh {
+  min-height: calc(100dvh - var(--host-helm-dock-rest, 0px));
+}
+
+@utility shimmer {
+  /*
+   * The `shimmer` utility of shadcn (packages/shadcn/src/tailwind.css, MIT) with its defaults
+   * inlined: its option utilities and their override variables are not ported. The text is
+   * painted with `background-clip: text`, and one animation moves a highlight gradient across it.
+   * The text itself never moves, so the light cannot slide off the letters it lights. Its dark
+   * rule is dropped: it brightens the highlight toward white, which our near-white foreground
+   * text already is, so the sweep vanished. Both themes fade the text toward the background.
+   */
+  --_spread: calc(3ch + 40px);
+  --_base: currentColor;
+  --_highlight: oklch(from currentColor l c h / calc(alpha * 0.2));
+
+  background-image: linear-gradient(
+    110deg,
+    var(--_base) calc(50% - var(--_spread)),
+    color-mix(in oklch, var(--_highlight), var(--_base) 50%) calc(50% - var(--_spread) * 0.5),
+    var(--_highlight) 50%,
+    color-mix(in oklch, var(--_highlight), var(--_base) 50%) calc(50% + var(--_spread) * 0.5),
+    var(--_base) calc(50% + var(--_spread))
+  );
+  background-repeat: no-repeat;
+  background-size: calc(200% + var(--_spread) * 2) 100%;
+  background-position: 0 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: tw-shimmer 2s linear infinite;
+
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-direction: reverse;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+@theme inline reference {
+  /*
+   * `shadow-*` reads the variables of `:root`, so the shadow scale of a theme applies in both
+   * modes; a shadow colour (`shadow-black/45`) no longer recolours them. `reference`: Tailwind
+   * emits no `--shadow-*: var(--shadow-*)` of its own, which would refer to itself.
+   */
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+}
+
+@layer base {
+  /* Not inherited, so every scroller needs it; a layered or unlayered project rule still wins. */
+  * {
+    @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+  }
+
+  /*
+   * Chrome draws its own scrollbar, with arrow buttons, wherever `scrollbar-width` or
+   * `scrollbar-color` is set, and then ignores `::-webkit-scrollbar`. Where that pseudo-element
+   * exists (Chrome, Safari), reset both and draw a 6 px thumb without buttons; Firefox keeps the
+   * thin scrollbar above, which has none.
+   */
+  @supports selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    *::-webkit-scrollbar-track,
+    *::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: color-mix(in oklch, var(--color-muted-foreground) 45%, transparent);
+    }
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Plain elements get this; catalog primitives draw their own ring with focus-visible:outline-none. */
+  :focus-visible:not([tabindex="-1"]) {
+    outline: 1px solid var(--ring);
+  }
+
+  /* A near-zero duration, not none: code waiting on animationend or transitionend still gets it. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Highlighted code (CodeBlock, Markdown) carries both theme colors as variables. */
+  .shiki,
+  .shiki span {
+    color: var(--shiki-light);
+  }
+
+  .shiki:where(.dark *, [data-kb-theme="dark"] *),
+  .shiki:where(.dark *, [data-kb-theme="dark"] *) span {
+    color: var(--shiki-dark);
+  }
+}

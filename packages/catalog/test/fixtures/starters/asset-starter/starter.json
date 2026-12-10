@@ -1,0 +1,12 @@
+{
+  "title": "Asset starter",
+  "description": "A test starter with one package, one execution setting and one PNG.",
+  "dependencies": {
+    "p-limit": "7.3.2"
+  },
+  "configuration": {
+    "execution": {
+      "defaultExecutor": "esm"
+    }
+  }
+}

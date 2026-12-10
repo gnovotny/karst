@@ -1,0 +1,25 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-07",
+  "question": "On main with deferred tool groups, named shapes, the operations hint and the trimmed prompt, does one todo build load its deferred tools, avoid malformed calls and still pass?",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "main",
+      "ref": "5ef13ead258f5c6283d1e475418fb45fc59af089"
+    }
+  ],
+  "briefs": [
+    "todo"
+  ],
+  "repetitions": 1,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

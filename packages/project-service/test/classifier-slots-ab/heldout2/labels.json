@@ -1,0 +1,60 @@
+{
+ "format": "karst-classifier-slots-ab-labels-v1",
+ "facts": "dde1da8734c1ca9ec3003621beb2f1f995a9814282c5083c5a484ae010e6f287",
+ "cases": {
+  "a1-1": { "changes": [ { "keys": ["e6"], "actions": ["label"] } ] },
+  "a1-2": { "changes": [ { "keys": ["e137"], "actions": ["color"] } ], "note": "HUMAN 2026-11-22: the icon is the <IconUsers> use e137 in the Customers link, not the <svg> inside IconUsers" },
+  "a1-3": { "changes": [ { "keys": ["e54"], "actions": ["prop"], "settings": ["disabled true"] } ] },
+  "a1-4": { "changes": [ { "keys": ["col0"], "actions": ["fields"] } ] },
+  "a1-5": { "changes": [ { "keys": ["e104"], "actions": ["color"] } ], "note": "HUMAN 2026-11-22: one right reading, the total of order #1042 is the $250.00 TableCell e104" },
+  "a1-6": { "changes": [ { "keys": ["e13"], "actions": ["prop"], "settings": ["disabled false"] } ] },
+  "a1-7": { "changes": [ { "keys": ["e158"], "actions": ["remove"] } ] },
+  "a2-1": { "changes": [ { "keys": ["e69"], "actions": ["label"] }, { "keys": ["e76"], "actions": ["color"] } ] },
+  "a2-2": { "changes": [ { "keys": ["e130"], "actions": ["color"] }, { "keys": ["e160"], "actions": ["size"] } ], "note": "HUMAN 2026-11-22: the sidebar is SideNav's <aside> e130, not the <SideNav> element e3 that renders it (precedent h2-5)" },
+  "a2-3": { "changes": [ { "keys": ["e93"], "actions": ["color"], "alternatives": ["e94"] }, { "keys": ["e128"], "actions": ["prop"], "settings": ["disabled false"] } ], "note": "HUMAN 2026-11-22: the Status column header is the <TableHead> e93 or the sort <Button> e94 inside it; either is right" },
+  "a2-4": { "changes": [ { "keys": ["e34"], "actions": ["label"] }, { "keys": ["e54"], "actions": ["size"] } ] },
+  "a2-5": { "changes": [ { "keys": ["e121"], "actions": ["color"] }, { "keys": ["e80"], "actions": ["size"] } ] },
+  "a2-6": { "changes": [ { "keys": ["col0"], "actions": ["fields"] }, { "keys": ["e136"], "actions": ["color"] } ] },
+  "a2-7": { "changes": [ { "keys": ["e76"], "actions": ["prop"], "settings": ["variant \"outline\""] }, { "keys": ["e70"], "actions": ["size"] } ], "note": "outline is the Button's variant (precedent p-2)" },
+  "a2-8": { "changes": [ { "keys": ["e75"], "actions": ["prop"], "settings": ["variant \"ghost\""] }, { "keys": ["e69"], "actions": ["size"] } ], "note": "In the invite dialog singles out its Cancel e75 from the form's e53; ghost is the Button's variant" },
+  "a3-1": { "changes": [ { "keys": ["e134"], "actions": ["size"] }, { "keys": ["e136"], "actions": ["size"] }, { "keys": ["e138"], "actions": ["size"] } ] },
+  "a3-2": { "changes": [ { "keys": ["e80"], "actions": ["label"] }, { "keys": ["e128"], "actions": ["visibility"] }, { "keys": ["e129"], "actions": ["color"] } ] },
+  "a3-3": { "changes": [ { "keys": ["e115"], "actions": ["color"] }, { "keys": ["e101"], "actions": ["size"] }, { "keys": ["e96"], "actions": ["size"] } ], "note": "In the #1043 row singles out its Edit e115 from the other rows' and the team list's" },
+  "a3-4": {
+   "changes": [ { "keys": ["col0"], "actions": ["fields"] }, { "keys": ["i:kb5062ea4aa"], "actions": ["slot"] }, { "keys": ["e6"], "actions": ["color"] } ],
+   "note": "The count card's label is the CountCard instance's label slot (precedent mx-2)"
+  },
+  "a3-5": {
+   "changes": [ { "keys": ["e37"], "actions": ["prop"], "alternatives": ["e35"] }, { "keys": ["e51"], "actions": ["prop"], "settings": ["checked true"] }, { "keys": ["e54"], "actions": ["prop"], "settings": ["disabled true"] } ],
+   "note": "HUMAN 2026-11-22: the Phone field is its <TextFieldInput> e37 or its <TextField> root e35 (required), either is right; the newsletter checkbox is the plain <input> e51 (checked), not the <label> e50 around it"
+  },
+  "au-1": {
+   "changes": [ { "keys": ["e147"], "actions": ["remove"] } ],
+   "unsupported": true,
+   "note": "One row of the <For> loop's per-item root <li> is one TEAM entry, a data change; the item root cannot be removed, and removing the <For> e146 would remove every row"
+  },
+  "au-2": {
+   "changes": [ { "keys": ["e138"], "actions": ["label"] } ],
+   "unsupported": true,
+   "note": "The sidebar's Team link holds an icon beside its text, so its text cannot be set (precedent m5-9)"
+  },
+  "au-3": {
+   "changes": [ { "keys": ["e84"], "actions": ["prop"] } ],
+   "unsupported": true,
+   "note": "The table's rows are written out by hand: paging them is new code, and the Table e84 has no setting"
+  },
+  "au-4": {
+   "changes": [ { "keys": ["e87"], "actions": ["label"] } ],
+   "unsupported": true,
+   "note": "The Order header <TableHead> e87 holds its sort <Button> e88, whose text sits beside an icon: neither text can be set"
+  },
+  "a4-1": {
+   "changes": [ { "keys": ["e156"], "actions": ["size"] }, { "keys": ["e157"], "actions": ["size"] }, { "keys": ["e158"], "actions": ["size"] }, { "keys": ["e159"], "actions": ["size"] } ]
+  },
+  "as-1": { "changes": [ { "keys": ["e157", "e134"], "actions": ["size"] } ], "note": "HUMAN 2026-11-22: offer the Orders links of the top bar and the sidebar; offering the Orders tab e10 is allowed, not required" },
+  "as-2": { "changes": [ { "keys": ["e106", "e115", "e124", "e151"], "actions": ["visibility"] } ], "note": "Three order rows' Edit buttons and the team list's" },
+  "as-3": { "changes": [ { "keys": ["e29", "e43"], "actions": ["label"] } ], "note": "Two Name fields: the customer's and the shipping address's; the placeholder is the <TextFieldInput>'s" },
+  "as-4": { "changes": [ { "keys": ["e99", "e108", "e117"], "actions": ["color"] } ], "note": "HUMAN 2026-11-22: offer the three body rows; offering the header row e86 is allowed, not required" },
+  "as-5": { "changes": [ { "keys": ["e53", "e75"], "actions": ["color"] } ], "note": "The form's Cancel and the invite dialog's" }
+ }
+}

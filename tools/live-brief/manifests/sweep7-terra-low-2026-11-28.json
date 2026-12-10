@@ -1,0 +1,43 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-28",
+  "question": "Sweep7, terra low at main f36eb6422c520b6c21be90d52d99678aa0c65712, after the sweep6 follow-ups (dirty-draft home continuation, queued data changes, template-fill one-readings, readable URLs, URL filters, number decimals). [HUMAN 2026-11-28] regular sweep: luna medium on default and hand-written plus terra low on default, every brief, one repetition. Read ok next to the refused-write rate per arm and per brief against sweep5 and sweep6, refusals by code, KST_APPLICATION_WRITE_REWRITTEN and other notices and whether the model followed them. volunteer-rota's brief now seeds Sam Okafor on the front desk. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Descriptive, no thresholds.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6.1-terra",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "f36eb6422c520b6c21be90d52d99678aa0c65712"
+    }
+  ],
+  "briefs": [
+    "stargazing",
+    "bakery",
+    "editorial",
+    "todo",
+    "tracker",
+    "customers-orders",
+    "reading-list",
+    "reading-list-not-found",
+    "support-dashboard",
+    "class-booking",
+    "kanban",
+    "cafe-menu",
+    "volunteer-rota",
+    "plant-stock",
+    "recipe-box",
+    "tool-library",
+    "dog-walker",
+    "plant-watering"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1172,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

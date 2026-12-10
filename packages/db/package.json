@@ -1,0 +1,45 @@
+{
+  "name": "@karst/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./decoder": "./src/decoder.ts",
+    "./collection-runtime": "./src/collection-runtime.ts",
+    "./collection-access": "./src/collection-access.ts",
+    "./collection-dialect": "./src/collection-dialect.ts",
+    "./collection-dialect-pg": "./src/collection-dialect-pg.ts",
+    "./collection-dialect-sqlite": "./src/collection-dialect-sqlite.ts",
+    "./standalone-postgres": "./src/standalone-postgres.ts",
+    "./standalone-sqlite": "./src/standalone-sqlite.ts",
+    "./shape": "./src/shape/index.ts",
+    "./shape/prepare-insert": "./src/shape/prepare-insert.ts",
+    "./shape/validate": "./src/shape/validate.ts",
+    "./shape/misfits": "./src/shape/misfits.ts",
+    "./shape/renames": "./src/shape/renames.ts",
+    "./shape/drizzle-module": "./src/shape/drizzle-module.ts",
+    "./shape/generation": "./src/shape/generation.ts",
+    "./shape/standalone-files": "./src/shape/standalone-files.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/crypto": "workspace:*",
+    "@karst/nf-core": "workspace:*",
+    "@karst/nf-transform": "workspace:*",
+    "@typescript/typescript6": "6.0.1",
+    "drizzle-kit": "1.0.0-rc.5",
+    "drizzle-orm": "1.0.0-rc.5",
+    "pg": "8.22.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.13",
+    "@types/node": "24.13.2",
+    "@types/pg": "8.20.0"
+  }
+}

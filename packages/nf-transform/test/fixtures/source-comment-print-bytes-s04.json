@@ -1,0 +1,82 @@
+[
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x: T /* t */) { return x; };",
+    "text": "export const g = function <T>(x: T /* t */) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: number /* t */) { return x; };",
+    "text": "export const g = function (x: number /* t */) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: number /* t\n */) { return x; };",
+    "text": "export const g = function (x: number /* t\n */) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: number /* t */ ) { return x; };",
+    "text": "export const g = function (x: number /* t */) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: number /* t\n */ ) { return x; };",
+    "text": "export const g = function (x: number /* t\n */) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x: T /* t */ ) { return x; };",
+    "text": "export const g = function <T>(x: T /* t */) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x: T /* t\n */ ) { return x; };",
+    "text": "export const g = function <T>(x: T /* t\n */) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export interface T extends Foo</* note */ Bar> { x: string; }",
+    "text": "export interface T extends Foo</* note */ Bar> {\n    x: string;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "type T = number /* note */;",
+    "text": "type T = number /* note */;\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "type T = Foo<Bar> /* note */;",
+    "text": "type T = Foo<Bar> /* note */;\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function App(props: { t: string }) {\n  return <div title={/* note */ \"hi\"} aria-label={props.t /* label */} />;\n}\n",
+    "text": "export function App(props: { t: string }) {\n  return (\n    <div\n      title={/* note */ \"hi\"}\n      aria-label={props.t /* label */}\n    />\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export type P = {\n  id: string; // the id\n};\n",
+    "text": "export type P = { id: string; // the id\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export interface P {\n  id: string; // the id\n}\n",
+    "text": "export interface P {\n    id: string; // the id\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export type P = {\n  id: string; // the id\n  name: string;\n};\n",
+    "text": "export type P = { id: string; // the id\nname: string };\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export type P = { id: string; // the id\n};\nexport type Q = { id: string; // second id\n};\n",
+    "text": "export type P = { id: string; // the id\n};\nexport type Q = { id: string; // second id\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function f(x: number /* parameter note */) { return x; }",
+    "text": "function f(x: number /* parameter note */) {\n  return x;\n}\nexport {};\n"
+  }
+]

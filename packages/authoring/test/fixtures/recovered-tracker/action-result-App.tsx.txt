@@ -1,0 +1,141 @@
+import "./App.css";
+import { createMemo, createSignal, For, Loading, Errored, Show } from "solid-js";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { withLiveRefresh } from "karst/reactive-data";
+import { addProject, deleteTask, listProjects, listTasks, renameProject, saveTask, setTaskDone } from "./operations";
+
+const projects = withLiveRefresh(query(listProjects, "projects"));
+const tasks = withLiveRefresh(query(listTasks, "tasks"));
+const addProjectAction = action(addProject);
+const renameProjectAction = action(renameProject);
+const saveTaskAction = action(saveTask);
+const setDoneAction = action(setTaskDone);
+const deleteTaskAction = action(deleteTask);
+
+function Dashboard() {
+  const projectRows = createMemo(() => projects());
+  const taskRows = createMemo(() => tasks());
+  const runAddProject = useAction(addProjectAction);
+  const runRenameProject = useAction(renameProjectAction);
+  const runSaveTask = useAction(saveTaskAction);
+  const runSetDone = useAction(setDoneAction);
+  const runDeleteTask = useAction(deleteTaskAction);
+  const [projectName, setProjectName] = createSignal("");
+  const [selectedProject, setSelectedProject] = createSignal("");
+  const [status, setStatus] = createSignal("all");
+  const [search, setSearch] = createSignal("");
+  const [editingId, setEditingId] = createSignal("");
+  const [title, setTitle] = createSignal("");
+  const [notes, setNotes] = createSignal("");
+  const [priority, setPriority] = createSignal<"low" | "medium" | "high">("medium");
+  const [dueDate, setDueDate] = createSignal("");
+  const [message, setMessage] = createSignal("");
+
+  async function createProject() {
+    try {
+      const result = await runAddProject(projectName());
+      setProjectName("");
+      setSelectedProject(result.id);
+      setMessage("Project created.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save project."); }
+  }
+
+  async function renameSelected() {
+    const selected = projectRows().find(project => project.id === selectedProject());
+    if (!selected) return;
+    const next = window.prompt("Rename project", selected.name ?? "");
+    if (next === null) return;
+    try { await runRenameProject(selected.id, next); setMessage("Project renamed."); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not rename project."); }
+  }
+
+  function beginEdit(task: { id: string; projectId: string | null; title: string | null; notes: string | null; priority: "low" | "medium" | "high" | null; dueDate: Date | number | null }) {
+    setEditingId(task.id);
+    setSelectedProject(task.projectId ?? "");
+    setTitle(task.title ?? "");
+    setNotes(task.notes ?? "");
+    setPriority(task.priority ?? "medium");
+    setDueDate(task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 10) : "");
+  }
+
+  async function submitTask(event: SubmitEvent) {
+    event.preventDefault();
+    if (!selectedProject()) { setMessage("Choose a project first."); return; }
+    try {
+      await runSaveTask(editingId() || null, selectedProject(), title(), notes(), priority(), dueDate() ? new Date(`${dueDate()}T00:00:00`).getTime() : null);
+      setEditingId(""); setTitle(""); setNotes(""); setPriority("medium"); setDueDate("");
+      setMessage("Task saved.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save task."); }
+  }
+
+  return <main class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="bg-slate-950 text-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+        <div><p class="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-300">Workroom</p><h1 class="mt-1 text-2xl font-bold">Projects & tasks</h1></div>
+        <span class="rounded-full border border-slate-700 px-3 py-1 text-sm text-slate-300">Workspace</span>
+      </div>
+    </header>
+    <div class="mx-auto grid max-w-6xl gap-6 px-6 py-8 lg:grid-cols-[300px_1fr]">
+      <aside class="space-y-5">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-center justify-between"><h2 class="font-semibold">Projects</h2><span class="text-sm text-slate-500"><Loading fallback={<span>…</span>}>{projectRows().length}</Loading></span></div>
+          <form class="mt-4 flex gap-2" onSubmit={event => { event.preventDefault(); void createProject(); }}>
+            <input class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="New project" aria-label="New project name" value={projectName()} onInput={event => setProjectName(event.currentTarget.value)} />
+            <button class="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700">Add</button>
+          </form>
+          <div class="mt-4 space-y-2">
+            <button class="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100" classList={{ "bg-slate-100 font-semibold": selectedProject() === "" }} onClick={() => setSelectedProject("")}>All projects</button>
+            <Loading fallback={<p class="p-3 text-sm text-slate-500">Loading projects…</p>}>
+              <For each={projectRows()}>{project => {
+                const count = createMemo(() => taskRows().filter(task => task.projectId === project.id).length);
+                const completed = createMemo(() => taskRows().filter(task => task.projectId === project.id && task.done).length);
+                return <button class="w-full rounded-lg px-3 py-3 text-left hover:bg-slate-100" classList={{ "bg-cyan-50 ring-1 ring-cyan-200": selectedProject() === project.id }} onClick={() => setSelectedProject(project.id)}>
+                  <span class="flex items-center justify-between gap-2"><span class="truncate font-medium">{project.name}</span><span class="text-xs text-slate-500">{completed()}/{count()}</span></span>
+                  <span class="mt-2 block h-1.5 overflow-hidden rounded-full bg-slate-200"><span class="block h-full rounded-full bg-cyan-500" style={{ width: `${count() ? completed() / count() * 100 : 0}%` }} /></span>
+                </button>;
+              }}</For>
+            </Loading>
+          </div>
+          <button class="mt-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-40" disabled={!selectedProject()} onClick={() => void renameSelected()}>Rename selected project</button>
+        </section>
+        <section class="rounded-2xl bg-cyan-950 p-5 text-white"><p class="text-sm font-semibold">A clearer next step</p><p class="mt-2 text-sm leading-6 text-cyan-100">Keep plans organized, set priorities, and track progress project by project.</p></section>
+      </aside>
+      <section class="min-w-0 space-y-5">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-sm text-slate-500">Task board</p><h2 class="text-xl font-bold">{selectedProject() ? projectRows().find(project => project.id === selectedProject())?.name ?? "Project" : "All tasks"}</h2></div><p class="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600"><Loading fallback={<span>…</span>}>{taskRows().filter(task => !task.done).length} open</Loading></p></div>
+          <form class="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 md:grid-cols-2" onSubmit={submitTask}>
+            <input class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm md:col-span-2" placeholder="Task title" aria-label="Task title" value={title()} onInput={event => setTitle(event.currentTarget.value)} />
+            <textarea class="min-h-20 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm md:col-span-2" placeholder="Notes (optional)" aria-label="Task notes" value={notes()} onInput={event => setNotes(event.currentTarget.value)} />
+            <label class="text-xs font-medium text-slate-600">Project<select class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={selectedProject()} onChange={event => setSelectedProject(event.currentTarget.value)}><option value="">Choose project</option><For each={projectRows()}>{project => <option value={project.id}>{project.name}</option>}</For></select></label>
+            <div class="grid grid-cols-2 gap-3"><label class="text-xs font-medium text-slate-600">Priority<select class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={priority()} onChange={event => setPriority(event.currentTarget.value as "low" | "medium" | "high")}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label><label class="text-xs font-medium text-slate-600">Due date<input class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" type="date" value={dueDate()} onInput={event => setDueDate(event.currentTarget.value)} /></label></div>
+            <div class="flex items-center gap-3 md:col-span-2"><button class="rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-800">{editingId() ? "Save changes" : "Create task"}</button><Show when={editingId()}><button type="button" class="text-sm text-slate-600 underline" onClick={() => { setEditingId(""); setTitle(""); setNotes(""); }}>Cancel edit</button></Show></div>
+          </form>
+        </section>
+        <div class="flex flex-wrap gap-3">
+          <input class="min-w-48 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="Search tasks…" aria-label="Search tasks" value={search()} onInput={event => setSearch(event.currentTarget.value)} />
+          <select class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" aria-label="Filter by project" value={selectedProject()} onChange={event => setSelectedProject(event.currentTarget.value)}><option value="">Every project</option><For each={projectRows()}>{project => <option value={project.id}>{project.name}</option>}</For></select>
+          <select class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" aria-label="Filter by status" value={status()} onChange={event => setStatus(event.currentTarget.value)}><option value="all">All statuses</option><option value="open">Open</option><option value="done">Completed</option></select>
+        </div>
+        <Errored fallback={<p role="alert" class="rounded-xl bg-red-50 p-4 text-red-800">Tasks could not be loaded. Refresh to try again.</p>}>
+          <Loading fallback={<p class="rounded-xl bg-white p-8 text-center text-slate-500">Loading tasks…</p>}>
+            <div class="space-y-3">
+              <For each={taskRows().filter(task => (!selectedProject() || task.projectId === selectedProject()) && (status() === "all" || (status() === "done" ? task.done : !task.done)) && `${task.title ?? ""} ${task.notes ?? ""}`.toLowerCase().includes(search().toLowerCase()))}>{task => {
+                const project = createMemo(() => projectRows().find(item => item.id === task.projectId));
+                return <article class="flex gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                  <button class="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2" classList={{ "border-emerald-500 bg-emerald-500 text-white": task.done, "border-slate-300": !task.done }} aria-label={task.done ? "Reopen task" : "Complete task"} onClick={() => void runSetDone(task.id, !task.done)}>{task.done ? "✓" : ""}</button>
+                  <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h3 class="font-semibold" classList={{ "text-slate-400 line-through": task.done }}>{task.title ?? "Untitled task"}</h3><span class="rounded-full px-2 py-0.5 text-xs font-medium" classList={{ "bg-red-50 text-red-700": task.priority === "high", "bg-amber-50 text-amber-700": task.priority === "medium", "bg-slate-100 text-slate-600": task.priority === "low" }}>{task.priority ?? "medium"}</span></div><p class="mt-1 text-sm text-slate-500">{task.notes || "No notes"}</p><div class="mt-2 flex flex-wrap gap-3 text-xs text-slate-500"><span>{project()?.name ?? "Project"}</span><Show when={task.dueDate}><span>Due {new Date(task.dueDate as Date | number).toLocaleDateString()}</span></Show><span>{task.done ? "Completed" : "Open"}</span></div></div>
+                  <div class="flex shrink-0 flex-col gap-2"><button class="rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100" onClick={() => beginEdit(task)}>Edit</button><button class="rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50" onClick={() => { if (window.confirm("Delete this task?")) void runDeleteTask(task.id); }}>Delete</button></div>
+                </article>;
+              }}</For>
+              <Show when={taskRows().filter(task => (!selectedProject() || task.projectId === selectedProject()) && (status() === "all" || (status() === "done" ? task.done : !task.done)) && `${task.title ?? ""} ${task.notes ?? ""}`.toLowerCase().includes(search().toLowerCase())).length === 0}><div class="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center"><p class="font-semibold">No matching tasks</p><p class="mt-1 text-sm text-slate-500">Create a task or adjust your filters.</p></div></Show>
+            </div>
+          </Loading>
+        </Errored>
+        <p role="status" class="text-sm text-slate-600">{message()}</p>
+      </section>
+    </div>
+  </main>;
+}
+
+export const routes = defineRoutes([{ path: "/", component: Dashboard }]);
+export default Dashboard;

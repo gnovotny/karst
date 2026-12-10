@@ -1,0 +1,115 @@
+import "./App.css";
+import { createMemo, createOptimistic, createSignal, Errored, For, Loading } from "solid-js";
+import { action, createRouter, query, useAction } from "@solidjs/router";
+import { withLiveRefresh } from "karst/reactive-data";
+import { addTask, listTasks, removeTask, toggleTask } from "./operations";
+
+const tasks = withLiveRefresh(query(listTasks, "tasks"));
+export const add = action(addTask);
+export const toggle = action(toggleTask);
+export const remove = action(removeTask);
+
+function Tasks() {
+  const rows = createMemo(() => tasks());
+  const addTaskAction = useAction(add);
+  const toggleTaskAction = useAction(toggle);
+  const removeTaskAction = useAction(remove);
+  const [title, setTitle] = createSignal("");
+  const [busy, setBusy] = createOptimistic(false);
+  const [message, setMessage] = createSignal("");
+
+  async function submit() {
+    const value = title().trim();
+    if (!value || busy()) return;
+    setBusy(true);
+    try {
+      await addTaskAction(value);
+      setTitle("");
+      setMessage("Task added.");
+    } catch {
+      setMessage("Could not add task. Please try again.");
+    }
+  }
+
+  return (
+    <main class="min-h-screen bg-muted/40 px-4 py-12 text-foreground">
+      <section class="mx-auto max-w-xl rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+        <p class="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">Your day, in order</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight">Simple tasks</h1>
+        <form class="mt-6 flex gap-2" onSubmit={event => { event.preventDefault(); void submit(); }}>
+          <input
+            aria-label="New task"
+            class="min-w-0 flex-1 rounded-lg border border-input bg-background px-3 py-2 outline-none focus:ring-2 focus:ring-ring"
+            placeholder="What needs doing?"
+            value={title()}
+            disabled={busy()}
+            onInput={event => setTitle(event.currentTarget.value)}
+          />
+          <button class="rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50" disabled={busy() || !title().trim()}>
+            Add task
+          </button>
+        </form>
+        <p class="mt-2 min-h-5 text-sm text-muted-foreground" role="status">{busy() ? "Saving…" : message()}</p>
+        <Errored fallback={<p class="mt-6 rounded-lg bg-error p-4 text-error-foreground" role="alert">Tasks could not be loaded.</p>}>
+          <Loading fallback={<p class="mt-6 text-muted-foreground">Loading your tasks…</p>}>
+            <p class="mb-3 text-sm text-muted-foreground">{rows().filter(task => !task.done).length} remaining</p>
+            <ShowTasks
+              rows={rows()}
+              busy={busy()}
+              onToggle={id => {
+                const task = rows().find(item => item.id === id);
+                if (!task || busy()) return;
+                setBusy(true);
+                void toggleTaskAction(id, !task.done).then(
+                  () => setMessage("Task updated."),
+                  () => setMessage("Could not update task."),
+                );
+              }}
+              onRemove={id => {
+                if (busy()) return;
+                setBusy(true);
+                void removeTaskAction(id).then(
+                  () => setMessage("Task removed."),
+                  () => setMessage("Could not remove task."),
+                );
+              }}
+            />
+          </Loading>
+        </Errored>
+      </section>
+    </main>
+  );
+}
+
+function ShowTasks(props: {
+  rows: readonly { id: string; title: string | null; done: boolean | null }[];
+  busy: boolean;
+  onToggle: (id: string) => void;
+  onRemove: (id: string) => void;
+}) {
+  return props.rows.length === 0 ? (
+    <p class="rounded-lg border border-dashed border-border px-4 py-8 text-center text-muted-foreground">Nothing here yet. Add your first task above.</p>
+  ) : (
+    <ul class="divide-y divide-border">
+      <For each={props.rows}>
+        {task => (
+          <li class="flex items-center gap-3 py-3">
+            <input
+              type="checkbox"
+              aria-label={`Mark ${task.title ?? "task"} complete`}
+              checked={task.done === true}
+              disabled={props.busy}
+              class="size-4 accent-primary"
+              onChange={() => props.onToggle(task.id)}
+            />
+            <span class={task.done ? "flex-1 text-muted-foreground line-through" : "flex-1"}>{task.title ?? "Untitled task"}</span>
+            <button class="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50" disabled={props.busy} onClick={() => props.onRemove(task.id)}>Remove</button>
+          </li>
+        )}
+      </For>
+    </ul>
+  );
+}
+
+const Router = createRouter({ routes: [{ path: "/", component: Tasks }] });
+export default function App() { return <Router>{(props) => props.children}</Router>; }

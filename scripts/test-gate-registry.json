@@ -1,0 +1,74 @@
+{
+  "$comment": [
+    "Backlog #111 leg ②. The registry `scripts/lint-test-gates.mjs` checks against. DEFAULT-DENY:",
+    "an env-gated test suite discovered in the tree that appears in neither `gates` nor as a",
+    "`waived` row makes CI red on the first run. Omission becomes noise, never silence.",
+    "",
+    "`gates`     — gate env var -> the ci.yml job that sets it. The lint verifies the job exists,",
+    "              actually sets the var, and covers every package whose tests read that var.",
+    "`waived`    — gate env var -> a recorded decision NOT to run it in CI. `reason` is prose for",
+    "              humans; `cite` must name a tracked file that mentions the gate, so a waiver",
+    "              cannot be a bare assertion. The lint verifies the file exists and mentions it.",
+    "              It cannot verify the reason is TRUE — but a waiver is a reviewable diff, which",
+    "              is the whole point. Silent omission is what we are abolishing, not dishonesty.",
+    "`uncollected` — test files on disk that their package's own test script does not collect.",
+    "              This is a SECOND, disjoint silence channel: an uncollected file reports as",
+    "              neither passed nor skipped, but as nothing at all, so no skip-count or",
+    "              did-it-run assertion can ever see it. Same cited-waiver discipline.",
+    "WAIVED ROWS CARRY `reason` ONLY. The `cite` field was dropped 2026-08-12 with the lint that validated it: a code gate must not go red because a document moved. Two of the nine cites were already dangling at that point, which is what a field nothing checks becomes."
+  ],
+  "gates": {
+    "SOLID_ECOSYSTEM_DIFF": {
+      "job": "solid-kernel",
+      "note": "Ecosystem probe: real Router, Kobalte, Solid Primitives, and Floating UI interactions on reconstructed stock vs @karst/solid-kernel; divergence 0, liveness >= 100, known-good baseline. Runs in the dispatch-only solid-kernel job after the kernel's tests (HUMAN, 2026-11-25); the harness needs a network install (tools/solid-ecosystem-diff, out-of-workspace lockfile)."
+    },
+    "EXPORT_INSTALL_PROOF": {
+      "job": "installed-proof",
+      "note": "2026-11-15 HUMAN ruling: the export install proof (packages/cli/test/export-install.gate.test.ts) runs in installed-proof beside the installed-release proof: the same packed HEAD release and runtime archive, karst eject --native exports installed with npm from the registry, built and served against Docker PostgreSQL, and a --karst-compatible export reopened with karst start under pnpm and npm. EXPORT_INSTALL_COMMIT selects another release commit by hand."
+    },
+    "INSTALLED_PROOF": {
+      "job": "installed-proof",
+      "note": "2026-09-24 HUMAN ruling: the repository's one installed-release proof (packed HEAD release, pnpm `karst create`, installed agent -> Pi, installed checker/bundler publication, Chrome, checkout-denied restart, installed-artifact receipts). Own job because it packs a release and runs a real package-manager install."
+    },
+    "CSS_VITE_ORACLE": {
+      "job": "css-vite-oracle",
+      "note": "CSS-entry parity Task 0: official Tailwind 4.3.2 Vite plugin semantic oracle vs virtual Oxide over identical inputs. Own job because tools/tailwind-vite-oracle is an out-of-workspace lock root; workflow dispatch only (HUMAN, 2026-11-25)."
+    },
+    "SOLID_DIFFERENTIAL": {
+      "job": "solid-differential",
+      "note": "Differential gate: the same authored fixture built two ways (stock Solid toolchain vs the Solid compile lane), driven through one step list in real Chrome; 0 DOM / effect-order / error-log / leftover-edge divergences, liveness above a floor, integration flags including singleInstanceEnforced. System Chrome (ENVIRONMENT D1, playwright channel: chrome)."
+    }
+  },
+  "waived": {
+    "CI": {
+      "reason": "Live classifier semantic qualification in packages/project-service/test/classifier-authoring-instructions.test.ts deliberately skips under CI. Manual runs require KARST_CLASSIFIER_LIVE_PROJECT and its saved provider key; these ten live-model cases are not routine deterministic coverage."
+    },
+    "KARST_BROWSER_QUALIFICATION": {
+      "reason": "Long browser qualification is explicitly opt-in under docs/guides/testing.md: the two 10-minute browser inactivity cases (karstbox-journey.test.ts). Routine CI skips these long-inactivity checks."
+    },
+    "KARST_CLOUDFLARE_LIVE_DEPLOY": {
+      "reason": "The live case of packages/browser-runtime/harness/test/cloudflare-deploy-journey.test.ts deploys to the real api.cloudflare.com onto a temporary account, and each live run needs HUMAN approval (the test's header). CI runs the same journey against the fake Cloudflare API in the browser lane."
+    },
+    "KARST_MEASURE_ATTACHMENT_COST": {
+      "reason": "Attached programs T04 dormant cost (packages/client-compiler/test/attachment-dormant-cost.test.ts): measures attachment hooks off against on-but-empty in Chrome (heap, mount/hydration and update timing, code and SSR bytes) and asserts only arm validity and DOM/SSR identity, never a budget. Opt-in by hand, with KARST_RECORD_MEASUREMENTS=1 to write the record; no CI job runs it."
+    },
+    "KARST_MEASURE_PROGRAM": {
+      "reason": "Program feasibility F4 runtime cost (packages/client-compiler/test/program-cost.test.ts): measures the interpreted client against native in one Chrome page and asserts only DOM parity, never a timing threshold. Measurement is opt-in by hand, with KARST_RECORD_MEASUREMENTS=1 to write the record; no CI job runs it."
+    },
+    "KARST_RECORD_MEASUREMENTS": {
+      "reason": "Measurement-only client-compiler suites (attachment-interpreted-check-cost, attachment-interpreted-render-cost, attachment-binding-facts-cost) run only under this flag, the opt-in for measurements named in docs/guides/testing.md (Expensive tests). They print or record numbers and assert no threshold; routine lanes never run measurements, so no CI job wires it."
+    },
+    "KARST_MEASURE_REFERENCE_REACH": {
+      "reason": "Reference reach cost (packages/nf-effects/test/reference-reach-cost.test.ts): times mention derivation, graph build and root walks over the shapes of a throwaway reference reach probe and asserts only each root's closure count, never a timing threshold. Opt-in by hand; no CI job runs it."
+    },
+    "KARST_TOOLCHAIN_COMPATIBILITY": {
+      "reason": "Node 24 and npm/pnpm 11 compatibility combinations are explicitly opt-in through pnpm test:toolchain-compatibility; normal CI selects Node 26 and pnpm 12 without a matrix."
+    }
+  },
+  "uncollected": {
+    "packages/karst/test/release-assembly.test.mjs": {
+      "job": "release-qualification",
+      "reason": "Release assembly is explicit qualification coverage; routine default and slow lanes do not collect it."
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-12",
+  "question": "With stage 1 of server previews built, what does a real model's streamed application_write show? Per call: the time from the first preview publication to the call's save, how many prefixes are prepared, handed, held and refused, and whether any stream ends in a disconnect or an error. One arm, one repetition, the six briefs of the repair rerun of 2026-11-12; the service runs under the work-counter preload.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "main",
+      "ref": "03258e3ebb52e44caf0d7b7f589d75693c0e2515"
+    }
+  ],
+  "briefs": [
+    "todo",
+    "tracker",
+    "customers-orders",
+    "stargazing",
+    "bakery",
+    "editorial"
+  ],
+  "repetitions": 1,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

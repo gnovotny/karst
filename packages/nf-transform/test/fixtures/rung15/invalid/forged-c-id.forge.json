@@ -1,0 +1,9 @@
+{
+  "description": "Hostile pre-claimed computed-lift identity for recompute-and-compare provenance refuse. Mirror of control-flow-nf templateDefinitionName forge: the claimed name is never trusted — identity is derived from the verified recomputation of the substrate body.",
+  "substrate": "forged-c-id.tsx",
+  "attack": "After normalize of the legal substrate, stamp claimedIdentity onto the lifted expression node (or its derived-name atom) and/or forgedRootContentId onto the node root id; graph memoLiftName recompute-and-compare refuses; if a forged node is forced past NF into derive, KST_INLINE_HANDLER_ID_MISMATCH refuses it (provenance mismatch, fault system).",
+  "claimedIdentity": "__m_00000000000000000000000000000000",
+  "forgedRootContentId": "b3:00000000000000000000000000000000",
+  "expressionBodyPin": "draft().trim().length > 0",
+  "law": "claimedIdentity MUST NOT equal memoLiftName(canonical(substrate body)); forgedRootContentId MUST NOT survive merkle recompute of the same subtree"
+}

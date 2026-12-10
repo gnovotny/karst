@@ -1,0 +1,172 @@
+<!doctype html>
+<!-- The origin server and the static site serve this with every `/host/` below in `data-page-base`,
+     the `page.css` link and the `page.js` preload replaced by the page build's own path
+     (`pageSite`, `src/origins.ts`): one page load reads one build's page. -->
+<html lang="en" data-page-screen="checking" data-page-base="/host/">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Karstbox</title>
+    <meta name="description" content="Experimental AI builder sandbox for reshaping running apps" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Karstbox" />
+    <meta property="og:title" content="Karstbox" />
+    <meta
+      property="og:description"
+      content="Experimental AI builder sandbox for reshaping running apps"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- The project shell's default icon (`DEFAULT_FAVICON_HREF`, `@karst/browser-shell`), light or
+         dark by `prefers-color-scheme`, until the preview frame posts its own (`bridge.js` `favicon`).
+         Inline, so Chrome sends no /favicon.ico request, which would wake the preview Service Worker
+         and reach the project's server. -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cstyle%3E.t%7Bfill%3Aoklch(0.99%200.002%20264)%7D.a%7Bfill%3Acolor-mix(in%20srgb%2Coklch(0.24%200.008%20264)%2055%25%2Coklch(0.99%200.002%20264))%7D.b%7Bfill%3Acolor-mix(in%20srgb%2Coklch(0.24%200.008%20264)%2075%25%2Coklch(0.99%200.002%20264))%7D.c%7Bfill%3Aoklch(0.24%200.008%20264)%7D%40media%20(prefers-color-scheme%3Adark)%7B.t%7Bfill%3Aoklch(0.205%200.004%20264)%7D.a%7Bfill%3Acolor-mix(in%20srgb%2Coklch(0.945%200.003%20264)%2055%25%2Coklch(0.205%200.004%20264))%7D.b%7Bfill%3Acolor-mix(in%20srgb%2Coklch(0.945%200.003%20264)%2075%25%2Coklch(0.205%200.004%20264))%7D.c%7Bfill%3Aoklch(0.945%200.003%20264)%7D%7D%3C%2Fstyle%3E%3Crect%20class%3D%22t%22%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%2F%3E%3Cg%20id%3D%22hills%22%3E%3Cpath%20class%3D%22a%22%20d%3D%22M17%2020c1.5-2.5%203-4.5%204-6%201.2-2%201.8-5%204.5-5%202%200%202.5%202.5%203%204.5.3%201.5.5%203.5.5%206.5z%22%2F%3E%3Cpath%20class%3D%22b%22%20d%3D%22M8.5%2020c1.5-2%202.5-4.5%203.2-7C12.8%209%2014%206%2017%206s4%206.5%205%206.5c1.5%200%202.5%203.5%203%207.5z%22%2F%3E%3Cpath%20class%3D%22c%22%20d%3D%22M3%2020C3%2015%205%2010%208%2010c2.5%200%202.5%204%203.5%204%201.5%200%203%203%204.5%206z%22%2F%3E%3C%2Fg%3E%3Cuse%20href%3D%22%23hills%22%20transform%3D%22matrix(1%200%200%20-.4%200%2030)%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E"
+    />
+    <link rel="stylesheet" href="/host/page.css" />
+    <link rel="modulepreload" href="/host/page.js" />
+  </head>
+  <body>
+    <!-- The launcher view's layout (`page-view/page-view.tsx`), drawn by `page.css`: the Karst mark,
+         which `page.js` draws and moves, beside the screen's content. `checking` shows the start's
+         steps; `phone`, `unsupported` and `unconfigured` the message, chosen by
+         `data-page-screen`. -->
+    <main id="page-screen" class="screen">
+      <div class="stage">
+        <div class="mark-column">
+          <svg id="page-mark" class="mark" viewBox="-2 -2 204 124" aria-hidden="true"></svg>
+          <!-- The catalog Button, `ghost` and `sm`, as a link. -->
+          <a
+            class="github"
+            href="https://github.com/gnovotny/karst"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+              /></svg
+            >Github</a
+          >
+        </div>
+        <div class="content">
+          <section aria-live="polite">
+            <div class="progress">
+              <div class="progress-head">
+                <p class="card-title">Booting</p>
+                <!-- The catalog Spinner's drawing. -->
+                <svg
+                  id="page-loader"
+                  class="spinner"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke-width="1.5"
+                  aria-hidden="true"
+                >
+                  <circle cx="8" cy="8" r="7.25" />
+                  <path d="M2.873 2.873A7.25 7.25 0 0 1 13.127 2.873" stroke="currentColor" />
+                </svg>
+              </div>
+              <!-- The catalog Steps, vertical, the first step current. -->
+              <ol class="steps">
+                <li data-step="current">
+                  <span class="indicator">1</span>
+                  <!-- A progress line: the catalog ShimmerText's markup. -->
+                  <span class="step-title"
+                    ><span class="shimmer-line"
+                      ><span class="shimmer">Checking the environment</span
+                      ><span class="dots" aria-hidden="true"
+                        ><span>.</span><span>.</span><span>.</span></span
+                      ><span class="sr-only">…</span></span
+                    ></span
+                  >
+                  <span class="separator"></span>
+                </li>
+                <li>
+                  <span class="indicator">2</span><span class="step-title">Loading the runtime</span
+                  ><span class="separator"></span>
+                </li>
+                <li>
+                  <span class="indicator">3</span
+                  ><span class="step-title">Mounting the project files</span
+                  ><span class="separator"></span>
+                </li>
+                <li>
+                  <span class="indicator">4</span
+                  ><span class="step-title">Starting the project service</span
+                  ><span class="separator"></span>
+                </li>
+                <li>
+                  <span class="indicator">5</span
+                  ><span class="step-title">Opening the project</span>
+                </li>
+              </ol>
+            </div>
+            <div class="message">
+              <div class="message-head">
+                <!-- The tone icon (Lucide, ISC): a laptop on `phone`, an alert otherwise. -->
+                <span class="tone" aria-hidden="true">
+                  <svg
+                    class="tone-phone"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"
+                    />
+                    <path d="M20.054 15.987H3.946" />
+                  </svg>
+                  <svg
+                    class="tone-alert"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v4M12 16h.01" />
+                  </svg>
+                </span>
+                <div class="message-text">
+                  <h1 id="page-title" class="card-title" hidden></h1>
+                  <!-- Written by `page.js`; on `checking` the progress steps show instead. -->
+                  <p id="page-message" class="card-description">Checking the environment…</p>
+                  <details id="page-details" hidden>
+                    <summary>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m9 18 6-6-6-6" /></svg
+                      >Details
+                    </summary>
+                    <div class="details-box"><p id="page-code" hidden></p></div>
+                  </details>
+                </div>
+              </div>
+              <div class="actions">
+                <button type="button" data-page-action="continue" hidden>Continue anyway</button>
+                <button type="button" data-page-action="reload" hidden>Reload</button>
+              </div>
+            </div>
+          </section>
+          <p id="page-browser-note" class="note" hidden>Works best in Chrome or Firefox.</p>
+        </div>
+      </div>
+    </main>
+    <div id="page-preview" hidden></div>
+    <script type="module" src="/host/launch.js"></script>
+  </body>
+</html>

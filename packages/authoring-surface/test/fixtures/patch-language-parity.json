@@ -1,0 +1,442 @@
+{
+  "oracle": "codex-cli 0.154.0",
+  "invocation": "argv[0]=apply_patch; default NormalizeToLf; temporary selected-source files",
+  "cases": [
+    {
+      "name": "named context selects later repeated body",
+      "before": {
+        "src/a.ts": "function first() {\n  return 1;\n}\nfunction second() {\n  return 1;\n}\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@ function second() {\n-  return 1;\n+  return 2;\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "function first() {\n  return 1;\n}\nfunction second() {\n  return 2;\n}\n"
+      }
+    },
+    {
+      "name": "named context tolerates indentation",
+      "before": {
+        "src/a.ts": "  function f() {\n    return 1;\n  }\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@ function f() {\n-return 1;\n+return 2;\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "  function f() {\nreturn 2;\n  }\n"
+      }
+    },
+    {
+      "name": "exact match outranks earlier whitespace match",
+      "before": {
+        "src/a.ts": "  old\nold\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "  old\nnew\n"
+      }
+    },
+    {
+      "name": "trailing whitespace match",
+      "before": {
+        "src/a.ts": "old  \n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "trimmed whitespace match",
+      "before": {
+        "src/a.ts": "  old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "unicode punctuation fallback",
+      "before": {
+        "src/a.ts": "const text = “a—b”;\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-const text = \"a-b\";\n+const text = \"c\";\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "const text = \"c\";\n"
+      }
+    },
+    {
+      "name": "first match and forward cursor",
+      "before": {
+        "src/a.ts": "old\nold\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+first\n@@\n-old\n+second\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "first\nsecond\n"
+      }
+    },
+    {
+      "name": "hunks cannot see earlier inserted text",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+middle\n@@\n-middle\n+new\n*** End Patch",
+      "ok": false,
+      "error": "Failed to find expected lines in <root>/src/a.ts:\nmiddle"
+    },
+    {
+      "name": "named context respects forward cursor",
+      "before": {
+        "src/a.ts": "function f() {\nold\n}\nfunction f() {\nold\n}\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@ function f() {\n-old\n+first\n@@ function f() {\n-old\n+second\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "function f() {\nfirst\n}\nfunction f() {\nsecond\n}\n"
+      }
+    },
+    {
+      "name": "end of file targets final occurrence",
+      "before": {
+        "src/a.ts": "old\nmiddle\nold\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+new\n*** End of File\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "old\nmiddle\nnew\n"
+      }
+    },
+    {
+      "name": "end of file refuses a nonfinal match",
+      "before": {
+        "src/a.ts": "old\ntail\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+new\n*** End of File\n*** End Patch",
+      "ok": false,
+      "error": "Failed to find expected lines in <root>/src/a.ts:\nold"
+    },
+    {
+      "name": "addition only appends",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "old\nnew\n"
+      }
+    },
+    {
+      "name": "addition only appends to empty file",
+      "before": {
+        "src/a.ts": ""
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "addition only retains final blank convention",
+      "before": {
+        "src/a.ts": "old\n\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "old\nnew\n"
+      }
+    },
+    {
+      "name": "context only is unchanged",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n old\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "old\n"
+      }
+    },
+    {
+      "name": "implicit initial hunk",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "empty context line",
+      "before": {
+        "src/a.ts": "old\n\ntail\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+new\n\n tail\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n\ntail\n"
+      }
+    },
+    {
+      "name": "terminal empty context fallback",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+new\n \n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "missing terminal newline gets added",
+      "before": {
+        "src/a.ts": "old"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "crlf replacement and untouched suffix",
+      "before": {
+        "src/a.ts": "old\r\ntail\r\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\ntail\r\n"
+      }
+    },
+    {
+      "name": "mixed line endings",
+      "before": {
+        "src/a.ts": "old\r\ntail\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\ntail\n"
+      }
+    },
+    {
+      "name": "delete all lines",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": ""
+      }
+    },
+    {
+      "name": "add empty file",
+      "before": {},
+      "patch": "*** Begin Patch\n*** Add File: src/a.ts\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": ""
+      }
+    },
+    {
+      "name": "add replaces existing source",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Add File: src/a.ts\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "move and edit",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n*** Move to: src/b.ts\n@@\n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/b.ts": "new\n"
+      }
+    },
+    {
+      "name": "move replaces existing destination",
+      "before": {
+        "src/a.ts": "old\n",
+        "src/b.ts": "destination\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n*** Move to: src/b.ts\n@@\n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/b.ts": "new\n"
+      }
+    },
+    {
+      "name": "move with context only",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n*** Move to: src/b.ts\n@@\n old\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/b.ts": "old\n"
+      }
+    },
+    {
+      "name": "empty move update refuses",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n*** Move to: src/b.ts\n*** End Patch",
+      "ok": false,
+      "error": "Invalid patch hunk on line 2: Update file hunk for path 'src/a.ts' is empty"
+    },
+    {
+      "name": "add then update same path",
+      "before": {},
+      "patch": "*** Begin Patch\n*** Add File: src/a.ts\n+old\n*** Update File: src/a.ts\n@@\n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "delete then recreate",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Delete File: src/a.ts\n*** Add File: src/a.ts\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "create then delete is unchanged",
+      "before": {},
+      "patch": "*** Begin Patch\n*** Add File: src/a.ts\n+old\n*** Delete File: src/a.ts\n*** End Patch",
+      "ok": true,
+      "after": {}
+    },
+    {
+      "name": "move then update destination",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n*** Move to: src/b.ts\n@@\n old\n*** Update File: src/b.ts\n@@\n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/b.ts": "new\n"
+      }
+    },
+    {
+      "name": "two updates see evolving file",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n-old\n+middle\n*** Update File: src/a.ts\n@@\n-middle\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "empty hunk refuses",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@\n*** End Patch",
+      "ok": false,
+      "error": "Invalid patch hunk on line 4: Update hunk does not contain any lines"
+    },
+    {
+      "name": "consecutive named contexts refuse",
+      "before": {
+        "src/a.ts": "outer\ninner\nold\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@ outer\n@@ inner\n-old\n+new\n*** End Patch",
+      "ok": false,
+      "error": "Invalid patch hunk on line 4: Unexpected line found in update hunk: '@@ inner'. Every line should start with ' ' (context line), '+' (added line), or '-' (removed line)"
+    },
+    {
+      "name": "later failure",
+      "before": {},
+      "patch": "*** Begin Patch\n*** Add File: src/a.ts\n+new\n*** Delete File: src/missing.ts\n*** End Patch",
+      "ok": false,
+      "error": "Failed to delete file <root>/src/missing.ts"
+    },
+    {
+      "name": "missing named context refuses",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts\n@@ missing\n-old\n+new\n*** End Patch",
+      "ok": false,
+      "error": "Failed to find context 'missing' in <root>/src/a.ts"
+    },
+    {
+      "name": "duplicate opening marker refuses",
+      "before": {},
+      "patch": "*** Begin Patch\n*** Begin Patch\n*** Add File: src/a.ts\n+new\n*** End Patch",
+      "ok": false,
+      "error": "Invalid patch hunk on line 2: '*** Begin Patch' is not a valid hunk header. Valid hunk headers: '*** Add File: {path}', '*** Delete File: {path}', '*** Update File: {path}'"
+    },
+    {
+      "name": "trailing whitespace on markers",
+      "before": {
+        "src/a.ts": "old\n"
+      },
+      "patch": "*** Begin Patch\n*** Update File: src/a.ts  \n@@   \n-old\n+new\n*** End Patch",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "empty envelope",
+      "before": {},
+      "patch": "*** Begin Patch\n*** End Patch",
+      "ok": false,
+      "error": "No files were modified."
+    },
+    {
+      "name": "crlf envelope",
+      "before": {},
+      "patch": "*** Begin Patch\r\n*** Add File: src/a.ts\r\n+new\r\n*** End Patch\r\n",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "surrounding whitespace",
+      "before": {},
+      "patch": " \n*** Begin Patch\n*** Add File: src/a.ts\n+new\n*** End Patch\n\n",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    },
+    {
+      "name": "heredoc envelope",
+      "before": {},
+      "patch": "<<'EOF'\n*** Begin Patch\n*** Add File: src/a.ts\n+new\n*** End Patch\nEOF",
+      "ok": true,
+      "after": {
+        "src/a.ts": "new\n"
+      }
+    }
+  ]
+}

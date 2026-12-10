@@ -1,0 +1,255 @@
+diff --git a/web/web.js b/web/web.js
+index a16778e..3e21e42 100644
+--- a/web/web.js
++++ b/web/web.js
+@@ -1,5 +1,7 @@
+-import { createRenderEffect, getOwner, createMemo, enableHydration, $PROXY, untrack, runRefCallback, createRoot, ROOT_ERROR_HOOK, flatten, flush, runWithOwner, setSwapHook, isHidden, createComponent, omit, createOwner, createSignal, createEffect } from 'solid-js';
++import { createRenderEffect, getOwner, createMemo, enableHydration, $PROXY, untrack, runRefCallback, createRoot, ROOT_ERROR_HOOK, flatten, flush, runWithOwner, setSwapHook, isHidden, behindShownFallback, createComponent, omit, createOwner, createSignal, createEffect } from 'solid-js';
+ export { Errored, For, Hydration, Loading, Match, NoHydration, Repeat, Reveal, Show, Switch, createComponent, dynamicComponent, getOwner, merge as mergeProps, untrack } from 'solid-js';
++import { isPermanentReactiveHalt } from 'solid-js/instrument';
++import { beginDelegatedEvent } from "./delegated-event-slot.ts";
+ import { sharedConfig, enableServerComponentHydration, hasStaticKeys, heldRead, viewOf, OmitView, sourceHas, SOURCE_OMIT, sourceGet, SOURCE_MEMO, SOURCE_PROXY, SOURCE_PLAIN, sourceKeys, resolvedTable, dynamicCore } from 'solid-js/internal';
+ export { heldRead } from 'solid-js/internal';
+ 
+@@ -397,6 +399,7 @@ function render(code, element, init, options = {}) {
+     });
+     flush();
+   } catch (err) {
++    if (isPermanentReactiveHalt(err)) throw err;
+     if (disposer) disposer();
+     unregisterDelegatedRoot(element);
+     throw err;
+@@ -1132,7 +1135,7 @@ function initHeadRegistry() {
+   headRegistrations = [];
+   headOwned = new Map();
+   headApplied = new Map();
+-  setSwapHook(scheduleHeadApply);
++  setSwapHook(boundarySwapped);
+   const t = document.querySelector("title");
+   headFallbackTitle = t ? t.hasAttribute("data-dh") ? t.getAttribute("data-dhf") : t.textContent : null;
+   if (globalThis._$HY) globalThis._$HY.h = applyServerHeadOps;
+@@ -1172,6 +1175,11 @@ function setHeadTitle(text) {
+   el.setAttribute("data-dh", "title");
+   return el;
+ }
++// Karst: one swap hook for the head registry and Portals (`portalImpl`).
++function boundarySwapped() {
++  if (headRegistrations) scheduleHeadApply();
++  if (portalRegions.size !== 0) portalsSwapped();
++}
+ function scheduleHeadApply() {
+   if (headScheduled) return;
+   headScheduled = true;
+@@ -1440,30 +1448,53 @@ function hydrate(code, element, options = {}) {
+       gatherHydratable(element, options.renderId);
+       const registry = sharedConfig.registry;
+       const gather = sharedConfig.gather;
+-      const release = sharedConfig.holdHydration?.();
++      // One release of the hydration hold per deferred root: a claim, a preload failure, or a
++      // cancel before either.
++      let release = sharedConfig.holdHydration?.();
++      const releaseHold = () => {
++        const done = release;
++        release = undefined;
++        done?.();
++      };
+       let disposer;
++      let cancelled = false;
++      let resolveHydration, rejectHydration;
++      // The host must distinguish a returned disposer from a completed root claim.
++      const hydration = new Promise((resolve, reject) => {
++        resolveHydration = resolve;
++        rejectHydration = reject;
++      });
++      // Consumers observe the original promise; an ignored handle must not leak a rejection.
++      hydration.catch(() => {});
+       p.then(() => {
++        if (cancelled) return;
+         sharedConfig.registry = registry;
+         sharedConfig.gather = gather;
+         sharedConfig.hydrating = true;
+         try {
+           disposer = render(code, element, [...element.childNodes], options);
++          resolveHydration(true);
++        } catch (err) {
++          rejectHydration(err);
+         } finally {
+           sharedConfig.hydrating = false;
+-          release?.();
++          releaseHold();
+         }
+       }, err => {
++        if (cancelled) return;
+         sharedConfig.hydrating = false;
+         sharedConfig.registry = undefined;
+-        release?.();
+-        if (element.nodeType === 9) {
+-          (globalThis.reportError || console.error)(err);
+-          return;
+-        }
+-        console.error("Hydration module preload failed, falling back to client render:", err);
+-        disposer = render(code, element, [...element.childNodes], options);
++        releaseHold();
++        rejectHydration(err);
+       });
+-      return () => disposer && disposer();
++      return Object.assign(() => {
++        if (cancelled) return;
++        cancelled = true;
++        if (disposer) disposer();
++        else sharedConfig.hydrating = false;
++        releaseHold();
++        resolveHydration(false);
++      }, { hydration });
+     }
+   }
+   try {
+@@ -1683,9 +1714,15 @@ function eventHandler(e, container, state) {
+     configurable: true,
+     value
+   });
++  let entered = false;
++  let exitDelegatedEvent;
+   const handleNode = () => {
+     const handler = node[key];
+     if (handler && !node.disabled) {
++      if (!entered) {
++        entered = true;
++        exitDelegatedEvent = beginDelegatedEvent();
++      }
+       define("currentTarget", node);
+       const data = node[`${key}Data`];
+       data !== undefined ? handler.call(node, data, e) : typeof handler === "function" ? handler.call(node, e) : handler.handleEvent(e);
+@@ -1698,28 +1735,35 @@ function eventHandler(e, container, state) {
+   const walkUpTree = () => {
+     while (node && handleNode() && !atOwner()) node = parentOf(node);
+   };
+-  if (resumeNode) {
+-    if (resumeNode === e.target) node = parentOf(resumeNode);
+-    if (node && node !== owner) walkUpTree();
+-  } else if (e.composedPath) {
+-    const path = e.composedPath();
+-    if (path.length) {
+-      define("target", path[0]);
+-      for (let i = 0; i < path.length; i++) {
+-        node = path[i];
+-        if (!handleNode()) break;
+-        if (node._$host) {
+-          node = node._$host;
+-          walkUpTree();
+-          break;
++  try {
++    if (resumeNode) {
++      if (resumeNode === e.target) node = parentOf(resumeNode);
++      if (node && node !== owner) walkUpTree();
++    } else if (e.composedPath) {
++      const path = e.composedPath();
++      if (path.length) {
++        define("target", path[0]);
++        for (let i = 0; i < path.length; i++) {
++          node = path[i];
++          if (!handleNode()) break;
++          if (node._$host) {
++            node = node._$host;
++            walkUpTree();
++            break;
++          }
++          if (atOwner()) break;
+         }
+-        if (atOwner()) break;
+-      }
+-    } else walkUpTree();
++      } else walkUpTree();
++    }
++    else walkUpTree();
++  } finally {
++    try {
++      exitDelegatedEvent?.();
++    } finally {
++      delete e.target;
++      delete e.currentTarget;
++    }
+   }
+-  else walkUpTree();
+-  delete e.target;
+-  delete e.currentTarget;
+ }
+ function insertExpression(parent, value, current, marker) {
+   if (hydrationRt !== null && isHydrating(parent)) {
+@@ -2106,8 +2150,63 @@ function Portal(props) {
+   return runWithOwner(createOwner(), () => portalImpl(props));
+ }
+ let claimPortal;
++// Karst: a Portal's region (start marker to end marker) leaves its mount while the content that
++// rendered it is behind a fallback the screen shows, as its runs are held then (`heldRun`), and
++// returns at the reveal, so a failed component's modal neither stays on screen frozen nor loses
++// its state. A swap shows each region no longer behind a fallback at once, before the reveal
++// re-queues its held runs (they insert at its markers); a microtask then hides the regions a
++// swap put behind one.
++const portalRegions = new Set();
++let portalCheckScheduled = false;
++function portalsSwapped() {
++  for (const region of portalRegions) if (!behindShownFallback(region.owner)) region.show();
++  if (portalCheckScheduled) return;
++  portalCheckScheduled = true;
++  queueMicrotask(checkPortalRegions);
++}
++function checkPortalRegions() {
++  portalCheckScheduled = false;
++  for (const region of portalRegions) if (behindShownFallback(region.owner)) region.hide();
++}
+ function portalImpl(props) {
+   let kids = [];
++  let regionMount = null,
++    hidden = null;
++  const region = {
++    owner: getOwner(),
++    // An empty text node keeps the region's place, so regions that come back in any order keep
++    // theirs (siblings, and a nested portal's region beside its parent's). The element that had
++    // focus inside the region gets it back when focus fell to the body meanwhile.
++    hide() {
++      if (hidden !== null || regionMount === null || startMarker.parentNode !== regionMount) return;
++      const place = document.createTextNode("");
++      regionMount.insertBefore(place, startMarker);
++      const active = document.activeElement;
++      let focused = null;
++      const fragment = document.createDocumentFragment();
++      for (let c = startMarker; c;) {
++        const n = c.nextSibling;
++        if (focused === null && active && (c === active || c.contains?.(active))) focused = active;
++        fragment.appendChild(c);
++        if (c === endMarker) break;
++        c = n;
++      }
++      hidden = { fragment, place, focused };
++    },
++    show() {
++      if (hidden === null) return;
++      const { fragment, place, focused } = hidden;
++      hidden = null;
++      if (place.parentNode !== null) {
++        place.parentNode.insertBefore(fragment, place);
++        place.remove();
++      } else regionMount.appendChild(fragment);
++      const active = document.activeElement;
++      if (focused !== null && focused.isConnected && typeof focused.focus === "function" && (active === null || active === document.body))
++        focused.focus({ preventScroll: true });
++    }
++  };
++  setSwapHook(boundarySwapped);
+   const treeMarker = document.createTextNode(""),
+     startMarker = document.createTextNode(""),
+     endMarker = document.createTextNode(""),
+@@ -2137,7 +2236,12 @@ function portalImpl(props) {
+       });
+       return d;
+     }));
++    regionMount = m;
++    portalRegions.add(region);
+     return () => {
++      portalRegions.delete(region);
++      region.show();
++      regionMount = null;
+       dispose();
+       let c = startMarker;
+       while (c) {

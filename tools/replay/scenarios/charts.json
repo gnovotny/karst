@@ -1,0 +1,175 @@
+{
+  "start": {
+    "starter": "empty"
+  },
+  "turns": [
+    {
+      "prompt": "track expenses with a monthly and a weekly spending chart",
+      "messages": [
+        {
+          "calls": [
+            {
+              "id": "write-expenses",
+              "tool": "application_write",
+              "arguments": {
+                "operations": [
+                  {
+                    "kind": "collection.create",
+                    "name": "expenses",
+                    "fields": [
+                      {
+                        "name": "title",
+                        "type": "text",
+                        "required": true
+                      },
+                      {
+                        "name": "amount",
+                        "type": "number",
+                        "required": true
+                      },
+                      {
+                        "name": "spentOn",
+                        "type": "date",
+                        "required": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "saved",
+                "codes": []
+              },
+              "group": "other"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "write-charts",
+              "tool": "application_write",
+              "arguments": {
+                "operations": [
+                  {
+                    "kind": "instance.create",
+                    "template": {
+                      "library": "CollectionChart"
+                    },
+                    "name": "MonthlySpend",
+                    "placement": {
+                      "kind": "new-module",
+                      "path": "src/components/monthly-spend.tsx"
+                    },
+                    "fills": {
+                      "collection": {
+                        "kind": "literal",
+                        "value": "expenses"
+                      },
+                      "groupField": {
+                        "kind": "field-path",
+                        "path": [
+                          "spentOn"
+                        ]
+                      },
+                      "bucket": {
+                        "kind": "literal",
+                        "value": "month"
+                      },
+                      "valueField": {
+                        "kind": "field-path",
+                        "path": [
+                          "amount"
+                        ]
+                      },
+                      "aggregate": {
+                        "kind": "literal",
+                        "value": "sum"
+                      },
+                      "label": {
+                        "kind": "literal",
+                        "value": "Spend by month"
+                      },
+                      "kind": {
+                        "kind": "literal",
+                        "value": "bar"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "instance.create",
+                    "template": {
+                      "library": "DataSource"
+                    },
+                    "name": "WeeklySpend",
+                    "placement": {
+                      "kind": "new-module",
+                      "path": "src/components/weekly-spend.tsx"
+                    },
+                    "fills": {
+                      "collection": {
+                        "kind": "literal",
+                        "value": "expenses"
+                      },
+                      "views": {
+                        "kind": "child-list",
+                        "items": [
+                          {
+                            "key": "c:chart",
+                            "template": {
+                              "library": "RowsChart"
+                            },
+                            "fills": {
+                              "rows": {
+                                "kind": "scope-binding",
+                                "name": "rows"
+                              },
+                              "groupField": {
+                                "kind": "field-path",
+                                "path": [
+                                  "spentOn"
+                                ]
+                              },
+                              "bucket": {
+                                "kind": "literal",
+                                "value": "week"
+                              },
+                              "valueField": {
+                                "kind": "field-path",
+                                "path": [
+                                  "amount"
+                                ]
+                              },
+                              "aggregate": {
+                                "kind": "literal",
+                                "value": "sum"
+                              },
+                              "label": {
+                                "kind": "literal",
+                                "value": "Spend by week"
+                              },
+                              "kind": {
+                                "kind": "literal",
+                                "value": "bar"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "saved",
+                "codes": []
+              },
+              "group": "module-text"
+            }
+          ]
+        },
+        {}
+      ]
+    }
+  ]
+}

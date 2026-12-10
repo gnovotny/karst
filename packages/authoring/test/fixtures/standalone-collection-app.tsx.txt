@@ -1,0 +1,132 @@
+import "./App.css";
+import { create, find, remove, update } from "karst/db";
+import { collection } from "karst/db";
+import { action, defineRoutes, query, revalidate, useAction } from "@solidjs/router";
+import { createMemo, createOptimistic, createSignal, Errored, For, Loading, Show } from "solid-js";
+import { withLiveRefresh } from "karst/reactive-data";
+
+collection("todos", {
+  title: { type: "text", required: true },
+  done: { type: "boolean", required: true, default: false },
+});
+
+async function listTodos(): Promise<readonly { id: string; title: string | null; done: boolean | null }[]> {
+  "use server";
+  return find({ collection: "todos", select: { id: true, title: true, done: true }, limit: null });
+}
+
+async function addTodo(title: string): Promise<boolean> {
+  "use server";
+  const value = title.trim();
+  if (!value) throw new Error("Enter a task.");
+  await create({ collection: "todos", data: { title: value } });
+  return true;
+}
+
+async function toggleTodo(id: string, done: boolean): Promise<boolean> {
+  "use server";
+  await update({ collection: "todos", id, data: { done } });
+  return true;
+}
+
+async function deleteTodo(id: string): Promise<boolean> {
+  "use server";
+  await remove({ collection: "todos", id });
+  return true;
+}
+
+const todos = withLiveRefresh(query(listTodos, "todos"));
+const add = action(addTodo);
+const toggle = action(toggleTodo);
+const removeTodo = action(deleteTodo);
+
+export default function App() {
+  const rows = createMemo(() => todos());
+  const runAdd = useAction(add);
+  const runToggle = useAction(toggle);
+  const runRemove = useAction(removeTodo);
+  const [title, setTitle] = createSignal("");
+  const [busy, setBusy] = createOptimistic(false);
+  const [message, setMessage] = createSignal("");
+
+  async function submit() {
+    const value = title().trim();
+    if (!value || busy()) return;
+    setBusy(true);
+    try {
+      await runAdd(value);
+      setTitle("");
+      setMessage("Task added.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not add task.");
+    }
+  }
+
+  return (
+    <main class="min-h-screen bg-background px-4 py-12 text-foreground">
+      <section class="mx-auto max-w-xl rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <p class="text-sm font-semibold uppercase tracking-widest text-primary">Daily focus</p>
+        <h1 class="mt-2 text-3xl font-bold">Things to do</h1>
+        <p class="mt-2 text-muted-foreground">A little progress, one task at a time.</p>
+        <form class="mt-6 flex gap-2" onSubmit={event => { event.preventDefault(); void submit(); }}>
+          <input
+            class="min-w-0 flex-1 rounded-lg border border-input bg-background px-3 py-2 outline-none focus:ring-2 focus:ring-ring"
+            aria-label="New task"
+            placeholder="Add a task…"
+            value={title()}
+            disabled={busy()}
+            onInput={event => setTitle(event.currentTarget.value)}
+          />
+          <button class="rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50" disabled={busy() || !title().trim()}>
+            {busy() ? "Adding…" : "Add task"}
+          </button>
+        </form>
+        <p class="mt-3 min-h-5 text-sm text-muted-foreground" role="status">{message()}</p>
+        <Errored fallback={<p class="rounded-lg bg-error p-4 text-error-foreground" role="alert">Could not load your tasks.</p>}>
+          <Loading fallback={<p class="py-8 text-center text-muted-foreground">Loading tasks…</p>}>
+            <Show when={rows().length > 0} fallback={<p class="py-10 text-center text-muted-foreground">Your list is clear. Add a task to get started.</p>}>
+              <ul class="divide-y divide-border">
+                <For each={rows()} keyed={row => row.id}>
+                  {row => <li class="flex items-center gap-3 py-3">
+                    <input
+                      class="size-4 accent-primary"
+                      type="checkbox"
+                      checked={row().done === true}
+                      aria-label={`Complete ${row().title ?? "task"}`}
+                      disabled={busy()}
+                      onChange={async event => {
+                        setBusy(true);
+                        try {
+                          await runToggle(row().id, event.currentTarget.checked);
+                        } catch {
+                          setMessage("Could not update task.");
+                        }
+                      }}
+                    />
+                    <span class={row().done ? "flex-1 text-muted-foreground line-through" : "flex-1"}>{row().title ?? "Untitled task"}</span>
+                    <button
+                      class="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                      aria-label={`Delete ${row().title ?? "task"}`}
+                      disabled={busy()}
+                      onClick={async () => {
+                        setBusy(true);
+                        try {
+                          await runRemove(row().id);
+                          setMessage("Task deleted.");
+                        } catch {
+                          setMessage("Could not delete task.");
+                        }
+                      }}
+                    >Delete</button>
+                  </li>}
+                </For>
+              </ul>
+            </Show>
+          </Loading>
+        </Errored>
+      </section>
+    </main>
+  );
+}
+
+export const routes = defineRoutes([{ path: "/", component: App }]);

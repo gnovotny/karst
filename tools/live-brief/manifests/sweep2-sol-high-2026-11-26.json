@@ -1,0 +1,44 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "Sweep cell sol-high at main 15b88a351acfa95ae6b9656814c0714549d2e893, one repetition of seven briefs per instruction set. [HUMAN 2026-11-26] runs the last four cells at current main, with the fixes since 144fc04af (app.update schema and recovery, previews, fold, title link, same-instance updates, CRUD readOnly, kanban board, Dashboard, date stamp and days windows, remaining aggregate, enum value adds, batched app.update, refusal texts, keyless query reads, caught host faults) and the cafe-menu brief fix, so these cells do not compare with the five at 144fc04af. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Read per trial: hand edits and which files, refusals by code, structural operations, follow-ups that save, ok, and whether the new templates are used where the briefs need them (support-dashboard Dashboard, kanban board, cafe-menu readOnly). Descriptive, no thresholds. Invalid trials are not counted.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6.1-sol",
+    "reasoning": "high"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "15b88a351acfa95ae6b9656814c0714549d2e893"
+    },
+    {
+      "id": "hand-written",
+      "ref": "15b88a351acfa95ae6b9656814c0714549d2e893",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    },
+    {
+      "id": "templates-first",
+      "ref": "15b88a351acfa95ae6b9656814c0714549d2e893",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo",
+    "tracker",
+    "support-dashboard",
+    "class-booking",
+    "kanban",
+    "cafe-menu"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1126,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds, the follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

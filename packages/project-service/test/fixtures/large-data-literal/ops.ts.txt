@@ -1,0 +1,151 @@
+import { GET } from "@solidjs/web/server-functions";
+import { create, find, findOne, remove, removeMany, update, updateMany } from "karst/db";
+import { PROFILES, profileById } from "./profiles";
+
+export type SwipeDir = "nope" | "like" | "superlike";
+const DIRS = ["nope", "like", "superlike"] as const;
+const isDir = (v: string): v is SwipeDir => (DIRS as readonly string[]).includes(v);
+
+export type SwipeRow = { id: string; profileId: string; direction: SwipeDir; active: boolean; at: number };
+export type MatchRow = { id: string; profileId: string; seen: boolean; at: number };
+export type MessageRow = { id: string; profileId: string; sender: "gerald" | "match"; body: string; read: boolean; at: number };
+export type PondState = { deckOrder: string[] | null; swipes: SwipeRow[]; matches: MatchRow[]; messages: MessageRow[] };
+
+function ms(d: Date | null): number {
+  return d ? d.getTime() : 0;
+}
+
+function pick(list: string[]): string {
+  return list[Math.floor(Math.random() * list.length)] ?? "...";
+}
+
+export const pondState = GET(async (): Promise<PondState> => {
+  "use server";
+  const decks = await find({ collection: "deck", select: { id: true, order: true, createdAt: true }, sort: [{ createdAt: "desc" }], limit: 1 });
+  const swipes = await find({
+    collection: "swipe",
+    select: { id: true, profileId: true, direction: true, active: true, createdAt: true },
+    sort: [{ createdAt: "asc" }],
+    limit: null,
+  });
+  const matches = await find({ collection: "match", select: { id: true, profileId: true, seen: true, createdAt: true }, sort: [{ createdAt: "desc" }], limit: null });
+  const messages = await find({
+    collection: "message",
+    select: { id: true, profileId: true, sender: true, body: true, read: true, createdAt: true },
+    sort: [{ createdAt: "asc" }],
+    limit: null,
+  });
+  let deckOrder: string[] | null = null;
+  const raw: unknown = decks[0]?.order;
+  if (Array.isArray(raw)) deckOrder = raw.filter((x): x is string => typeof x === "string");
+  return {
+    deckOrder,
+    swipes: swipes.map((s) => ({ id: s.id, profileId: s.profileId ?? "", direction: s.direction ?? "nope", active: s.active === true, at: ms(s.createdAt) })),
+    matches: matches.map((m) => ({ id: m.id, profileId: m.profileId ?? "", seen: m.seen === true, at: ms(m.createdAt) })),
+    messages: messages.map((m) => ({ id: m.id, profileId: m.profileId ?? "", sender: m.sender ?? "match", body: m.body ?? "", read: m.read === true, at: ms(m.createdAt) })),
+  };
+});
+
+export async function swipeProfile(profileId: string, direction: string): Promise<{ matched: boolean; rejection: string | null }> {
+  "use server";
+  const p = profileById(profileId);
+  if (!p || p.id === "gerald" || !isDir(direction)) return { matched: false, rejection: null };
+  let matched = false;
+  let createdMatch = false;
+  let rejection: string | null = null;
+  if (direction !== "nope") {
+    if (p.likesGerald) {
+      matched = true;
+      const existing = await findOne({ collection: "match", where: { profileId }, select: { id: true } });
+      if (!existing) {
+        await create({ collection: "match", data: { profileId, seen: false } });
+        await create({ collection: "message", data: { profileId, sender: "match", body: pick(p.openers), read: false } });
+        createdMatch = true;
+      }
+    } else if (p.rejection) {
+      rejection = p.rejection;
+    }
+  }
+  await create({ collection: "swipe", data: { profileId, direction, active: true, createdMatch } });
+  return { matched, rejection };
+}
+
+export async function undoSwipe(): Promise<string | null> {
+  "use server";
+  const last = await find({ collection: "swipe", where: { active: true }, select: { id: true, profileId: true, createdMatch: true }, sort: [{ createdAt: "desc" }], limit: 1 });
+  const s = last[0];
+  if (!s) return null;
+  await remove({ collection: "swipe", id: s.id });
+  if (s.createdMatch && s.profileId) {
+    await removeMany({ collection: "match", where: { profileId: s.profileId } });
+    await removeMany({ collection: "message", where: { profileId: s.profileId } });
+  }
+  return s.profileId;
+}
+
+export async function resetDeck(order: string[]): Promise<boolean> {
+  "use server";
+  const known = new Set(PROFILES.map((p) => p.id));
+  const clean = order.filter((id) => known.has(id));
+  if (clean.length !== known.size) return false;
+  await updateMany({ collection: "swipe", where: { active: true }, data: { active: false } });
+  await removeMany({ collection: "deck", where: {} });
+  await create({ collection: "deck", data: { order: clean } });
+  return true;
+}
+
+export async function sendMessage(profileId: string, body: string): Promise<boolean> {
+  "use server";
+  const text = body.trim().slice(0, 600);
+  if (!text) return false;
+  const m = await findOne({ collection: "match", where: { profileId }, select: { id: true } });
+  if (!m) return false;
+  await create({ collection: "message", data: { profileId, sender: "gerald", body: text, read: true } });
+  return true;
+}
+
+export async function matchReply(profileId: string): Promise<boolean> {
+  "use server";
+  const p = profileById(profileId);
+  if (!p) return false;
+  const m = await findOne({ collection: "match", where: { profileId }, select: { id: true } });
+  if (!m) return false;
+  const previous = await find({ collection: "message", where: { profileId, sender: "match" }, select: { id: true, body: true }, sort: [{ createdAt: "desc" }], limit: 1 });
+  const lastBody = previous[0]?.body ?? "";
+  const options = p.replies.filter((r) => r !== lastBody);
+  await create({ collection: "message", data: { profileId, sender: "match", body: pick(options.length ? options : p.replies), read: false } });
+  return true;
+}
+
+export async function markRead(profileId: string): Promise<boolean> {
+  "use server";
+  await updateMany({ collection: "message", where: { profileId, sender: "match", read: false }, data: { read: true } });
+  await updateMany({ collection: "match", where: { profileId, seen: false }, data: { seen: true } });
+  return true;
+}
+
+export async function drainPond(): Promise<boolean> {
+  "use server";
+  await removeMany({ collection: "swipe", where: {} });
+  await removeMany({ collection: "match", where: {} });
+  await removeMany({ collection: "message", where: {} });
+  await removeMany({ collection: "deck", where: {} });
+  await removeMany({ collection: "chessGame", where: {} });
+  return true;
+}
+
+export const getChessGame = GET(async (sharkId: string): Promise<{ state: string | null }> => {
+  "use server";
+  const row = await findOne({ collection: "chessGame", where: { sharkId }, select: { id: true, state: true } });
+  return { state: row?.state ?? null };
+});
+
+export async function saveChessGame(sharkId: string, state: string): Promise<boolean> {
+  "use server";
+  const p = profileById(sharkId);
+  if (!p || p.group !== "sharks") return false;
+  const row = await findOne({ collection: "chessGame", where: { sharkId }, select: { id: true } });
+  if (row) await update({ collection: "chessGame", id: row.id, data: { state } });
+  else await create({ collection: "chessGame", data: { sharkId, state } });
+  return true;
+}

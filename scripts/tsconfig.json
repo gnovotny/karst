@@ -1,0 +1,34 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // These are node entry points: child_process, fs, path, url, import.meta.
+    "types": ["node"],
+    // Workspace source these files reach (project-service -> browser-runtime providers)
+    // runs against DOM types.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // `.mts` under `moduleResolution: bundler` still resolves extensionless and
+    // `.js`-suffixed relative specifiers the way the tsx loader does at runtime,
+    // which is what these files actually use.
+    "allowImportingTsExtensions": true,
+    // Same declared Solid surface as the root tsconfig: generators that import package source
+    // (gen-template-tables reaches project-service) must not compile the fork under these options.
+    "paths": {
+      "solid-js": ["../packages/solid-kernel/types/solid/src/index.d.ts"],
+      "solid-js/internal": ["../packages/solid-kernel/types/solid/src/internal.d.ts"],
+      "solid-js/signals": ["../packages/solid-kernel/types/signals/src/index.d.ts"],
+      "solid-js/instrument": ["../packages/solid-kernel/types/signals/src/core/instrument.d.ts"],
+      "@solidjs/signals": ["../packages/solid-kernel/types/signals/src/index.d.ts"]
+    }
+  },
+  // Only the TypeScript entry points. The `.mjs` scripts are plain JS with their
+  // own `.test.mjs` self-tests (`pnpm test:scripts`) and are not typechecked here.
+  //
+  // WHY THIS FILE EXISTS (backlog #843): `pnpm -r typecheck` iterates workspace
+  // PACKAGES, and `scripts/` is not one — so nothing typechecked these entry
+  // points at all. `01f0a55a6` deleted `harness/src/v0.1-agent/` and left
+  // `v01-agent-shell.mts` and `v01-agent-loop.mts` importing it; every gate stayed
+  // green and the break surfaced only when a human ran the documented command and
+  // got `ERR_MODULE_NOT_FOUND`. A dead import in an unchecked entry point is
+  // invisible to a lane that only runs tests.
+  "include": ["*.ts", "*.mts", "*.d.mts"]
+}

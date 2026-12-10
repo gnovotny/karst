@@ -1,0 +1,126 @@
+/** NF operation executors. */
+export {
+  applyNfOperationsV1,
+  applyNfOperationTreesV1,
+  startNfOperationsV1,
+  type NfOperationsRefusedV1,
+  type NfOperationTreesOutcomeV1,
+  type NfWorkingBatchV1,
+  type NfWorkingInputV1,
+} from "./apply";
+export {
+  nfFileRoutePageRowsV1,
+  nfRouteParamsOfTargetV1,
+  nfRouterModuleBoundNamesV1,
+  nfRouteParentsV1,
+  nfRouteOfComponentV1,
+  nfRouteTableV1,
+  nfRouteTablesV1,
+  type NfFileRoutePageRowV1,
+  type NfRouteParamsTargetV1,
+} from "./routes";
+export {
+  routeFullPathV1,
+  routeLinkFreeLabelV1,
+  routeLinkLabelV1,
+  routeMatchPathV1,
+  routeRecordParamV1,
+  routeRequiredParamsV1,
+} from "./route-paths";
+export {
+  nfRouteLinkPathsV1,
+  nfRouteNavLinkOperationsV1,
+  nfRouteNavV1,
+  nfRouteParamPathsV1,
+  type NfRouteNavV1,
+} from "./route-links";
+export { isIssuedNfOutcomeV1, isKeptNfOutcomeV1, isTrustedNfOutcomeV1 } from "./trusted";
+export { importLocalsOfRoot } from "./imports";
+export {
+  catalogRecordsOfFilesV1,
+  nfIssuedFilesEqualV1,
+  nfModuleParityV1,
+  nfOutcomeParityV1,
+  nfOutcomeWrittenSourcesV1,
+  type NfParityFieldV1,
+  type NfParityMismatchV1,
+  type NfParityResultV1,
+} from "./parity";
+export { uniqueNfJsxReferenceV1, type NfUniqueJsxReferenceV1 } from "./scope";
+export {
+  nfSiteLinesV1,
+  projectReferencesV1,
+  type NfBindingRefV1,
+  type NfProjectReferencesV1,
+  type NfReferenceNamespaceV1,
+  type NfReferenceSiteKindV1,
+  type NfReferenceSiteV1,
+  type NfUnprovenReasonV1,
+  type NfUnprovenSiteV1,
+} from "./project-references";
+export {
+  NF_REFERENCE_LINE_TEXT_CHARS_V1,
+  nfReferenceReadV1,
+  type NfReadProvenSiteV1,
+  type NfReadSiteV1,
+  type NfReadUnprovenSiteV1,
+  type NfReferenceReadV1,
+} from "./reference-read";
+export { isNfRefactorOperationV1, NF_REFACTOR_OPERATION_KINDS_V1 } from "./types";
+export { NF_REFUSAL_SITE_CAP } from "./refusal";
+export {
+  NF_MODULE_TEXT_BOUND_V1,
+  nfLineDiffHunksV1,
+  nfModuleChangesV1,
+  nfModuleTextV1,
+  nfStatementLinesV1,
+  renderNfModuleHunksV1,
+  renderNfSpliceHunksV1,
+  type NfChangedLinesV1,
+  type NfModuleChangeV1,
+  type NfModuleDiffV1,
+  type NfModuleTextV1,
+  type NfStatementLinesV1,
+} from "./module-changes";
+export type {
+  NfAliasV1,
+  NfAreaRecordV1,
+  NfChangedModuleV1,
+  NfCollectionFieldV1,
+  NfComponentRefV1,
+  NfDeclarationRefV1,
+  NfDeclarationTargetV1,
+  NfEditedSiteV1,
+  NfExtractDestinationV1,
+  NfElementTargetV1,
+  NfExpressionTargetV1,
+  NfFragmentNodeV1,
+  NfImportBindingV1,
+  NfInstanceMemberAddressV1,
+  NfInstanceNodeEndpointV1,
+  NfInstanceNodePairV1,
+  NfKeptNodeV1,
+  NfJsxContainerV1,
+  NfJsxPlacementV1,
+  NfModuleRefV1,
+  NfMovedDeclarationV1,
+  NfNodeHandleV1,
+  NfOperandV1,
+  NfOperationDiagnosticV1,
+  NfOperationResultV1,
+  NfOperationsInputV1,
+  NfOperationsOutcomeV1,
+  NfOperationV1,
+  NfOwnerV1,
+  NfParameterPlacementV1,
+  NfPlacementV1,
+  NfRefactorOperationV1,
+  NfRemovedCommentsV1,
+  NfResultRefV1,
+  NfSpliceHunkV1,
+  NfRouteRefV1,
+  NfTextHandleV1,
+  NfTypeAnswerV1,
+  NfTypeImportOriginV1,
+  NfTypeRequestV1,
+} from "./types";

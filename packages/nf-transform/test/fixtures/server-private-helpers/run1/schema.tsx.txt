@@ -1,0 +1,43 @@
+import { collection } from "karst/db";
+
+export const Location = collection("locations", {
+  name: { type: "text", required: true },
+  address: { type: "text" },
+});
+
+export const Resource = collection("resources", {
+  name: { type: "text", required: true },
+  kind: { type: "enum", values: ["room", "equipment"], required: true },
+  locationId: { type: "text", required: true },
+  capacity: { type: "number", required: true, default: 1 },
+  description: { type: "text" },
+});
+
+export const Member = collection("members", {
+  name: { type: "text", required: true },
+  email: { type: "text" },
+  active: { type: "boolean", required: true, default: true },
+});
+
+export const Booking = collection("bookings", {
+  memberId: { type: "text", required: true },
+  roomId: { type: "text", required: true },
+  equipmentJson: { type: "text", required: true, default: "[]" },
+  title: { type: "text", required: true },
+  startAt: { type: "date", required: true },
+  endAt: { type: "date", required: true },
+  timezone: { type: "text", required: true, default: "UTC" },
+  status: { type: "enum", values: ["draft", "confirmed", "cancelled", "waitlisted"], required: true, default: "draft" },
+  seriesId: { type: "text" },
+  occurrenceKey: { type: "text" },
+  recurrenceEnd: { type: "date" },
+  exceptionOf: { type: "text" },
+  createdAt: { type: "date", required: true },
+});
+
+export const History = collection("booking_history", {
+  bookingId: { type: "text", required: true },
+  action: { type: "text", required: true },
+  detail: { type: "text", required: true },
+  happenedAt: { type: "date", required: true },
+});

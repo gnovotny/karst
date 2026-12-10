@@ -1,0 +1,88 @@
+{
+  "start": {
+    "starter": "empty"
+  },
+  "turns": [
+    {
+      "prompt": "add projects, and tasks that link to a project",
+      "messages": [
+        {
+          "calls": [
+            {
+              "id": "write-projects",
+              "tool": "application_write",
+              "arguments": {
+                "operations": [
+                  {
+                    "kind": "assembly.create",
+                    "blueprint": "CRUD",
+                    "params": {
+                      "collection": "projects",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "type": "text",
+                          "required": true
+                        }
+                      ],
+                      "titleField": "name"
+                    }
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "saved",
+                "codes": []
+              },
+              "group": "module-text"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "write-linked-tasks",
+              "tool": "application_write",
+              "arguments": {
+                "operations": [
+                  {
+                    "kind": "recipe.expand",
+                    "recipe": "LinkedRecords",
+                    "params": {
+                      "area": "tasks",
+                      "collection": "tasks",
+                      "fields": [
+                        {
+                          "name": "title",
+                          "type": "text",
+                          "required": true
+                        },
+                        {
+                          "name": "done",
+                          "type": "boolean"
+                        }
+                      ],
+                      "titleField": "title",
+                      "target": "projects",
+                      "relation": "project",
+                      "targetDetail": {
+                        "$result": "write-projects",
+                        "pointer": "/entries/0/assembly/parts/record/id"
+                      }
+                    }
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "saved",
+                "codes": []
+              },
+              "group": "module-text"
+            }
+          ]
+        },
+        {}
+      ]
+    }
+  ]
+}

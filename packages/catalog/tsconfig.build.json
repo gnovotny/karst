@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist",
+    "rootDir": "src",
+    "declaration": true
+  },
+  "include": ["src"],
+  // The build config cannot transform Solid JSX; CI does not run catalog build;
+  // the Solid tier ships from source through the vitest/stage-2 toolchain.
+  // `src/templates` and `src/stubs` are authoring-only TSX against the public `karst/*` specifiers;
+  // they are never built, and their prepared tables ship from source (`@karst/catalog/template-tables`).
+  // `src/blueprints` and `src/recipes` are build-time input to `gen-blueprint-tables` and
+  // `gen-recipe-tables`; they ship as project-service data. `src/vendor` is generator input
+  // (`gen-catalog-themes` reads tweakcn's presets as data).
+  "exclude": ["src/solid", "src/templates", "src/stubs", "src/blueprints", "src/recipes", "src/vendor"]
+}

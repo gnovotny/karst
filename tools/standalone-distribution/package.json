@@ -1,0 +1,10 @@
+{
+  "name": "@karst-tools/standalone-distribution",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "proof": "node run.mjs",
+    "test": "node --test harness.test.mjs"
+  }
+}

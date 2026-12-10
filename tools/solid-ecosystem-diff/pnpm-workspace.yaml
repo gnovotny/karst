@@ -1,0 +1,29 @@
+# pnpm 11 reads project settings from THIS file — not from package.json's "pnpm"
+# field (pnpm warns that it is ignored) and not from .npmrc (auth/registry only).
+#
+# `pnpm --dir tools/solid-ecosystem-diff install` finds this file walking up and treats this
+# directory as its own install root, which is what keeps kobalte/router and their
+# pre-release peers out of the workspace lockfile until stage 4's admission.
+#
+# Do NOT pass `--ignore-workspace`: it makes pnpm skip this file, so
+# `autoInstallPeers` reverts to the inherited `true` and a --frozen-lockfile run
+# dies with ERR_PNPM_LOCKFILE_CONFIG_MISMATCH (measured, pnpm 11.3.0).
+# `autoInstallPeers: false` is load-bearing: `@solidjs/web` peers on `solid-js`,
+# which here is a `link:` to a package NAMED `@karst/solid-kernel`. With
+# auto-install on, pnpm would satisfy that peer from the REGISTRY and the probe
+# would compare the fork against a second copy of Solid, silently.
+autoInstallPeers: false
+allowBuilds:
+  esbuild: true
+peerDependencyRules:
+  allowedVersions:
+    "@solidjs/web": ">=2.0.0-0"
+    solid-js: ">=2.0.0-0"
+minimumReleaseAgeExclude:
+  - "@kobalte/core"
+  - "@solid-primitives/*"
+  - "@solidjs/*"
+  - solid-js
+  - filesystem-routing
+  - seroval
+  - seroval-plugins

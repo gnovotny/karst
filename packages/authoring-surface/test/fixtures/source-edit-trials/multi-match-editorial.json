@@ -1,0 +1,31 @@
+{
+ "trial": "bab75f ask-first.editorial.1 frame 1266",
+ "request": {
+  "files": [
+   {
+    "kind": "replace",
+    "path": "src/routes/index.tsx",
+    "replacements": [
+     {
+      "oldText": "import { A } from \"@solidjs/router\";",
+      "newText": ""
+     },
+     {
+      "oldText": "<A ",
+      "newText": "<a "
+     },
+     {
+      "oldText": "</A>",
+      "newText": "</a>"
+     }
+    ]
+   }
+  ]
+ },
+ "draft": [
+  {
+   "path": "src/routes/index.tsx",
+   "source": "import { A } from \"@solidjs/router\";\n\nconst stories = [\n  [\"Birds\", \"The city at first light\", \"A dawn walk among the overlooked lives taking wing above Manchester.\", \"the-city-at-first-light\", \"#6b7861\"],\n  [\"Green Spaces\", \"A pocket of wild\", \"On letting a small patch of ground become its own kind of garden.\", \"a-pocket-of-wild\", \"#87917a\"],\n  [\"Waterways\", \"Canal Wildlife\", \"Following the quiet lives along the water, from towpath to reedbed.\", \"canal-wildlife\", \"#647b80\"],\n  [\"Birds\", \"Listening for swifts\", \"An evening spent looking up, and learning the shape of a summer sky.\", \"listening-for-swifts\", \"#9a8068\"],\n  [\"Green Spaces\", \"The trees between us\", \"Street trees, shared shade, and the texture of a neighbourhood.\", \"the-trees-between-us\", \"#77836d\"],\n  [\"Waterways\", \"Where the river bends\", \"A field note from the edges where water meets the city.\", \"where-the-river-bends\", \"#718890\"]\n];\nexport default function Home() {\n  return <main class=\"min-h-screen bg-[#f5f3ed] text-[#252b25]\"><header class=\"mx-auto flex max-w-6xl items-center justify-between px-6 py-7\"><A href=\"/\" class=\"text-2xl font-serif tracking-tight\">Field Notes</A><nav class=\"flex gap-6 text-sm\"><A href=\"/stories?section=birds\">Birds</A><A href=\"/stories?section=green-spaces\">Green Spaces</A><A href=\"/stories?section=waterways\">Waterways</A><A href=\"/newsletter\">Newsletter</A></nav></header><section class=\"mx-auto max-w-6xl px-6 pb-12 pt-16\"><p class=\"text-xs uppercase tracking-[.25em] text-[#697463]\">An independent magazine of urban ecology</p><h1 class=\"mt-5 max-w-3xl font-serif text-6xl leading-[1.05] md:text-8xl\">Pay attention<br/>to the living city.</h1><p class=\"mt-6 max-w-xl text-lg leading-8 text-[#64675f]\">Stories from Manchester’s edges, waterways and everyday wild places.</p></section><section class=\"mx-auto max-w-6xl px-6 pb-20\"><div class=\"mb-6 flex items-end justify-between\"><h2 class=\"font-serif text-3xl\">Recent stories</h2><A class=\"text-sm underline underline-offset-4\" href=\"/stories\">All stories</A></div><div class=\"grid gap-5 md:grid-cols-3\">{stories.map(([section,title,desc,slug,color],i)=><A href={`/stories/${slug}`} class=\"group\"><div style={{background:`linear-gradient(145deg, ${color}, #293b36)`}} class=\"relative flex aspect-[4/3] items-end overflow-hidden p-5 text-white\"><span class=\"absolute right-5 top-5 font-serif text-6xl opacity-30\">{String(i+1).padStart(2,\"0\")}</span><span class=\"text-xs uppercase tracking-widest\">{section}</span></div><h3 class=\"mt-4 font-serif text-2xl group-hover:underline\">{title}</h3><p class=\"mt-2 text-sm leading-6 text-[#686b63]\">{desc}</p><p class=\"mt-3 text-xs text-[#77796f]\">By Field Notes writers</p></A>)}</div></section><footer class=\"border-t border-[#d8d8ce] px-6 py-8 text-center text-sm text-[#66695f]\">Field Notes · Manchester · <A class=\"underline\" href=\"/newsletter\">A letter, once a month</A></footer></main>;\n}\n"
+  }
+ ]
+}

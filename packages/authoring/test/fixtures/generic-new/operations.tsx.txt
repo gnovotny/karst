@@ -1,0 +1,83 @@
+import { create, find, findById, remove, update } from "karst/db";
+
+export async function loadInventory() {
+  "use server";
+  const [products, customers, orders, lines, adjustments] = await Promise.all([
+    find({ collection: "inventory_product", limit: null }),
+    find({ collection: "inventory_customer", limit: null }),
+    find({ collection: "inventory_order", limit: null }),
+    find({ collection: "inventory_order_line", limit: null }),
+    find({ collection: "inventory_stock_adjustment", limit: null }),
+  ]);
+  return { products, customers, orders, lines, adjustments };
+}
+
+export async function saveProduct(input: { id?: string; sku: string; name: string; category: string; unitPrice: number; stock: number }) {
+  "use server";
+  if (!input.sku.trim() || !input.name.trim() || input.unitPrice < 0 || input.stock < 0) throw new Error("Enter valid product details.");
+  if (input.id) return update({ collection: "inventory_product", id: input.id, data: { sku: input.sku.trim(), name: input.name.trim(), category: input.category.trim(), unitPrice: input.unitPrice, stock: input.stock } });
+  return create({ collection: "inventory_product", data: { sku: input.sku.trim(), name: input.name.trim(), category: input.category.trim(), unitPrice: input.unitPrice, stock: input.stock } });
+}
+
+export async function saveCustomer(input: { name: string; email: string }) {
+  "use server";
+  if (!input.name.trim() || !input.email.includes("@")) throw new Error("Enter a customer name and valid email.");
+  return create({ collection: "inventory_customer", data: { name: input.name.trim(), email: input.email.trim() } });
+}
+
+export async function createDraft(customerId: string) {
+  "use server";
+  if (!(await findById({ collection: "inventory_customer", id: customerId }))) throw new Error("Select a customer.");
+  return create({ collection: "inventory_order", data: { customerId, status: "draft" } });
+}
+
+export async function setOrderLines(orderId: string, items: { productId: string; quantity: number }[]) {
+  "use server";
+  const order = await findById({ collection: "inventory_order", id: orderId });
+  if (!order || order.status !== "draft") throw new Error("Only draft orders can be edited.");
+  const products = await Promise.all(items.map(item => findById({ collection: "inventory_product", id: item.productId })));
+  if (items.some((item, index) => !products[index] || !Number.isInteger(item.quantity) || item.quantity < 1)) throw new Error("Choose products and positive whole quantities.");
+  const old = await find({ collection: "inventory_order_line", where: { orderId: { equals: orderId } }, limit: null });
+  for (const line of old) await remove({ collection: "inventory_order_line", id: line.id });
+  for (let index = 0; index < items.length; index++) {
+    const product = products[index]!;
+    await create({ collection: "inventory_order_line", data: { orderId, productId: product.id, productName: product.name, sku: product.sku, unitPrice: product.unitPrice, quantity: items[index].quantity } });
+  }
+  return true;
+}
+
+export async function transitionOrder(orderId: string, next: "confirmed" | "fulfilled" | "cancelled") {
+  "use server";
+  const order = await findById({ collection: "inventory_order", id: orderId });
+  if (!order) throw new Error("Order not found.");
+  if (next === "confirmed") {
+    if (order.status !== "draft") throw new Error("Only drafts can be confirmed.");
+    const lines = await find({ collection: "inventory_order_line", where: { orderId: { equals: orderId } }, limit: null });
+    if (!lines.length) throw new Error("Add at least one line item.");
+    const totals = new Map<string, number>();
+    for (const line of lines) totals.set(line.productId, (totals.get(line.productId) ?? 0) + line.quantity);
+    const products = await Promise.all(Array.from(totals.keys()).map(id => findById({ collection: "inventory_product", id })));
+    if (products.some((product, index) => !product || product.stock < Array.from(totals.values())[index])) throw new Error("Insufficient stock. No changes were made.");
+    for (let index = 0; index < products.length; index++) await update({ collection: "inventory_product", id: products[index]!.id, data: { stock: products[index]!.stock - Array.from(totals.values())[index] } });
+  } else if (next === "fulfilled") {
+    if (order.status !== "confirmed") throw new Error("Only confirmed orders can be fulfilled.");
+  } else if (order.status === "confirmed") {
+    const lines = await find({ collection: "inventory_order_line", where: { orderId: { equals: orderId } }, limit: null });
+    const totals = new Map<string, number>();
+    for (const line of lines) totals.set(line.productId, (totals.get(line.productId) ?? 0) + line.quantity);
+    for (const [productId, quantity] of totals) {
+      const product = await findById({ collection: "inventory_product", id: productId });
+      if (product) await update({ collection: "inventory_product", id: productId, data: { stock: product.stock + quantity } });
+    }
+  } else if (order.status !== "draft") throw new Error("This order cannot be cancelled.");
+  return update({ collection: "inventory_order", id: orderId, data: { status: next } });
+}
+
+export async function adjustStock(productId: string, quantity: number, reason: string) {
+  "use server";
+  const product = await findById({ collection: "inventory_product", id: productId });
+  if (!product || !Number.isInteger(quantity) || quantity === 0 || product.stock + quantity < 0 || !reason.trim()) throw new Error("Adjustment must have a reason and leave stock at zero or above.");
+  await update({ collection: "inventory_product", id: productId, data: { stock: product.stock + quantity } });
+  await create({ collection: "inventory_stock_adjustment", data: { productId, quantity, reason: reason.trim() } });
+  return true;
+}

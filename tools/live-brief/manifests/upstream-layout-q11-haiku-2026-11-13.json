@@ -1,0 +1,25 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-13",
+  "question": "After ruling Q11 (a page fill replaces the untouched starter page), do reading-list trials on the upstream-layout starters pass, and how do refused writes, writes per page, tool-result text and cost compare with the refusal-fixes receipt of 2026-11-08?",
+  "provider": {
+    "harness": "pi",
+    "model": "anthropic/claude-haiku-5-5",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "upstream-layout-q11",
+      "ref": "84d1926786e7496755519d944dfb2eaebae79beb"
+    }
+  ],
+  "briefs": [
+    "reading-list"
+  ],
+  "repetitions": 6,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

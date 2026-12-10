@@ -1,0 +1,27 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-12-09",
+  "question": "Sweep18 (smaller rerun of sweep17's failing trials after its fixes, the multi-value enum work and the #6603 preview fix), luna medium on default at main: maker-workshops, bike-shop, one repetition. Do sweep17's failures recur (luna maker: list titles stop linking; luna bike: the stock update held and declined; terra bike: a stampWhen field added to rows empties the report)? Read each trial for failures, refusals, system errors, streaming gaps, teaching failures and poor model behaviour, each with evidence. Descriptive, no thresholds [HUMAN 2026-11-25].",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 300,
+    "deadlineMs": 2700000
+  },
+  "arms": [
+    {
+      "id": "main",
+      "ref": "0559365f26522c78450f513ffe5a19483c9fb45b"
+    }
+  ],
+  "briefs": [
+    "maker-workshops",
+    "bike-shop"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1218,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Styling, theme and note measures are read per trial from the finished project and frames; descriptive, no thresholds."
+}

@@ -1,0 +1,34 @@
+import { GET } from "@solidjs/web/server-functions";
+import { create, find, update, remove } from "karst/db";
+
+export const listTasks = GET(async (): Promise<readonly { id: string; title: string | null; done: boolean | null }[]> => {
+  "use server";
+  return find({
+    collection: "task",
+    select: { id: true, title: true, done: true },
+    sort: [{ done: "asc" }],
+    limit: null,
+  });
+});
+
+export async function addTask(title: string): Promise<boolean> {
+  "use server";
+  const trimmed = title.trim();
+  if (trimmed.length === 0) throw new Error("Enter a task title.");
+  await create({ collection: "task", data: { title: trimmed } });
+  return true;
+}
+
+export async function completeTask(id: string): Promise<boolean> {
+  "use server";
+  const row = await find({ collection: "task", where: { id: { equals: id } }, select: { id: true, done: true }, limit: 1 });
+  if (!row[0]) return false;
+  await update({ collection: "task", id, data: { done: !row[0].done } });
+  return true;
+}
+
+export async function removeTask(id: string): Promise<boolean> {
+  "use server";
+  await remove({ collection: "task", id });
+  return true;
+}

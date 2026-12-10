@@ -1,0 +1,12 @@
+import { action, query } from "@solidjs/router";
+import { createMemo } from "solid-js";
+export function inspectSlot(name: string, ...rest: (string | undefined)[]) {
+  "use server";
+  return { count: 1 + rest.length, name, missing: rest[0] === undefined, value: rest[0] ?? null };
+}
+export const inspectAction = action(inspectSlot);
+export const inspectQuery = query(inspectSlot, "optional-slots");
+export function App() {
+  const result = createMemo(() => inspectQuery("new"));
+  return <div>{String(result())}</div>;
+}

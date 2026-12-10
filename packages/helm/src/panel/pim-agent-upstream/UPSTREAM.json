@@ -1,0 +1,40 @@
+{
+  "repository": "https://github.com/AaronCQL/pim-agent",
+  "commit": "da1e8e45b436",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "retrieval": "shallow git fetch of main at da1e8e45b436fe03b9788fb086c38228bd121ca5 (2026-11-20, v0.19.2); the ported files equal the npx opensrc copy fetched 2026-11-18",
+  "sourceFiles": [
+    "packages/web/src/files/FileTree.ts",
+    "packages/web/src/files/FileTreeView.tsx",
+    "packages/web/src/files/FileStore.ts",
+    "packages/web/src/files/FileIcon.ts",
+    "packages/web/src/files/FileTree.test.ts",
+    "packages/web/src/files/FileIcon.test.ts",
+    "packages/web/src/files/FilesView.test.tsx",
+    "packages/core/src/shared/Languages.ts",
+    "packages/core/src/shared/RepoFiles.ts",
+    "packages/web/src/format.ts"
+  ],
+  "ownership": "One-time port owned by Karst; no upstream synchronization or compatibility obligation.",
+  "adaptations": [
+    "file-tree.ts: FileTree.ts with format.ts's baseName and RepoFiles.ts's FolderEntry and FolderListing; folder listings built from the flat accepted path list (folders before files, then by name with localeCompare; one folder level per row, no single-child merging); the tree keyboard as a pure function (Up, Down, Home, End, Right, Left, Enter; Enter on a folder toggles it, as upstream's row button did) after Helm's Structure view",
+    "file-store.ts: FileStore.ts listing every source_list page once through a port instead of a folder at a time, stopping at 5,000 paths with the root's \"Some files not shown\" note; the filter local over the listed paths with source_list's match folding and ranking (matchingSourceFilesV1); source_read ranges of 1,000 lines, a range refused as too large retried with half the lines down to 25, and a next-range read from where the last stopped; a caller's refresh on an accepted-basis change instead of a repository watch, keeping the read extent and clearing a selected file that is gone (unlisted, or refused as missing past the cap) with a note; a keyboard cursor beside the selection",
+    "file-tree-view.tsx: FileTreeView.tsx with one Tab stop, a focus ring and aria-activedescendant (ids stable per row key) on the role=\"tree\" list instead of a button per row; notes outside the tree; Helm theme tokens, Helm's filter field and Helm's icons; no change letters, holds-changes dots or review-comment badges",
+    "file-icon.ts: FileIcon.ts's name and extension table, its griddy-icons values mapped to Lucide's in Helm's icon set (file, file-code, file-text, folder, folder-open, git-branch, lock); the groups the accepted view never lists (config, shell, image, secret, docker, data, table, archive) take the plain file icon",
+    "file-languages.ts: Languages.ts verbatim, for file-icon.ts's code fallback",
+    "test/file-tree.test.ts, test/file-icon.test.ts, test/file-store.test.ts, test/file-tree-view.test.tsx, test/files-fixture.ts: the FileTree and FileIcon tests and the FilesView cases that still apply, rewritten over the store, the view and a fake port"
+  ],
+  "karstFiles": [
+    "packages/helm/src/panel/file-tree.ts",
+    "packages/helm/src/panel/file-tree-view.tsx",
+    "packages/helm/src/panel/file-store.ts",
+    "packages/helm/src/panel/file-icon.ts",
+    "packages/helm/src/panel/file-languages.ts",
+    "packages/helm/test/file-tree.test.ts",
+    "packages/helm/test/file-icon.test.ts",
+    "packages/helm/test/file-store.test.ts",
+    "packages/helm/test/file-tree-view.test.tsx",
+    "packages/helm/test/files-fixture.ts"
+  ]
+}

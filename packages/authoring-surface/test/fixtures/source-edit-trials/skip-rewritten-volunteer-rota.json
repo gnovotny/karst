@@ -1,0 +1,31 @@
+{
+ "trial": "6cf4c5 templates-first.volunteer-rota.1 frame 1595",
+ "request": {
+  "files": [
+   {
+    "kind": "replace",
+    "path": "src/routes/index.tsx",
+    "replacements": [
+     {
+      "oldText": "import { Link } from \"@solidjs/router\";",
+      "newText": ""
+     },
+     {
+      "oldText": "<Link class=\"font-medium text-primary underline\" href=\"/volunteers\">Manage volunteers</Link>",
+      "newText": "<a class=\"font-medium text-primary underline\" href=\"/volunteers\">Manage volunteers</a>"
+     },
+     {
+      "oldText": "</Link>",
+      "newText": "</a>"
+     }
+    ]
+   }
+  ]
+ },
+ "draft": [
+  {
+   "path": "src/routes/index.tsx",
+   "source": "import { Link } from \"@solidjs/router\";\n\nexport default function Home() {\n  return (\n    <main class=\"mx-auto min-h-screen max-w-4xl px-6 py-12\">\n      <p class=\"text-sm font-semibold uppercase tracking-wide text-muted-foreground\">Community Food Bank</p>\n      <h1 class=\"mt-2 text-3xl font-bold\">Upcoming shifts</h1>\n      <p class=\"mt-2 text-muted-foreground\">Your next opportunity to help out.</p>\n      <section class=\"mt-8 rounded-xl border border-border bg-card p-6\">\n        <p class=\"text-sm font-medium text-muted-foreground\">Saturday, November 28 · 9:00 am</p>\n        <h2 class=\"mt-2 text-xl font-semibold\">Packer</h2>\n        <p class=\"mt-1\">Priya Shah</p>\n      </section>\n      <p class=\"mt-8\"><Link class=\"font-medium text-primary underline\" href=\"/volunteers\">Manage volunteers</Link></p>\n    </main>\n  );\n}\n"
+  }
+ ]
+}

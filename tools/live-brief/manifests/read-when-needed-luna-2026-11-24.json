@@ -1,0 +1,34 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-24",
+  "question": "Does read-when-needed need fewer model requests to the first saved write than default on luna? It reads client, server and data guidance on demand instead of before the first write (eval design \u00a73, \u00a76, \u00a78; sized from the 2026-11-24 guidance-inline full run, paired SD 1.92). Decision rule, fixed before the run: read-when-needed wins on luna if the mean paired difference of requests to the first saved write (read-when-needed minus default) is below 0 with exact sign-flip p < 0.05, its get_guidance calls before the first saved write (summed per arm over the trials, read from the conversation files) are fewer than default's, and no guardrail trips. Guardrails, each read-when-needed against default in this run: mean refusals per trial higher by 1.0 or more; 3 or more additional trials with a cancelled question; 3 or more additional trials with a failed or not-served render; 3 or more additional trials with a failed journal row, or a journal code in at least 2 read-when-needed trials and no default trial; 3 or more fewer ok verdicts; 2 or more additional trials with no saved write in the build step. A tripped guardrail means not a win, not a loss. Invalid trials are not counted and their blocks drop. Run with --parallel 2: each block's two trials run side by side. A win keeps read-when-needed as a variant and asks for a second model (R4); it does not change the default.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "7cc28e7c94d4dadd5b5cf2cf87bee17b858d6acb"
+    },
+    {
+      "id": "read-when-needed",
+      "ref": "7cc28e7c94d4dadd5b5cf2cf87bee17b858d6acb",
+      "instructionSet": ["read-when-needed"],
+      "promptMarker": "Read a section below on demand"
+    }
+  ],
+  "briefs": [
+    "todo",
+    "tracker",
+    "bakery"
+  ],
+  "repetitions": 5,
+  "orderSeed": 1126,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted."
+}

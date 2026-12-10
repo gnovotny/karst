@@ -1,0 +1,31 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "After the scaffold-catalog run of 2026-11-25, do the recipe field add (collection.field.add reaches a TaskArea or Collection's template forms and lists) and the slot pointers (a source write that changes template-owned code carries KST_TEMPLATE_INSTANCE_EDITED naming the slots and the instance.update that sets them) move luna's follow-ups onto slots on the same briefs? The before arm is main just before the field add (e1d592b5a, defect C fixed), the after arm main with both; both run the default instruction set and share one prompt. Descriptive, like that run: its main output is the fallback map per part (scaffolded, hand-written gap, or miss) for the two briefs. Read before the run, for the after arm against the before arm, counted over trials that reach the follow-up: Paid to date through aggregateColumns and Overdue only through filterPresets (customers-orders); the todo due date carried to the TaskArea list's forms and columns by the field add; KST_TEMPLATE_INSTANCE_EDITED and KST_ASSEMBLY_PART_REMOVED notices emitted and the next call after each; editedScaffold; hand-added form fields lost to a replace; refused application_write calls per trial. Guardrails, after against before: mean refusals per trial higher by 1.0 or more; 3 or more additional trials with a cancelled question; 3 or more additional failed or not-served renders; 3 or more additional failed journal rows; 3 or more fewer ok verdicts; 2 or more additional trials with no saved build write; 2 or more additional noCollection trials. Invalid trials are not counted and their blocks drop.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "before",
+      "ref": "e1d592b5ae8427a70da82c42e495b9025a171348"
+    },
+    {
+      "id": "after",
+      "ref": "ff80f1f5f115a605c45c24b9b8a1e5ae6e913211"
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo"
+  ],
+  "repetitions": 3,
+  "orderSeed": 1125,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. The storage label and the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) are read per trial for the fallback map; the notices and the next call are read from each trial's journal."
+}

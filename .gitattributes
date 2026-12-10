@@ -1,0 +1,5 @@
+# Force text diffs for TS sources — packages/nf-effects/src/analyze.ts trips git's
+# binary heuristic and was rendering as "Bin" in review diffs, hiding the code.
+*.ts diff
+*.mjs diff
+*.md diff

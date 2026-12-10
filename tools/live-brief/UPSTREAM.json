@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/emdash-cms/emdash-build",
+  "commit": "e072f0f92f35",
+  "license": "MIT",
+  "licenseFile": "UPSTREAM-LICENSE",
+  "retrieval": "npx opensrc copy of main (no .git in the copy); commit taken from the GitHub API",
+  "sourceFiles": [
+    "scripts/smoke-chat.mjs",
+    "scripts/smoke-turns.mjs",
+    "scripts/smoke-briefs.json",
+    "test/smoke-turns.test.mjs",
+    "src/worker/public-site-audit.ts"
+  ],
+  "ownership": "One-time extraction owned by Karst; no upstream synchronization or compatibility obligation.",
+  "adaptations": [
+    "Conversation routes and agent_settled instead of the agent WebSocket and Durable Object turn records",
+    "Rendered text from main in a fresh browser context instead of visibleText over fetched HTML; visibleText, stripHidden, auditUrl, replyPersisted and askedQuestions are not copied",
+    "landed === null reports inconclusive instead of ok",
+    "followUpFailure names no brief's content; followUpStoryMove becomes assertions and buildAssertions",
+    "The crawl's route and request limits truncate instead of failing; a Playwright adapter is the injected page fetcher",
+    "summarizeTurns reads Pi usage and tool events; finalSaveMs, subcall tokens and sync timings have no Karst source",
+    "Three record-app briefs added; the upstream prompt and answer are sent as one message",
+    "The trial state machine (trial.mjs) runs an arm check before the first send and after each step: the conversation's instruction set and the system prompt's marker; a failed check ends the trial invalid, a status upstream has no counterpart for"
+  ]
+}

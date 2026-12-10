@@ -1,0 +1,28 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "sol medium default at main f3c85aab45e9331c6c36464fd130e37b4f7f487a, the pre-sweep check after the app.update schema and recovery fix (63d8e23c2), the themes topic split (478ee2583) and the preset bullet: whether app.update calls return, whether any write is stuck, follow-ups that save, hand edits per trial (handEdits, handEditFiles, editedScaffold), which files are hand-edited, whether todo builds keep the TaskArea scaffold, app.update and preset use, structural operations, refusals by code and ok, against the 2026-11-26 run at 09f774f03 (8 hand edits). Descriptive, no thresholds. Invalid trials are not counted.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6.1-sol",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "f3c85aab45e9331c6c36464fd130e37b4f7f487a"
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo",
+    "tracker"
+  ],
+  "repetitions": 2,
+  "orderSeed": 1126,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds, the follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

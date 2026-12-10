@@ -1,0 +1,32 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-08",
+  "question": "Does application_write's named Operation (B) cause fewer malformed calls than the merged form with its arm hint (A)? T3 of the application write operations plan; malformed calls are KST_SOURCE_REQUEST_INVALID, a server shape refusal or KST_APPLICATION_REFERENCE_UNRESOLVED, by code and field.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "merged",
+      "ref": "e9dd63aeacdec49df43b38c447439aef8a2b0c1e"
+    },
+    {
+      "id": "named",
+      "ref": "e9dd63aeacdec49df43b38c447439aef8a2b0c1e",
+      "env": {
+        "KARST_APPLICATION_WRITE_OPERATIONS": "named"
+      }
+    }
+  ],
+  "briefs": [
+    "reading-list"
+  ],
+  "repetitions": 3,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-12-08",
+  "question": "Sweep13 (styling), luna medium on default: base c6ed9e2bd2 (main before the merge) against candidate 94e60d86ef (utility-first Styling and UI, design guidance Theme colors, the KST_STYLESHEET_RULES and KST_APP_THEME_DROPPED save notes). Three briefs (chess, bakery, kanban), one repetition. Read per cell base against candidate: ok, refused writes, calls, wall, tokens; class attributes with utilities against stylesheet-defined classes, style rules and raw colors added to project stylesheets, raw color classes, whether src/app.css keeps every theme value app.update wrote, a pinned mode, the two notes and KST_OFF_TOKEN_COLOR and whether a later save acted on them, and the .tsx/.css write order. Descriptive, no thresholds; arms never ranked [HUMAN 2026-11-25].",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "base",
+      "ref": "c6ed9e2bd2c6094fa3e4379d76fcf9fa8d99d4d9",
+      "promptMarker": "Use Tailwind v4 utilities in Solid's class attribute"
+    },
+    {
+      "id": "candidate",
+      "ref": "94e60d86efe2252f2150ce8fc9014c8b3a2cdf54",
+      "promptMarker": "Style utility-first: put an element's look"
+    }
+  ],
+  "briefs": [
+    "chess",
+    "bakery",
+    "kanban"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1208,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Styling, theme and note measures are read per trial from the finished project and frames; descriptive, no thresholds."
+}

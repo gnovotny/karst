@@ -1,0 +1,661 @@
+diff --git a/dist/collapsible/6X2KlTum.js b/dist/collapsible/6X2KlTum.js
+index 12fff28715308ca126ece91c7735be69300b13a3..9341391bc1007e5515374b89360716a6c0653ea1 100644
+--- a/dist/collapsible/6X2KlTum.js
++++ b/dist/collapsible/6X2KlTum.js
+@@ -23,8 +23,11 @@ function CollapsibleContent(props) {
+ 	const [ref, setRef] = createSignal();
+ 	const context = useCollapsibleContext();
+ 	const mergedProps = merge({ id: context.generateId("content") }, props);
+-	const others = omit(mergedProps, "ref", "id", "style");
+-	const { isMounted: present } = createPresence(() => context.shouldMount() || void 0, { transitionDuration: 0 });
++	const others = omit(mergedProps, "ref", "id", "style", "exitDuration");
++	const { isMounted: present } = createPresence(() => context.shouldMount() || void 0, {
++		enterDuration: 0,
++		exitDuration: () => mergedProps.exitDuration ?? 0
++	});
+ 	const [height, setHeight] = createSignal(0);
+ 	const [width, setWidth] = createSignal(0);
+ 	const isOpen = () => context.isOpen() || present();
+diff --git a/dist/collapsible/DEHVPALT.jsx b/dist/collapsible/DEHVPALT.jsx
+index e54b926fec3bd069662fa574bfb3ac09b9c109a0..4be468cdbab4e82b5aab9728f2166d4ffc8cbdc7 100644
+--- a/dist/collapsible/DEHVPALT.jsx
++++ b/dist/collapsible/DEHVPALT.jsx
+@@ -22,8 +22,11 @@ function CollapsibleContent(props) {
+ 	const [ref, setRef] = createSignal();
+ 	const context = useCollapsibleContext();
+ 	const mergedProps = merge({ id: context.generateId("content") }, props);
+-	const others = omit(mergedProps, "ref", "id", "style");
+-	const { isMounted: present } = createPresence(() => context.shouldMount() || void 0, { transitionDuration: 0 });
++	const others = omit(mergedProps, "ref", "id", "style", "exitDuration");
++	const { isMounted: present } = createPresence(() => context.shouldMount() || void 0, {
++		enterDuration: 0,
++		exitDuration: () => mergedProps.exitDuration ?? 0
++	});
+ 	const [height, setHeight] = createSignal(0);
+ 	const [width, setWidth] = createSignal(0);
+ 	const isOpen = () => context.isOpen() || present();
+diff --git a/dist/date-field/index.js b/dist/date-field/index.js
+index 802868a933bfdb05b2357732610eac265ff37e53..0924fb9638c452cbca5dd82ea6645d29b8a9c253 100644
+--- a/dist/date-field/index.js
++++ b/dist/date-field/index.js
+@@ -134,7 +134,7 @@ function DateFieldLabel(props) {
+ */
+ function createDateFieldContextValue(state, options) {
+ 	const [inputRef, setInputRef] = createSignal();
+-	const [valueDescriptionId, setValueDescriptionId] = createSignal();
++	const [valueDescriptionId, setValueDescriptionId] = createSignal(void 0, { ownedWrite: true });
+ 	const [fieldAriaLabel, setFieldAriaLabel] = createSignal();
+ 	const [fieldAriaLabelledBy, setFieldAriaLabelledBy] = createSignal();
+ 	const [fieldAriaDescribedBy, setFieldAriaDescribedBy] = createSignal();
+@@ -795,22 +795,12 @@ function DateFieldSegment(props) {
+ 		const type = mergedProps.segment.type;
+ 		const isPlaceholder = mergedProps.segment.isPlaceholder;
+ 		const text = mergedProps.segment.text;
+-		if (resolvedDateValue && type === "month" && !isPlaceholder) return {
+-			kind: "month",
+-			value: monthDateFormatter().format(resolvedDateValue)
+-		};
+-		if (resolvedDateValue && type === "hour" && !isPlaceholder) return {
+-			kind: "hour",
+-			value: hourDateFormatter().format(resolvedDateValue)
+-		};
+-		if (resolvedDateValue) return { kind: "none" };
+-		return {
+-			kind: "fallback",
+-			value: isPlaceholder ? "" : text
+-		};
+-	}, (result) => {
+-		if (result.kind === "month") setTextValue((prev) => result.value !== prev ? `${prev} – ${result.value}` : result.value);
+-		else if (result.kind === "hour" || result.kind === "fallback") setTextValue(result.value);
++		if (isPlaceholder) return "";
++		if (resolvedDateValue && type === "month") return `${text} – ${monthDateFormatter().format(resolvedDateValue)}`;
++		if (resolvedDateValue && type === "hour") return hourDateFormatter().format(resolvedDateValue);
++		return text;
++	}, (value) => {
++		setTextValue(value);
+ 	});
+ 	createEffect(() => context.focusManager(), (focusManager) => {
+ 		const element = untrack(ref);
+diff --git a/dist/date-field/index.jsx b/dist/date-field/index.jsx
+index 982d9070c06de3a0375a15a836442de57f3c5586..ec939534b237913752756e032baee9c2a27fe894 100644
+--- a/dist/date-field/index.jsx
++++ b/dist/date-field/index.jsx
+@@ -89,7 +89,7 @@ function DateFieldLabel(props) {
+ */
+ function createDateFieldContextValue(state, options) {
+ 	const [inputRef, setInputRef] = createSignal();
+-	const [valueDescriptionId, setValueDescriptionId] = createSignal();
++	const [valueDescriptionId, setValueDescriptionId] = createSignal(void 0, { ownedWrite: true });
+ 	const [fieldAriaLabel, setFieldAriaLabel] = createSignal();
+ 	const [fieldAriaLabelledBy, setFieldAriaLabelledBy] = createSignal();
+ 	const [fieldAriaDescribedBy, setFieldAriaDescribedBy] = createSignal();
+@@ -706,22 +706,12 @@ function DateFieldSegment(props) {
+ 		const type = mergedProps.segment.type;
+ 		const isPlaceholder = mergedProps.segment.isPlaceholder;
+ 		const text = mergedProps.segment.text;
+-		if (resolvedDateValue && type === "month" && !isPlaceholder) return {
+-			kind: "month",
+-			value: monthDateFormatter().format(resolvedDateValue)
+-		};
+-		if (resolvedDateValue && type === "hour" && !isPlaceholder) return {
+-			kind: "hour",
+-			value: hourDateFormatter().format(resolvedDateValue)
+-		};
+-		if (resolvedDateValue) return { kind: "none" };
+-		return {
+-			kind: "fallback",
+-			value: isPlaceholder ? "" : text
+-		};
+-	}, (result) => {
+-		if (result.kind === "month") setTextValue((prev) => result.value !== prev ? `${prev} – ${result.value}` : result.value);
+-		else if (result.kind === "hour" || result.kind === "fallback") setTextValue(result.value);
++		if (isPlaceholder) return "";
++		if (resolvedDateValue && type === "month") return `${text} – ${monthDateFormatter().format(resolvedDateValue)}`;
++		if (resolvedDateValue && type === "hour") return hourDateFormatter().format(resolvedDateValue);
++		return text;
++	}, (value) => {
++		setTextValue(value);
+ 	});
+ 	createEffect(() => context.focusManager(), (focusManager) => {
+ 		const element = untrack(ref);
+diff --git a/dist/drawer/CqrCexyM.jsx b/dist/drawer/CqrCexyM.jsx
+index 28bf595524bed97fef6b4ba8df31aded66e07a3c..d4e3de15591fdba830bff23af0fa0bab31f068b4 100644
+--- a/dist/drawer/CqrCexyM.jsx
++++ b/dist/drawer/CqrCexyM.jsx
+@@ -274,7 +274,7 @@ function DrawerContent(props) {
+ 	return <DialogContent ref={p.ref} style={combineStyle({
+ 		transform: transformValue(),
+ 		"transition-duration": ctx.isDragging() ? "0ms" : void 0
+-	}, p.style)} onPointerDown={onPointerDown} onTouchStart={onTouchStart} onTransitionEnd={onTransitionEnd} data-side={ctx.side()} data-opening={ctx.transitionState() === "opening" ? "" : void 0} data-closing={ctx.transitionState() === "closing" ? "" : void 0} data-snapping={ctx.transitionState() === "snapping" ? "" : void 0} data-transitioning={ctx.isTransitioning() ? "" : void 0} {...others} />;
++	}, p.style)} onPointerDown={onPointerDown} onTouchStart={onTouchStart} onTransitionEnd={onTransitionEnd} onOpenAutoFocus={p.onOpenAutoFocus} onPointerDownOutside={p.onPointerDownOutside} onFocusOutside={p.onFocusOutside} onInteractOutside={p.onInteractOutside} data-side={ctx.side()} data-opening={ctx.transitionState() === "opening" ? "" : void 0} data-closing={ctx.transitionState() === "closing" ? "" : void 0} data-snapping={ctx.transitionState() === "snapping" ? "" : void 0} data-transitioning={ctx.isTransitioning() ? "" : void 0} {...others} />;
+ }
+ // src/drawer/drawer-overlay.tsx
+ /**
+diff --git a/dist/drawer/xsGc4ocZ.js b/dist/drawer/xsGc4ocZ.js
+index b5fd0ecef9f0d9d4b9e2cb624cb9c98d3aa59e69..3e574b7820fd076fa8bcf2f7a3bfaf1310cda9ad 100644
+--- a/dist/drawer/xsGc4ocZ.js
++++ b/dist/drawer/xsGc4ocZ.js
+@@ -286,6 +286,18 @@ function DrawerContent(props) {
+ 		onPointerDown,
+ 		onTouchStart,
+ 		onTransitionEnd,
++		get onOpenAutoFocus() {
++			return p.onOpenAutoFocus;
++		},
++		get onPointerDownOutside() {
++			return p.onPointerDownOutside;
++		},
++		get onFocusOutside() {
++			return p.onFocusOutside;
++		},
++		get onInteractOutside() {
++			return p.onInteractOutside;
++		},
+ 		get "data-side"() {
+ 			return ctx.side();
+ 		},
+diff --git a/dist/hover-card/6OerWUKN.jsx b/dist/hover-card/6OerWUKN.jsx
+index b8a7529928b25f9376a2623b843043c974543e08..7fa807bcea6167b1e3274d4519ea2c9233ac0c47 100644
+--- a/dist/hover-card/6OerWUKN.jsx
++++ b/dist/hover-card/6OerWUKN.jsx
+@@ -165,7 +165,8 @@ function HoverCardRoot(props) {
+ 	};
+ 	createEffect(() => disclosureState.isOpen(), (isOpen) => {
+ 		if (!isOpen) return;
+-		createEventListener(document, "pointermove", onHoverOutside, true);
++		document.addEventListener("pointermove", onHoverOutside, true);
++		return () => document.removeEventListener("pointermove", onHoverOutside, true);
+ 	});
+ 	onCleanup(() => {
+ 		cancelOpening();
+diff --git a/dist/hover-card/DllC-Fq7.js b/dist/hover-card/DllC-Fq7.js
+index f4e9f084c77b116bcaa006add810b812d98c014f..decbafebbb2f5510a078a2993af6655a0d792d4d 100644
+--- a/dist/hover-card/DllC-Fq7.js
++++ b/dist/hover-card/DllC-Fq7.js
+@@ -181,7 +181,8 @@ function HoverCardRoot(props) {
+ 	};
+ 	createEffect(() => disclosureState.isOpen(), (isOpen) => {
+ 		if (!isOpen) return;
+-		createEventListener(document, "pointermove", onHoverOutside, true);
++		document.addEventListener("pointermove", onHoverOutside, true);
++		return () => document.removeEventListener("pointermove", onHoverOutside, true);
+ 	});
+ 	onCleanup(() => {
+ 		cancelOpening();
+diff --git a/dist/index/BfdYk97i.d.ts b/dist/index/BfdYk97i.d.ts
+index 56c8eb445b09a18864e0b7d771e1405bd91a6d36..920dda5698877494bde99a443c8b466adfdb838a 100644
+--- a/dist/index/BfdYk97i.d.ts
++++ b/dist/index/BfdYk97i.d.ts
+@@ -18,7 +18,10 @@ interface CollapsibleContextValue {
+   registerContentId: (id: string) => () => void;
+ }
+ declare function useCollapsibleContext(): CollapsibleContextValue;
+-interface CollapsibleContentOptions {}
++interface CollapsibleContentOptions {
++  /** Milliseconds the content stays mounted after closing, so an exit animation can play. Default 0. */
++  exitDuration?: number;
++}
+ interface CollapsibleContentCommonProps<T extends HTMLElement = HTMLElement> {
+   id: string;
+   ref: Ref<T>;
+diff --git a/dist/index/z0XBlTLA.d.ts b/dist/index/z0XBlTLA.d.ts
+index 44fcf9fbd7147528d1182fa8a339d94116846e2b..0f018e48a677b40cfc54f9fca3da917a254603e4 100644
+--- a/dist/index/z0XBlTLA.d.ts
++++ b/dist/index/z0XBlTLA.d.ts
+@@ -185,6 +185,8 @@ interface ToastRootOptions {
+   duration?: number;
+   /** Whether the toast should ignore duration and disappear only by a user action. */
+   persistent?: boolean;
++  /** Milliseconds the toast stays mounted after closing, so an exit animation can play. Default 0. */
++  exitDuration?: number;
+   /**
+    * Event handler called when the dismiss timer is paused.
+    * This occurs when the pointer is moved over the region or the region is focused.
+diff --git a/dist/menubar-trigger/DZDSSWSO.js b/dist/menubar-trigger/DZDSSWSO.js
+index 38fab5dd764b22f7210136b71ef068e4db2d43d9..4da909e7b2538b88710547d3460c69b41ab23ce9 100644
+--- a/dist/menubar-trigger/DZDSSWSO.js
++++ b/dist/menubar-trigger/DZDSSWSO.js
+@@ -38,7 +38,7 @@ function MenubarRoot(props) {
+ 		onChange: (value) => mergedProps.onValueChange?.(value)
+ 	});
+ 	const [lastValue, setLastValue] = createSignal(void 0, { ownedWrite: true });
+-	const [menuRefs, setMenuRefs] = createSignal(/* @__PURE__ */ new Map());
++	const [menuRefs, setMenuRefs] = createSignal(/* @__PURE__ */ new Map(), { ownedWrite: true });
+ 	const [autoFocusMenu, setAutoFocusMenu] = (0, primitives_exports.createControllableSignal)({
+ 		value: () => mergedProps.autoFocusMenu,
+ 		defaultValue: () => false,
+diff --git a/dist/menubar-trigger/DpGObVFy.jsx b/dist/menubar-trigger/DpGObVFy.jsx
+index f622fec401568c22c06581781f95d2c29fcd4735..4c7e7bb75972b5f7f2ffdf637175a003044ca40c 100644
+--- a/dist/menubar-trigger/DpGObVFy.jsx
++++ b/dist/menubar-trigger/DpGObVFy.jsx
+@@ -36,7 +36,7 @@ function MenubarRoot(props) {
+ 		onChange: (value) => mergedProps.onValueChange?.(value)
+ 	});
+ 	const [lastValue, setLastValue] = createSignal(void 0, { ownedWrite: true });
+-	const [menuRefs, setMenuRefs] = createSignal(/* @__PURE__ */ new Map());
++	const [menuRefs, setMenuRefs] = createSignal(/* @__PURE__ */ new Map(), { ownedWrite: true });
+ 	const [autoFocusMenu, setAutoFocusMenu] = (0, primitives_exports.createControllableSignal)({
+ 		value: () => mergedProps.autoFocusMenu,
+ 		defaultValue: () => false,
+diff --git a/dist/navigation-menu/index.js b/dist/navigation-menu/index.js
+index 1750954498827c3829570840b9fb8902648f6cdc..b846afabc32dca39455c406ee8c32fbea922fbb1 100644
+--- a/dist/navigation-menu/index.js
++++ b/dist/navigation-menu/index.js
+@@ -150,9 +150,7 @@ function NavigationMenuPortal(props) {
+ 		return memo(() => {
+ 			return !!context.viewportPresent();
+ 		})() ? createComponent(MenuPortal, mergeProps({ get mount() {
+-			return memo(() => {
+-				return menuContext.parentMenuContext() == null;
+-			})() ? context.viewportRef() : void 0;
++			return menuContext.parentMenuContext() == null ? context.viewportRef() : void 0;
+ 		} }, props)) : void 0;
+ 	});
+ }
+diff --git a/dist/navigation-menu/index.jsx b/dist/navigation-menu/index.jsx
+index 243251f31dd32ef87bab048dba917d0d9ebf7e4f..0e2359a3d1fd0f21dd8ad98a921ab4cd46182901 100644
+--- a/dist/navigation-menu/index.jsx
++++ b/dist/navigation-menu/index.jsx
+@@ -125,7 +125,7 @@ function NavigationMenuPortal(props) {
+ 	const context = useNavigationMenuContext();
+ 	const menuContext = useMenuContext();
+ 	return <Show when={context.viewportPresent()}>
+-			<MenuPortal mount={menuContext.parentMenuContext() == null ? context.viewportRef() : void 0} {...props} />
++			<MenuPortal mount={(() => menuContext.parentMenuContext() == null ? context.viewportRef() : void 0)()} {...props} />
+ 		</Show>;
+ }
+ // src/navigation-menu/navigation-menu-root.tsx
+diff --git a/dist/number-field/BE2LPOeS.jsx b/dist/number-field/BE2LPOeS.jsx
+index e8666e1ac9c94b8fa4936f025b9766f58b6e1f19..6ecc8058a66be5f4d5ca6793ed66d4b1cc3a5e39 100644
+--- a/dist/number-field/BE2LPOeS.jsx
++++ b/dist/number-field/BE2LPOeS.jsx
+@@ -174,8 +174,11 @@ function NumberFieldRoot(props) {
+ 		}
+ 	});
+ 	const displayValue = () => {
+-		const rawValue = parseRawValue(value());
+-		return value() === void 0 || Number.isNaN(rawValue) ? "" : formatNumber(rawValue);
++		const text = value();
++		// Karst: typed text shows as typed; a change event (blur, Enter) formats it.
++		if (typeof text === "string") return text;
++		const rawValue = parseRawValue(text);
++		return text === void 0 || Number.isNaN(rawValue) ? "" : formatNumber(rawValue);
+ 	};
+ 	function isAllowedInput(char) {
+ 		if (mergedProps.allowedInput !== void 0) return mergedProps.allowedInput.test(char);
+diff --git a/dist/number-field/V-G7J7ol.js b/dist/number-field/V-G7J7ol.js
+index 5e2622ab430c23b570dbaae59483212a6b74956c..22bb726d6d8ae19cda94f31a79ff921fb0b15222 100644
+--- a/dist/number-field/V-G7J7ol.js
++++ b/dist/number-field/V-G7J7ol.js
+@@ -280,8 +280,11 @@ function NumberFieldRoot(props) {
+ 		}
+ 	});
+ 	const displayValue = () => {
+-		const rawValue = parseRawValue(value());
+-		return value() === void 0 || Number.isNaN(rawValue) ? "" : formatNumber(rawValue);
++		const text = value();
++		// Karst: typed text shows as typed; a change event (blur, Enter) formats it.
++		if (typeof text === "string") return text;
++		const rawValue = parseRawValue(text);
++		return text === void 0 || Number.isNaN(rawValue) ? "" : formatNumber(rawValue);
+ 	};
+ 	function isAllowedInput(char) {
+ 		if (mergedProps.allowedInput !== void 0) return mergedProps.allowedInput.test(char);
+diff --git a/dist/resizable/index.js b/dist/resizable/index.js
+index 585703ffe622ec620f9648710e4c1025ffc52d5a..b0d5e3cfa2fc8a4154125253ee96fe1411a05028 100644
+--- a/dist/resizable/index.js
++++ b/dist/resizable/index.js
+@@ -917,6 +917,11 @@ function ResizablePanel(props) {
+ 		}
+ 		instance.expand(strategy ?? "both");
+ 	};
++	// Karst: read the children getter once per render; each read runs the child components again.
++	const renderChildren = () => {
++		const body = p.children;
++		return typeof body === "function" ? body(childrenProps) : body;
++	};
+ 	const childrenProps = {
+ 		get size() {
+ 			return panelSize();
+@@ -987,14 +992,7 @@ function ResizablePanel(props) {
+ 			ref(() => {
+ 				return [setRef, p.ref];
+ 			}, _el$);
+-			insert(_el$, (() => {
+-				var _c$ = memo(() => {
+-					return typeof p.children === "function";
+-				});
+-				return () => {
+-					return _c$() ? p.children(childrenProps) : p.children;
+-				};
+-			})());
++			insert(_el$, renderChildren);
+ 			return _el$;
+ 		}
+ 	});
+@@ -1228,6 +1226,11 @@ function ResizableRoot(props) {
+ 			}
+ 		});
+ 	};
++	// Karst: read the children getter once per render; each read runs the child components again.
++	const renderChildren = () => {
++		const body = p.children;
++		return typeof body === "function" ? body(childrenProps) : body;
++	};
+ 	const childrenProps = {
+ 		get orientation() {
+ 			return p.orientation;
+@@ -1294,14 +1297,7 @@ function ResizableRoot(props) {
+ 							setRef(el);
+ 						}, p.ref];
+ 					}, _el$);
+-					insert(_el$, (() => {
+-						var _c$ = memo(() => {
+-							return typeof p.children === "function";
+-						});
+-						return () => {
+-							return _c$() ? p.children(childrenProps) : p.children;
+-						};
+-					})());
++					insert(_el$, renderChildren);
+ 					return _el$;
+ 				}
+ 			});
+diff --git a/dist/resizable/index.jsx b/dist/resizable/index.jsx
+index b975b52dbdbe3640eef1d2dedfd5bd842f207562..40992504b292aa03cc0ad6cc24e9826f01e1e4fe 100644
+--- a/dist/resizable/index.jsx
++++ b/dist/resizable/index.jsx
+@@ -840,6 +840,11 @@ function ResizablePanel(props) {
+ 		}
+ 		instance.expand(strategy ?? "both");
+ 	};
++	// Karst: read the children getter once per render; each read runs the child components again.
++	const renderChildren = () => {
++		const body = p.children;
++		return typeof body === "function" ? body(childrenProps) : body;
++	};
+ 	const childrenProps = {
+ 		get size() {
+ 			return panelSize();
+@@ -888,7 +893,7 @@ function ResizablePanel(props) {
+ 		"flex-shrink": 0,
+ 		overflow: "hidden"
+ 	})} data-collapsed={collapsed() ? "" : void 0} data-expanded={p.collapsible && !collapsed() ? "" : void 0} data-orientation={context.orientation()} data-kb-resizable-panel="" {...others}>
+-				{typeof p.children === "function" ? p.children(childrenProps) : p.children}
++				{renderChildren()}
+ 			</div>
+ 		</ResizablePanelContext>;
+ }
+@@ -1120,6 +1125,11 @@ function ResizableRoot(props) {
+ 			}
+ 		});
+ 	};
++	// Karst: read the children getter once per render; each read runs the child components again.
++	const renderChildren = () => {
++		const body = p.children;
++		return typeof body === "function" ? body(childrenProps) : body;
++	};
+ 	const childrenProps = {
+ 		get orientation() {
+ 			return p.orientation;
+@@ -1170,7 +1180,7 @@ function ResizableRoot(props) {
+ 		"flex-direction": p.orientation === "horizontal" ? "row" : "column",
+ 		overflow: "hidden"
+ 	}, p.style)} data-orientation={p.orientation} data-kb-resizable-root="" {...others}>
+-					{typeof p.children === "function" ? p.children(childrenProps) : p.children}
++					{renderChildren()}
+ 				</div>
+ 			</ResizableInternalContext>
+ 		</ResizableContext>;
+diff --git a/dist/tabs/CbYjsjkK.js b/dist/tabs/CbYjsjkK.js
+index 9b2a03148c0b565bb4ff3f74cfce5da522c908f8..be9f08d3d66bde38aaa1594103821cc3cd594687 100644
+--- a/dist/tabs/CbYjsjkK.js
++++ b/dist/tabs/CbYjsjkK.js
+@@ -75,21 +75,37 @@ function TabsContent(props) {
+ 	const triggerId = () => context.triggerIdsMap().get(props.value) ?? context.generateTriggerId(props.value);
+ 	const isSelected = () => context.listState().selectedKey() === props.value;
+ 	const { isMounted: present } = createPresence(() => props.forceMount || isSelected() || void 0, { transitionDuration: 0 });
+-	createEffect(() => [ref(), present()], ([refEl, isPresent]) => {
++	// Karst: the walk reads the computed style of every ancestor of each candidate, after each
++	// mutation's style invalidation, so content that changes many times a second (a streamed log)
++	// blocked the page for seconds. A burst of mutations shares one walk (100 ms), and a panel that
++	// renders no box (a hidden forceMount panel) is not walked: nothing in it is visible, so it is
++	// its own focus stop, as the walk would find. Selecting it walks it again.
++	createEffect(() => [ref(), present(), isSelected()], ([refEl, isPresent]) => {
+ 		if (refEl == null || !isPresent) return;
++		let timer;
+ 		const updateTabIndex = () => {
++			timer = void 0;
++			if (refEl.getClientRects().length === 0) {
++				setTabIndex(0);
++				return;
++			}
+ 			const walker = getFocusableTreeWalker(refEl, { tabbable: true });
+ 			setTabIndex(walker.nextNode() ? void 0 : 0);
+ 		};
+ 		updateTabIndex();
+-		const observer = new MutationObserver(updateTabIndex);
++		const observer = new MutationObserver(() => {
++			if (timer === void 0) timer = setTimeout(updateTabIndex, 100);
++		});
+ 		observer.observe(refEl, {
+ 			subtree: true,
+ 			childList: true,
+ 			attributes: true,
+ 			attributeFilter: ["tabindex", "disabled"]
+ 		});
+-		return () => observer.disconnect();
++		return () => {
++			observer.disconnect();
++			clearTimeout(timer);
++		};
+ 	});
+ 	createEffect(() => [props.value, id()], ([value, contentId]) => {
+ 		context.registerContentId(value, contentId);
+diff --git a/dist/tabs/Cnolkz0n.jsx b/dist/tabs/Cnolkz0n.jsx
+index 6405dcb4a0c1698539611580571f95f725e73aa9..cf73b5c5e2ed16bfa6bcfad2e7d8c05f3c7f586f 100644
+--- a/dist/tabs/Cnolkz0n.jsx
++++ b/dist/tabs/Cnolkz0n.jsx
+@@ -74,21 +74,37 @@ function TabsContent(props) {
+ 	const triggerId = () => context.triggerIdsMap().get(props.value) ?? context.generateTriggerId(props.value);
+ 	const isSelected = () => context.listState().selectedKey() === props.value;
+ 	const { isMounted: present } = createPresence(() => props.forceMount || isSelected() || void 0, { transitionDuration: 0 });
+-	createEffect(() => [ref(), present()], ([refEl, isPresent]) => {
++	// Karst: the walk reads the computed style of every ancestor of each candidate, after each
++	// mutation's style invalidation, so content that changes many times a second (a streamed log)
++	// blocked the page for seconds. A burst of mutations shares one walk (100 ms), and a panel that
++	// renders no box (a hidden forceMount panel) is not walked: nothing in it is visible, so it is
++	// its own focus stop, as the walk would find. Selecting it walks it again.
++	createEffect(() => [ref(), present(), isSelected()], ([refEl, isPresent]) => {
+ 		if (refEl == null || !isPresent) return;
++		let timer;
+ 		const updateTabIndex = () => {
++			timer = void 0;
++			if (refEl.getClientRects().length === 0) {
++				setTabIndex(0);
++				return;
++			}
+ 			const walker = getFocusableTreeWalker(refEl, { tabbable: true });
+ 			setTabIndex(walker.nextNode() ? void 0 : 0);
+ 		};
+ 		updateTabIndex();
+-		const observer = new MutationObserver(updateTabIndex);
++		const observer = new MutationObserver(() => {
++			if (timer === void 0) timer = setTimeout(updateTabIndex, 100);
++		});
+ 		observer.observe(refEl, {
+ 			subtree: true,
+ 			childList: true,
+ 			attributes: true,
+ 			attributeFilter: ["tabindex", "disabled"]
+ 		});
+-		return () => observer.disconnect();
++		return () => {
++			observer.disconnect();
++			clearTimeout(timer);
++		};
+ 	});
+ 	createEffect(() => [props.value, id()], ([value, contentId]) => {
+ 		context.registerContentId(value, contentId);
+diff --git a/dist/text-field-root/8cbw1c39.jsx b/dist/text-field-root/8cbw1c39.jsx
+index 8b003a5a1bc0d57655623fd06cdfc95515116893..0ee78a59c95275601d42e0f7de450b7efc63c5a7 100644
+--- a/dist/text-field-root/8cbw1c39.jsx
++++ b/dist/text-field-root/8cbw1c39.jsx
+@@ -25,6 +25,7 @@ function TextFieldInputBase(props) {
+ 	const formControlFieldProps = merge(omit(mergedProps, "onInput"), { id: () => mergedProps.id ?? defaultId });
+ 	const others = omit(mergedProps, "ref", "onInput", ...FORM_CONTROL_FIELD_PROP_NAMES);
+ 	const { fieldProps } = createFormControlField(formControlFieldProps);
++	context.registerInputValue(() => mergedProps.value);
+ 	return <Polymorphic as="input" id={fieldProps.id()} ref={[context.setInputRef, mergedProps.ref]} name={formControlContext.name()} value={context.value() ?? ""} required={formControlContext.isRequired()} disabled={formControlContext.isDisabled()} readonly={formControlContext.isReadOnly()} aria-label={fieldProps.ariaLabel()} aria-labelledby={fieldProps.ariaLabelledBy()} aria-describedby={fieldProps.ariaDescribedBy()} aria-invalid={formControlContext.validationState() === "invalid" ? "true" : void 0} aria-required={formControlContext.isRequired() ? "true" : void 0} aria-disabled={formControlContext.isDisabled() ? "true" : void 0} aria-readonly={formControlContext.isReadOnly() ? "true" : void 0} onInput={composeEventHandlers([mergedProps.onInput, context.onInput])} {...formControlContext.dataset()} {...others} />;
+ }
+ // src/text-field/text-field-root.tsx
+@@ -47,6 +48,7 @@ function TextFieldRoot(props) {
+ 	const [inputRef, setInputRef] = createSignal(void 0, { ownedWrite: true });
+ 	const [inputEventCount, setInputEventCount] = createSignal(0, { ownedWrite: true });
+ 	let caretPosition;
++	let inputValue;
+ 	const onInput = (e) => {
+ 		if (formControlContext.isReadOnly() || formControlContext.isDisabled()) return;
+ 		const target = e.target;
+@@ -57,19 +59,23 @@ function TextFieldRoot(props) {
+ 	createEffect(() => ({
+ 		input: inputRef(),
+ 		inputEventCount: inputEventCount(),
+-		text: value()
+-	}), ({ input, text }) => {
+-		if (!input) return;
++		text: value(),
++		own: inputValue?.()
++	}), ({ input, text, own }) => {
++		if (!input || own !== void 0) return;
+ 		const nextText = text ?? "";
+ 		if (input.value === nextText) return;
+ 		input.value = nextText;
+ 		const position = Math.min(caretPosition ?? nextText.length, nextText.length);
+-		input.setSelectionRange?.(position, position);
++		if (input.selectionStart != null) input.setSelectionRange(position, position);
+ 	});
+ 	const context = {
+ 		value,
+ 		inputRef,
+ 		setInputRef,
++		registerInputValue: (source) => {
++			inputValue = source;
++		},
+ 		generateId: (suffix) => `${id()}-${suffix}`,
+ 		onInput
+ 	};
+diff --git a/dist/text-field-root/bICynXk7.js b/dist/text-field-root/bICynXk7.js
+index da0b17912aa2a31fdc0550e2f4a4e3d14ca62a12..f5bd7248a9becee447f81b1a2bc6de55668919ca 100644
+--- a/dist/text-field-root/bICynXk7.js
++++ b/dist/text-field-root/bICynXk7.js
+@@ -26,6 +26,7 @@ function TextFieldInputBase(props) {
+ 	const formControlFieldProps = merge(omit(mergedProps, "onInput"), { id: () => mergedProps.id ?? defaultId });
+ 	const others = omit(mergedProps, "ref", "onInput", ...FORM_CONTROL_FIELD_PROP_NAMES);
+ 	const { fieldProps } = createFormControlField(formControlFieldProps);
++	context.registerInputValue(() => mergedProps.value);
+ 	return createComponent(Polymorphic, mergeProps({
+ 		as: "input",
+ 		get id() {
+@@ -95,6 +96,7 @@ function TextFieldRoot(props) {
+ 	const [inputRef, setInputRef] = createSignal(void 0, { ownedWrite: true });
+ 	const [inputEventCount, setInputEventCount] = createSignal(0, { ownedWrite: true });
+ 	let caretPosition;
++	let inputValue;
+ 	const onInput = (e) => {
+ 		if (formControlContext.isReadOnly() || formControlContext.isDisabled()) return;
+ 		const target = e.target;
+@@ -105,19 +107,23 @@ function TextFieldRoot(props) {
+ 	createEffect(() => ({
+ 		input: inputRef(),
+ 		inputEventCount: inputEventCount(),
+-		text: value()
+-	}), ({ input, text }) => {
+-		if (!input) return;
++		text: value(),
++		own: inputValue?.()
++	}), ({ input, text, own }) => {
++		if (!input || own !== void 0) return;
+ 		const nextText = text ?? "";
+ 		if (input.value === nextText) return;
+ 		input.value = nextText;
+ 		const position = Math.min(caretPosition ?? nextText.length, nextText.length);
+-		input.setSelectionRange?.(position, position);
++		if (input.selectionStart != null) input.setSelectionRange(position, position);
+ 	});
+ 	const context = {
+ 		value,
+ 		inputRef,
+ 		setInputRef,
++		registerInputValue: (source) => {
++			inputValue = source;
++		},
+ 		generateId: (suffix) => `${id()}-${suffix}`,
+ 		onInput
+ 	};
+diff --git a/dist/toast/BMexGky3.jsx b/dist/toast/BMexGky3.jsx
+index b4f47553eb4eabe2ff8bc7ca354d4c9a446bdd81..c3115294389ad12faaa3af291b07e9b49298e005 100644
+--- a/dist/toast/BMexGky3.jsx
++++ b/dist/toast/BMexGky3.jsx
+@@ -243,13 +243,16 @@ function ToastRoot(props) {
+ 		priority: "high",
+ 		translations: TOAST_INTL_TRANSLATIONS
+ 	}, props);
+-	const others = omit(mergedProps, "ref", "translations", "toastId", "style", "priority", "duration", "persistent", "onPause", "onResume", "onSwipeStart", "onSwipeMove", "onSwipeCancel", "onSwipeEnd", "onEscapeKeyDown", "onKeyDown", "onPointerDown", "onPointerMove", "onPointerUp");
++	const others = omit(mergedProps, "ref", "translations", "toastId", "style", "priority", "duration", "persistent", "onPause", "onResume", "onSwipeStart", "onSwipeMove", "onSwipeCancel", "onSwipeEnd", "onEscapeKeyDown", "onKeyDown", "onPointerDown", "onPointerMove", "onPointerUp", "exitDuration");
+ 	const [isOpen, setIsOpen] = createSignal(true);
+ 	const [titleId, setTitleId] = createSignal(void 0, { ownedWrite: true });
+ 	const [descriptionId, setDescriptionId] = createSignal(void 0, { ownedWrite: true });
+ 	const [isAnimationEnabled, setIsAnimationEnabled] = createSignal(true);
+ 	const [_ref, setRef] = createSignal(void 0, { ownedWrite: true });
+-	const { isMounted: present } = createPresence(() => isOpen() || void 0, { transitionDuration: 0 });
++	const { isMounted: present } = createPresence(() => isOpen() || void 0, {
++		enterDuration: 0,
++		exitDuration: () => mergedProps.exitDuration ?? 0
++	});
+ 	const duration = createMemo(() => mergedProps.duration || rootContext.duration());
+ 	let closeTimerId;
+ 	let closeTimerStartTime = 0;
+@@ -379,6 +382,9 @@ function ToastRoot(props) {
+ 	createEffect(() => present(), (isPresent) => {
+ 		if (!isPresent) deleteToast();
+ 	});
++	onSettled(() => () => {
++		if (!untrack(isOpen)) deleteToast();
++	});
+ 	const context = {
+ 		translations: () => mergedProps.translations,
+ 		close,
+diff --git a/dist/toast/QvDfQEx2.js b/dist/toast/QvDfQEx2.js
+index abc663ecf5c368a7d1f18c5453a4a9a6b84ed4a3..b589baa03a5553c3ad5b9beb354caaac5c35ff7d 100644
+--- a/dist/toast/QvDfQEx2.js
++++ b/dist/toast/QvDfQEx2.js
+@@ -287,13 +287,16 @@ function ToastRoot(props) {
+ 		priority: "high",
+ 		translations: TOAST_INTL_TRANSLATIONS
+ 	}, props);
+-	const others = omit(mergedProps, "ref", "translations", "toastId", "style", "priority", "duration", "persistent", "onPause", "onResume", "onSwipeStart", "onSwipeMove", "onSwipeCancel", "onSwipeEnd", "onEscapeKeyDown", "onKeyDown", "onPointerDown", "onPointerMove", "onPointerUp");
++	const others = omit(mergedProps, "ref", "translations", "toastId", "style", "priority", "duration", "persistent", "onPause", "onResume", "onSwipeStart", "onSwipeMove", "onSwipeCancel", "onSwipeEnd", "onEscapeKeyDown", "onKeyDown", "onPointerDown", "onPointerMove", "onPointerUp", "exitDuration");
+ 	const [isOpen, setIsOpen] = createSignal(true);
+ 	const [titleId, setTitleId] = createSignal(void 0, { ownedWrite: true });
+ 	const [descriptionId, setDescriptionId] = createSignal(void 0, { ownedWrite: true });
+ 	const [isAnimationEnabled, setIsAnimationEnabled] = createSignal(true);
+ 	const [_ref, setRef] = createSignal(void 0, { ownedWrite: true });
+-	const { isMounted: present } = createPresence(() => isOpen() || void 0, { transitionDuration: 0 });
++	const { isMounted: present } = createPresence(() => isOpen() || void 0, {
++		enterDuration: 0,
++		exitDuration: () => mergedProps.exitDuration ?? 0
++	});
+ 	const duration = createMemo(() => mergedProps.duration || rootContext.duration());
+ 	let closeTimerId;
+ 	let closeTimerStartTime = 0;
+@@ -423,6 +426,9 @@ function ToastRoot(props) {
+ 	createEffect(() => present(), (isPresent) => {
+ 		if (!isPresent) deleteToast();
+ 	});
++	onSettled(() => () => {
++		if (!untrack(isOpen)) deleteToast();
++	});
+ 	const context = {
+ 		translations: () => mergedProps.translations,
+ 		close,

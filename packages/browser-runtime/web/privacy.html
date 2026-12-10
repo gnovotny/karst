@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Privacy note (draft)</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5257'/%3E%3Cg id='hills'%3E%3Cpath fill='%238aabac' d='M17 20c1.5-2.5 3-4.5 4-6 1.2-2 1.8-5 4.5-5 2 0 2.5 2.5 3 4.5.3 1.5.5 3.5.5 6.5z'/%3E%3Cpath fill='%23bdd0cf' d='M8.5 20c1.5-2 2.5-4.5 3.2-7C12.8 9 14 6 17 6s4 6.5 5 6.5c1.5 0 2.5 3.5 3 7.5z'/%3E%3Cpath fill='%23eef4f1' d='M3 20C3 15 5 10 8 10c2.5 0 2.5 4 3.5 4 1.5 0 3 3 4.5 6z'/%3E%3C/g%3E%3Cuse href='%23hills' transform='matrix(1 0 0 -.4 0 30)' opacity='.35'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/host/page.css" />
+  </head>
+  <body>
+    <main class="document">
+      <p class="draft">Draft &mdash; not yet reviewed.</p>
+      <h1>Privacy note</h1>
+      <p class="muted">This describes Karst in the browser. It is a draft and may change.</p>
+
+      <h2>What stays in this browser</h2>
+      <p>
+        Karst runs in your browser. It keeps these in this browser's storage, not on our servers:
+      </p>
+      <ul>
+        <li>your project's history, database, secrets (<code>.env</code>) and conversations;</li>
+        <li>your list of deploys and their claim links;</li>
+        <li>your provider login, Karst keys and Studio settings.</li>
+      </ul>
+      <p>
+        Clearing this site's data deletes all of it, and we cannot recover it. Your project's server
+        code, including code you or Studio write, runs in the same browser runtime and can read your
+        login, as it could on your own machine. Your app's pages run on a separate origin and
+        cannot.
+      </p>
+
+      <h2>Where your prompts go</h2>
+      <p>We provide no model access unless you use a Karst key.</p>
+      <ul>
+        <li>
+          With an API key for Anthropic, OpenAI, xAI or OpenRouter, your browser sends prompts
+          straight to the provider.
+        </li>
+        <li>
+          With a subscription login, your prompts reach the provider through our relay, described
+          below.
+        </li>
+        <li>
+          With a Karst key, your prompts go to OpenRouter, which passes them to the model provider.
+        </li>
+      </ul>
+
+      <h2>What the relay sees</h2>
+      <p>
+        Subscription logins and some services (such as Deploy's calls to Cloudflare) go through a
+        relay that we run. Encryption (TLS) runs inside your browser, so the relay sees only:
+      </p>
+      <ul>
+        <li>the destination host and port;</li>
+        <li>encrypted bytes, which it forwards without reading;</li>
+        <li>your IP address, as any network service does.</li>
+      </ul>
+      <p>
+        It never sees your prompts, code or credentials, and it logs only errors. Cloudflare, which
+        sits in front of the relay, limits requests per IP address.
+      </p>
+
+      <h2>Photo search</h2>
+      <p>
+        Searches go to Unsplash through our server. To limit request rates, the server keeps a
+        one-way hash of your IP address for 60 minutes; it logs nothing else. The photos load
+        straight from Unsplash, which sees your IP address.
+      </p>
+
+      <h2>Other services this page contacts</h2>
+      <ul>
+        <li>the npm registry, to install packages;</li>
+        <li>Google Fonts, for theme fonts;</li>
+        <li>Cloudflare, when you deploy: it receives your app's built code and assets;</li>
+        <li>any site your app or Studio fetches from.</li>
+      </ul>
+
+      <h2>Telemetry</h2>
+      <p>
+        Karst sends no telemetry yet. The Anonymous telemetry switch in Settings records your choice
+        in this browser for when it does. This page will list what is sent before anything is.
+      </p>
+
+      <h2>Downloads</h2>
+      <p>
+        Download Solid app contains your project's source and assets, never your secrets or provider
+        login. Download full backup contains everything the project stores, including secrets,
+        conversations, the database and your deploy claim links, but not your provider login or
+        Karst keys. Keep a backup somewhere private.
+      </p>
+
+      <nav><a href="terms.html">Terms</a></nav>
+    </main>
+  </body>
+</html>

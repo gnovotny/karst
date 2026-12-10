@@ -1,0 +1,25 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-08",
+  "question": "After a861201ab, does a grouped tool's not-found answer, and a load_tools after it, keep the prompt cache on claude-haiku-5-5? Watch the cache read of the requests after each, and whether the model made the forced call.",
+  "provider": {
+    "harness": "pi",
+    "model": "anthropic/claude-haiku-5-5",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "not-found-fix",
+      "ref": "142e270fe0f1b7cb2a51255f9881bdeb420f6cd1"
+    }
+  ],
+  "briefs": [
+    "reading-list-not-found"
+  ],
+  "repetitions": 1,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

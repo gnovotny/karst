@@ -1,0 +1,56 @@
+{
+  "name": "@karst/authoring",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./accepted-deploy-facts": "./src/accepted-deploy-facts.ts",
+    "./accepted-project-history": "./src/accepted-project-history/read-only.ts",
+    "./project-history-metadata": "./src/project-history-metadata.ts",
+    "./project-delivery-builders": "./src/project-delivery-builders.ts",
+    "./project-session": "./src/project-session.ts",
+    "./project-preparation-foundation": "./src/project-preparation-foundation.ts",
+    "./solid-catalog-surface": "./src/solid-catalog-surface.ts",
+    "./project-workspace": "./src/project-workspace.ts",
+    "./project-collection-typings": "./src/project-collection-typings.ts",
+    "./native-router-tree": "./src/native-router-tree.ts",
+    "./project-authoring-wire": "./src/project-authoring-wire.ts",
+    "./installed-package-types": "./src/installed-package-types.ts",
+    "./source-type-lookup": "./src/source-type-lookup.ts",
+    "./program-admission": "./src/program-admission.ts",
+    "./server-module-packages": "./src/server-module-packages.ts",
+    "./semantic-invalidation": "./src/semantic-invalidation-basis.ts",
+    "./internal/accepted-history-recovery": "./src/accepted-project-history/read-only-internal.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "profile:derive-hashing": "node --import tsx bench/derive-project-hashing-profile.ts",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/catalog": "workspace:*",
+    "@karst/client-compiler": "workspace:*",
+    "@karst/db": "workspace:*",
+    "@karst/crypto": "workspace:*",
+    "@karst/nf-interpreter": "workspace:*",
+    "@karst/nf-transform": "workspace:*",
+    "@karst/nf-effects": "workspace:*",
+    "@karst/nf-core": "workspace:*",
+    "@karst/ts-checker": "workspace:*",
+    "@karst/os": "workspace:*",
+    "@karst/atlas": "workspace:*",
+    "@karst/app-host": "workspace:*",
+    "@karst/server-operation": "workspace:*",
+    "@karst/style-engine": "workspace:*",
+    "@typescript/typescript6": "6.0.1",
+    "chokidar": "5.0.0"
+  },
+  "devDependencies": {
+    "@karst/client-runtime": "workspace:*",
+    "esbuild": "0.28.1",
+    "jsdom": "29.1.1"
+  }
+}

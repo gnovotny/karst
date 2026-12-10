@@ -1,0 +1,16 @@
+{
+  "comment": "Golden effect signatures, hand-derived. Rendered form: '<kind> <subject> (<tier>)', sorted lexicographically. Control effects (raises/suspends) are outside the NF v0.1 slice (no throw/await kinds) — deferred with the M2 ladder.",
+  "functions": {
+    "canMove": [],
+    "notify": ["calls email.send (exact)"],
+    "guarded": ["calls email.send (exact)"],
+    "track": ["reads module:hits (exact)", "writes module:hits (exact)"],
+    "hitsOf": ["reads module:hits (exact)"],
+    "secretUrl": ["reads env.API_URL (exact)"]
+  },
+  "callEdges": [
+    ["guarded", "canMove"],
+    ["guarded", "notify"]
+  ],
+  "moduleState": ["module:hits"]
+}

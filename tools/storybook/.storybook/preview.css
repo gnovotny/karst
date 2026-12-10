@@ -1,0 +1,9 @@
+/* Catalog stories: stock Tailwind over the catalog source and its theme (ruling R5). Helm stories
+   use the generated UI stylesheet, imported beside this file in preview.tsx. */
+@import "tailwindcss";
+@import "../../../packages/catalog/src/theme.css";
+
+@source "../../../packages/catalog/src/solid";
+/* The launcher view: loaded after the UI stylesheet, this build must hold its responsive classes
+   too, or its plain `items-center` overrides their `sm:` forms. */
+@source "../../../packages/browser-runtime/web/page-view";

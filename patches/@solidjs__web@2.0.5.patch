@@ -1,0 +1,41 @@
+diff --git a/frames/dist/server.dev.js b/frames/dist/server.dev.js
+index 2f06d597532069ee619bd100a1070d0fba337304..8604d8f036267a19e21a48b114cdbc476033820b 100644
+--- a/frames/dist/server.dev.js
++++ b/frames/dist/server.dev.js
+@@ -2630,4 +2630,4 @@ function asyncArg(value) {
+   return value;
+ }
+ 
+-export { FRAME_HAVE_BUDGET, FRAME_HAVE_HEADER, FRAME_STREAM_HEADER, FRAME_TIERS_HEADER, SERVER_COMPONENT_BOOTSTRAP, ServerComponentPlugin, asyncArg, frameTransformDirectResult, frameTransformFlightResult, frameTransformResult, isFrameStreamResponse };
++export { FRAME_HAVE_BUDGET, FRAME_HAVE_HEADER, FRAME_STREAM_HEADER, FRAME_TIERS_HEADER, SERVER_COMPONENT_BOOTSTRAP, ServerComponentPlugin, asyncArg, frameTransformDirectResult, frameTransformFlightResult, frameTransformResult, isFrameStreamResponse, renderServerComponent };
+diff --git a/frames/dist/server.js b/frames/dist/server.js
+index 3f7148f1a177b6e43df119014036858c7d39ff4f..d3b1db67a02918c9b4d9b100713278b7366ac44a 100644
+--- a/frames/dist/server.js
++++ b/frames/dist/server.js
+@@ -2628,4 +2628,4 @@ function asyncArg(value) {
+   return value;
+ }
+ 
+-export { FRAME_HAVE_BUDGET, FRAME_HAVE_HEADER, FRAME_STREAM_HEADER, FRAME_TIERS_HEADER, SERVER_COMPONENT_BOOTSTRAP, ServerComponentPlugin, asyncArg, frameTransformDirectResult, frameTransformFlightResult, frameTransformResult, isFrameStreamResponse };
++export { FRAME_HAVE_BUDGET, FRAME_HAVE_HEADER, FRAME_STREAM_HEADER, FRAME_TIERS_HEADER, SERVER_COMPONENT_BOOTSTRAP, ServerComponentPlugin, asyncArg, frameTransformDirectResult, frameTransformFlightResult, frameTransformResult, isFrameStreamResponse, renderServerComponent };
+diff --git a/frames/dist/server.observe.js b/frames/dist/server.observe.js
+index 0e8218704963346e4a38215a72159d357e05e628..373d228b335a3de7349686936b11d2e35af47650 100644
+--- a/frames/dist/server.observe.js
++++ b/frames/dist/server.observe.js
+@@ -2629,4 +2629,4 @@ function asyncArg(value) {
+   return value;
+ }
+ 
+-export { FRAME_HAVE_BUDGET, FRAME_HAVE_HEADER, FRAME_STREAM_HEADER, FRAME_TIERS_HEADER, SERVER_COMPONENT_BOOTSTRAP, ServerComponentPlugin, asyncArg, frameTransformDirectResult, frameTransformFlightResult, frameTransformResult, isFrameStreamResponse };
++export { FRAME_HAVE_BUDGET, FRAME_HAVE_HEADER, FRAME_STREAM_HEADER, FRAME_TIERS_HEADER, SERVER_COMPONENT_BOOTSTRAP, ServerComponentPlugin, asyncArg, frameTransformDirectResult, frameTransformFlightResult, frameTransformResult, isFrameStreamResponse, renderServerComponent };
+diff --git a/types/frames/server.d.ts b/types/frames/server.d.ts
+index 551954f13c8d50245a6d008ce3ff890c986ca820..f2400f9bd4050d5c4bfaf56314a9ecb09b91e8ad 100755
+--- a/types/frames/server.d.ts
++++ b/types/frames/server.d.ts
+@@ -48,5 +48,5 @@ export type Slot<P = {}> = (props: P & {
+  * ```
+  */
+ export declare function asyncArg<T>(value: PromiseLike<T> | AsyncIterable<T>): T;
+-export { frameTransformResult, frameTransformFlightResult, frameTransformDirectResult, ServerComponentPlugin, SERVER_COMPONENT_BOOTSTRAP } from "./frame-sink.js";
++export { frameTransformResult, frameTransformFlightResult, frameTransformDirectResult, renderServerComponent, ServerComponentPlugin, SERVER_COMPONENT_BOOTSTRAP } from "./frame-sink.js";
+ export { FRAME_STREAM_HEADER, FRAME_HAVE_HEADER, FRAME_HAVE_BUDGET, FRAME_TIERS_HEADER, isFrameStreamResponse } from "./frame-transport.js";

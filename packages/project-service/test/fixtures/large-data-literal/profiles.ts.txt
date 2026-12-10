@@ -1,0 +1,614 @@
+export type Group = "fish" | "birds" | "amphibians" | "sharks";
+export type Depth = "surface" | "mid-water" | "mud";
+export type SceneId = "portrait" | "gym" | "sunset" | "catch" | "group" | "night" | "laser-selfie" | "scorched" | "rock";
+export type CatchProp = "decoy" | "bread" | "fish" | "fly";
+
+export type FishLook = {
+  kind: "fish";
+  body: string;
+  belly: string;
+  fin: string;
+  len?: number;
+  ht?: number;
+  pattern?: "spots" | "stripes" | "scales" | "dots";
+  patternColor?: string;
+  patternColor2?: string;
+  snout?: "long";
+  barbels?: boolean;
+  spines?: boolean;
+  iris?: string;
+  lips?: string;
+  brow?: "angry" | "smug" | "sleepy";
+};
+export type DuckLook = {
+  kind: "duck";
+  head: string;
+  body: string;
+  chest: string;
+  wing: string;
+  speculum?: string;
+  bill: string;
+  billTip?: string;
+  feet: string;
+  collar?: boolean;
+  curl?: boolean;
+  molted?: boolean;
+  mottled?: boolean;
+  shield?: boolean;
+  flank?: boolean;
+  longLegs?: boolean;
+  undertail?: boolean;
+  eye?: string;
+};
+export type SwanLook = { kind: "swan" };
+export type FrogLook = { kind: "frog" | "toad"; body: string; belly: string; spot: string; iris: string };
+export type NewtLook = { kind: "newt"; body: string; belly: string; spot: string; crest: string };
+export type SharkLook = { kind: "shark"; body: string; belly: string; hammer?: boolean };
+export type Look = FishLook | DuckLook | SwanLook | FrogLook | NewtLook | SharkLook;
+
+export type Prompt = { q: string; a: string };
+
+export type Profile = {
+  id: string;
+  name: string;
+  species: string;
+  group: Group;
+  depth: Depth;
+  age: number;
+  diet: string;
+  tagline: string;
+  bio: string;
+  prompts: Prompt[];
+  interests: string[];
+  milestone?: string;
+  scenes: SceneId[];
+  catchProp?: CatchProp;
+  tint: string;
+  look: Look;
+  likesGerald: boolean;
+  superLiked?: boolean;
+  predator?: boolean;
+  rejection?: string;
+  matchLine: string;
+  openers: string[];
+  replies: string[];
+};
+
+const EVIL_PLANS = [
+  "Evil plan #12: drain the pond, refill it with slightly warmer water, watch everyone get uncomfortable.",
+  "Plan: replace all the bread with rice cakes. The ducks will riot. I will rule the riot.",
+  "I'm going to laser a hole in the dam. Not to escape. Just to make a point.",
+  "Step one: corner the market in lily pads. Step two: rent them back to you. Step three: lasers.",
+  "Tonight I laser the moon. Not all of it. Just enough that it looks like a croissant.",
+  "I will teach the frogs to croak my name. 3 a.m. Every night. Forever.",
+  "I'm installing a second laser. On my tail. Nobody will be safe from behind either.",
+  "Phase four: hold the bread lady's bench to ransom. One million crusts.",
+  "I'm building a submarine volcano lair under the reeds. You can have the guest room. It's mostly lava.",
+];
+
+export const GERALD: Profile = {
+  id: "gerald",
+  name: "Gerald",
+  species: "Mallard (drake)",
+  group: "birds",
+  depth: "surface",
+  age: 44,
+  diet: "Bread (against medical advice), pondweed, the occasional snail",
+  tagline: "Recently molted, emotionally available, owns a lily pad.",
+  bio: "Middle-aged mallard drake. I know what I want: a partner, a calm stretch of water and someone to split a stale baguette with. I have recently molted, which is why some of these photos are from before. The lily pad is freehold.",
+  prompts: [
+    { q: "My ideal date is...", a: "A slow paddle to the bread lady's bench at 4 p.m. sharp." },
+    { q: "Green flag:", a: "You quack back." },
+    { q: "Dealbreaker:", a: "Herons. Just herons." },
+  ],
+  interests: ["bread crusts", "dabbling", "lily pads", "sunbathing on rocks", "early nights"],
+  scenes: ["portrait", "gym", "sunset", "group"],
+  tint: "#7fb89a",
+  look: {
+    kind: "duck",
+    head: "#1f7a4a",
+    body: "#b9b7ae",
+    chest: "#7a4a2e",
+    wing: "#8f8c84",
+    speculum: "#3a52c4",
+    bill: "#e8c53a",
+    feet: "#f08a24",
+    collar: true,
+    curl: true,
+    molted: true,
+  },
+  likesGerald: false,
+  matchLine: "",
+  openers: [],
+  replies: [],
+};
+
+export const PROFILES: Profile[] = [
+  {
+    id: "carla",
+    name: "Carla",
+    species: "Common carp",
+    group: "fish",
+    depth: "mud",
+    age: 31,
+    diet: "Bread, sweetcorn, anything a child throws",
+    tagline: "Bottom feeder, top-tier personality.",
+    bio: "I've lived in this pond since the Jubilee. I know where every lost fishing hook is and I'm not telling. Looking for someone who doesn't mind a long silence and a short memory.",
+    prompts: [
+      { q: "My ideal date is...", a: "A whole loaf, no witnesses." },
+      { q: "Green flag:", a: "You've never once tried to catch and release me." },
+      { q: "Dealbreaker:", a: "Anglers. Also anyone who says 'carpe diem' like it's a joke." },
+    ],
+    interests: ["bread crusts", "mud", "sweetcorn", "long silences"],
+    scenes: ["portrait", "catch", "night"],
+    catchProp: "bread",
+    tint: "#c9a865",
+    look: { kind: "fish", body: "#b08a3e", belly: "#ead59a", fin: "#8a6a2c", len: 1.1, ht: 0.95, pattern: "scales", patternColor: "#6e5420", barbels: true, lips: "#d99a7a", brow: "sleepy" },
+    likesGerald: true,
+    matchLine: "You both enjoy bread. That's enough for a marriage.",
+    openers: ["So. Bread. Thoughts?", "I've seen you near the bench at 4. Bold.", "Hi. I'm mostly mouth. You've been warned."],
+    replies: [
+      "Mm. Bread.",
+      "I'll think about it for a decade.",
+      "That's what the last hook said.",
+      "Sounds great, but have you considered: more bread?",
+      "Sorry, I was in the mud. What did you say?",
+    ],
+  },
+  {
+    id: "kenji",
+    name: "Kenji",
+    species: "Koi",
+    group: "fish",
+    depth: "surface",
+    age: 12,
+    diet: "Premium imported pellets. Don't ask the price.",
+    tagline: "Worth more than your car. Acts like it.",
+    bio: "Originally from a garden centre with a waiting list. Former show fish, now 'between ponds'. Yes, I'm the orange-and-white one in every photo anyone has ever taken of this pond.",
+    prompts: [
+      { q: "My ideal date is...", a: "Being admired from a little wooden bridge." },
+      { q: "Green flag:", a: "You keep your filter clean." },
+      { q: "Dealbreaker:", a: "Anyone who has to ask how much I cost." },
+    ],
+    interests: ["being photographed", "zen gardens", "pellets", "little bridges"],
+    scenes: ["portrait", "gym", "group"],
+    tint: "#e9b7a3",
+    look: { kind: "fish", body: "#fbf3e8", belly: "#ffffff", fin: "#f6d2bd", len: 1.15, ht: 0.85, pattern: "spots", patternColor: "#ef6a1f", patternColor2: "#22252a", barbels: true, brow: "smug" },
+    likesGerald: false,
+    rejection: "Kenji only dates within his price bracket.",
+    matchLine: "",
+    openers: ["Hello."],
+    replies: ["Mm."],
+  },
+  {
+    id: "goldie",
+    name: "Goldie",
+    species: "Goldfish",
+    group: "fish",
+    depth: "mid-water",
+    age: 3,
+    diet: "Flakes. Forgot I just ate. Flakes.",
+    tagline: "Three-second memory, infinite love. Who are you again?",
+    bio: "Won at a funfair, released by a guilty parent, thriving out of spite. I'm told I've grown to the size of a dinner plate. I don't remember being small, but I don't remember much.",
+    prompts: [
+      { q: "My ideal date is...", a: "The same lap of the pond, but every time is the first time." },
+      { q: "Green flag:", a: "You introduce yourself every time. Every time." },
+      { q: "Dealbreaker:", a: "Little plastic castles. I've seen them all. Probably." },
+    ],
+    interests: ["flakes", "swimming in circles", "fresh starts", "bread crusts"],
+    scenes: ["portrait", "sunset", "night"],
+    tint: "#f7c66b",
+    look: { kind: "fish", body: "#f39a1d", belly: "#ffd27a", fin: "#ffb347", len: 0.9, ht: 1.05, lips: "#ff8a5c" },
+    likesGerald: true,
+    matchLine: "She won't remember the match, but you will. Isn't that romantic?",
+    openers: ["Hi! Are you new?", "Oh hello! Have we met?", "Wow, a duck! First one I've ever seen. Probably."],
+    replies: [
+      "Sorry, who is this?",
+      "Hi! Are you new?",
+      "That's so interesting! What were we talking about?",
+      "I love that for you. Wait, who are you?",
+      "Ooh, a lap of the pond! Back in a sec.",
+    ],
+  },
+  {
+    id: "vlad",
+    name: "Vlad",
+    species: "Northern pike",
+    group: "fish",
+    depth: "mid-water",
+    age: 9,
+    diet: "Fish, frogs, ducklings, ambition",
+    tagline: "Apex predator. Looking for something casual. Or lunch.",
+    bio: "I've been described as 'all teeth' and 'please stop following my kids'. I lurk in the reeds because I'm an introvert, not because I'm waiting for you. Not necessarily.",
+    prompts: [
+      { q: "My ideal date is...", a: "You, me, the reeds. One of us leaves." },
+      { q: "Green flag:", a: "You're bigger than me. Respect." },
+      { q: "Dealbreaker:", a: "People who are smaller than me (I'll eat them)." },
+    ],
+    interests: ["lurking", "reeds", "protein", "ambush", "duck decoys"],
+    scenes: ["portrait", "catch", "gym"],
+    catchProp: "decoy",
+    tint: "#8fae74",
+    look: { kind: "fish", body: "#5f7a3a", belly: "#d9dba8", fin: "#8a6a3a", len: 1.3, ht: 0.72, pattern: "dots", patternColor: "#d8d79a", snout: "long", iris: "#e3c23a", brow: "angry" },
+    likesGerald: false,
+    predator: true,
+    rejection: "Vlad swiped left. He says he'll see you at dinner, though.",
+    matchLine: "",
+    openers: ["Hello, snack."],
+    replies: ["Come a bit closer."],
+  },
+  {
+    id: "percy",
+    name: "Percy",
+    species: "Perch",
+    group: "fish",
+    depth: "mid-water",
+    age: 6,
+    diet: "Small fish, insects, the occasional regret",
+    tagline: "Stripes, spines and a stable job in the shoal.",
+    bio: "Middle management of the shoal. I have a spiny dorsal fin and a soft heart, and both have hurt people. I'm told the stripes are slimming.",
+    prompts: [
+      { q: "My ideal date is...", a: "A shoal meeting that could have been an email, then dinner." },
+      { q: "Green flag:", a: "You respect the hierarchy of the shoal." },
+      { q: "Dealbreaker:", a: "Being asked if I'm a baby pike. Just because I bite." },
+    ],
+    interests: ["shoaling", "spreadsheets", "insects", "stripes"],
+    scenes: ["portrait", "gym", "group"],
+    tint: "#b7c77a",
+    look: { kind: "fish", body: "#a2ae42", belly: "#ece4b4", fin: "#e2632b", len: 1, ht: 0.95, pattern: "stripes", patternColor: "#3b4a1f", spines: true, brow: "smug" },
+    likesGerald: false,
+    matchLine: "",
+    openers: ["Per my last message..."],
+    replies: ["Let's circle back."],
+  },
+  {
+    id: "tina",
+    name: "Tina",
+    species: "Tench",
+    group: "fish",
+    depth: "mud",
+    age: 18,
+    diet: "Snails, larvae and gossip",
+    tagline: "Known locally as the doctor fish. Not medically qualified.",
+    bio: "Legend says other fish rub against my slime to heal. I've stopped correcting them; it's good for business. Shy, nocturnal, very into mud as a lifestyle.",
+    prompts: [
+      { q: "My ideal date is...", a: "Midnight, warm mud, nobody asking me to look at a rash." },
+      { q: "Green flag:", a: "You've never asked me to look at a rash." },
+      { q: "Dealbreaker:", a: "Daylight." },
+    ],
+    interests: ["mud", "night swims", "snails", "home remedies"],
+    scenes: ["portrait", "night", "sunset"],
+    tint: "#8fa66a",
+    look: { kind: "fish", body: "#4e6b2f", belly: "#a9b46a", fin: "#3c5226", len: 1.05, ht: 0.92, iris: "#d8452e", barbels: true, brow: "sleepy" },
+    likesGerald: true,
+    matchLine: "Two night owls. Well, one duck and one tench. Close enough.",
+    openers: ["Hi. Is it dark where you are? Good.", "I don't do daytime dates, just so you know."],
+    replies: [
+      "Can we talk about this after sunset?",
+      "That sounds lovely. Very muddy, I hope.",
+      "Please don't ask me to look at anything.",
+      "I rubbed my slime on a roach once. He's fine now. Probably unrelated.",
+      "Mm, mud.",
+    ],
+  },
+  {
+    id: "ruby",
+    name: "Ruby",
+    species: "Rudd",
+    group: "fish",
+    depth: "surface",
+    age: 5,
+    diet: "Insects off the surface, a little salad",
+    tagline: "Red fins, gold scales, strong opinions about roach.",
+    bio: "Often mistaken for a roach. I am NOT a roach. My mouth points up because I'm an optimist, and because the flies are up there.",
+    prompts: [
+      { q: "My ideal date is...", a: "Snapping mayflies at golden hour." },
+      { q: "Green flag:", a: "You can tell me apart from a roach on the first try." },
+      { q: "Dealbreaker:", a: "Calling me a roach. You get one warning." },
+    ],
+    interests: ["mayflies", "golden hour", "surface snacking", "not being a roach"],
+    scenes: ["portrait", "sunset", "group"],
+    tint: "#e9b866",
+    look: { kind: "fish", body: "#c9a436", belly: "#f1e2a2", fin: "#d8352a", len: 1, ht: 0.9, pattern: "scales", patternColor: "#8c6f1c", iris: "#e0b030" },
+    likesGerald: true,
+    matchLine: "She's not a roach. You're not a roach. Already more in common than most.",
+    openers: ["Quick check: what kind of fish am I?", "Hi! Before we start: I'm a rudd."],
+    replies: [
+      "Correct answer: rudd. Not roach. Continue.",
+      "Love that. Do you like mayflies?",
+      "Golden hour is my whole personality.",
+      "Sorry, a roach just swam past and I need to glare at it.",
+      "You're sweet. For a duck.",
+    ],
+  },
+  {
+    id: "steve",
+    name: "Steve",
+    species: "Three-spined stickleback",
+    group: "fish",
+    depth: "mid-water",
+    age: 2,
+    diet: "Water fleas, bloodworm and the confidence of a fish ten times my size",
+    tagline: "Small. Spiny. Builds his own nest.",
+    bio: "I built a nest out of plants and my own kidney glue (it's a thing). I do a zigzag dance. I will fight a heron. My last relationship ended when she laid eggs and left, which is standard, but still.",
+    prompts: [
+      { q: "My ideal date is...", a: "A zigzag dance and a guided tour of my nest." },
+      { q: "Green flag:", a: "You appreciate craftsmanship." },
+      { q: "Dealbreaker:", a: "Anyone who calls my spines 'cute'." },
+    ],
+    interests: ["nest building", "zigzag dancing", "DIY", "fighting herons"],
+    scenes: ["portrait", "gym", "night"],
+    tint: "#9bc0a2",
+    look: { kind: "fish", body: "#7d9a6a", belly: "#e64b35", fin: "#a9be93", len: 0.8, ht: 0.78, spines: true, iris: "#4fa3d9", brow: "angry" },
+    likesGerald: false,
+    rejection: "Steve doesn't date anything that could sit on his nest.",
+    matchLine: "",
+    openers: ["Mind the nest."],
+    replies: ["Zigzag."],
+  },
+  {
+    id: "doris",
+    name: "Doris",
+    species: "Mallard (hen)",
+    group: "birds",
+    depth: "surface",
+    age: 41,
+    diet: "Pondweed, seeds, bread crusts (sourdough only)",
+    tagline: "Brown, but make it fashion.",
+    bio: "Raised nine ducklings, all now on other ponds and not calling. Fluent in quack, conversational in honk. Looking for a drake who'll stay after the spring, which I'm told is unheard of.",
+    prompts: [
+      { q: "My ideal date is...", a: "A dabble, a doze on one leg, a stroll to the bench at bread o'clock." },
+      { q: "Green flag:", a: "You know what a speculum is and you don't snigger." },
+      { q: "Dealbreaker:", a: "Drakes who vanish in June. Every. Single. Year." },
+    ],
+    interests: ["bread crusts", "dabbling", "napping on one leg", "ducklings"],
+    scenes: ["portrait", "sunset", "group"],
+    tint: "#d6b48c",
+    look: { kind: "duck", head: "#8a6a45", body: "#a2825a", chest: "#a8875c", wing: "#7a5c3c", speculum: "#3a52c4", bill: "#d68a2e", feet: "#f08a24", mottled: true },
+    likesGerald: true,
+    matchLine: "Same species, same bread bench. Your mothers would be thrilled.",
+    openers: ["Well, hello, sailor.", "Is the lily pad real or is it a photo of someone else's?"],
+    replies: [
+      "Quack. That's a yes, by the way.",
+      "Do you stay after June? Asking for me.",
+      "Sourdough or nothing, Gerald.",
+      "My kids would hate you. I love that.",
+      "Let's dabble on it.",
+    ],
+  },
+  {
+    id: "maureen",
+    name: "Maureen",
+    species: "Moorhen",
+    group: "birds",
+    depth: "surface",
+    age: 6,
+    diet: "Seeds, snails, whatever's in the reeds",
+    tagline: "Red forehead, yellow tip, legs for days.",
+    bio: "Some say coot, I say rude. I walk on lily pads like I own them (I don't, you do; call me). The tail flicking is a nervous habit, not flirting. Unless you want it to be.",
+    prompts: [
+      { q: "My ideal date is...", a: "A walk across the lily pads. Yours, specifically." },
+      { q: "Green flag:", a: "You can tell a moorhen from a coot." },
+      { q: "Dealbreaker:", a: "Coots. The whole coot community." },
+    ],
+    interests: ["lily-pad walking", "tail flicking", "reeds", "sunbathing on rocks"],
+    scenes: ["portrait", "gym", "sunset"],
+    tint: "#a7c08f",
+    look: { kind: "duck", head: "#2c3138", body: "#3b424c", chest: "#353b44", wing: "#5a5242", bill: "#d12f2a", billTip: "#f2d23a", feet: "#a5c13a", shield: true, flank: true, longLegs: true, undertail: true, eye: "#c0392b" },
+    likesGerald: true,
+    matchLine: "She likes walking on lily pads. You own a lily pad. It's basically fate.",
+    openers: ["So about this lily pad.", "Hi! Not a coot, before you ask."],
+    replies: [
+      "Can I see the lily pad?",
+      "Flicks tail. Nervously. Or not.",
+      "A coot looked at me today. I'm still upset.",
+      "You're funny for a mallard.",
+      "I'll bring snails.",
+    ],
+  },
+  {
+    id: "beatrix",
+    name: "Lady Beatrix",
+    species: "Mute swan",
+    group: "birds",
+    depth: "surface",
+    age: 23,
+    diet: "Pondweed, and fear",
+    tagline: "Owned by the Crown. Answers to no one. Very territorial.",
+    bio: "Technically all of us belong to the King, which makes this a royal pond, which makes this MY pond. I mate for life, so I'll need references. Approach from the front, slowly, with tribute.",
+    prompts: [
+      { q: "My ideal date is...", a: "Gliding past while everyone gets out of my way." },
+      { q: "Green flag:", a: "You keep a respectful distance of forty metres." },
+      { q: "Dealbreaker:", a: "Ducks. In my pond. Breathing my air." },
+    ],
+    interests: ["hissing", "gliding", "royal lineage", "territory"],
+    scenes: ["portrait", "sunset", "gym"],
+    tint: "#b9c9d6",
+    look: { kind: "swan" },
+    likesGerald: true,
+    predator: true,
+    matchLine: "She matched you to keep an eye on you. It still counts.",
+    openers: ["You have entered my pond. Explain yourself.", "I matched you so I know where you sleep."],
+    replies: [
+      "Say that again and I'll break your wing.",
+      "I can break a duck's wing with one flap. I'm told. I'd like to check.",
+      "Hiss. That's a no, and also a threat to your wing.",
+      "Your lily pad is in my territory now. So is your wing.",
+      "I will break your left wing and then your right wing. For symmetry.",
+    ],
+  },
+  {
+    id: "fergus",
+    name: "Fergus",
+    species: "Common frog",
+    group: "amphibians",
+    depth: "surface",
+    age: 4,
+    diet: "Flies, slugs, anything that moves at tongue height",
+    tagline: "Recently completed metamorphosis. Ask me about my legs.",
+    bio: "Hatched, grew legs, absorbed my own tail. Now looking to settle down on a nice warm rock. I will serenade you at 3 a.m. whether you like it or not.",
+    milestone: "Metamorphosis (completed this spring, would recommend)",
+    prompts: [
+      { q: "My ideal date is...", a: "A chorus at 3 a.m. and a fly at 3:05." },
+      { q: "Green flag:", a: "You don't mind a bit of slime." },
+      { q: "Dealbreaker:", a: "Herons. And French restaurants." },
+    ],
+    interests: ["croaking at 3 a.m.", "sunbathing on rocks", "flies", "metamorphosis"],
+    scenes: ["portrait", "rock", "night"],
+    tint: "#a9cf7c",
+    look: { kind: "frog", body: "#7a9a3c", belly: "#ebe3b6", spot: "#3f5220", iris: "#d9c27a" },
+    likesGerald: true,
+    matchLine: "He's green, you're partly green. Ribbit means yes.",
+    openers: ["Ribbit.", "Ribbit ribbit?"],
+    replies: ["Ribbit.", "Ribbit ribbit.", "RIBBIT.", "ribbit?", "Ribbit... ribbit.", "Ribbit (affectionately).", "Riiiiibbit.", "Rib. Bit."],
+  },
+  {
+    id: "toby",
+    name: "Toby",
+    species: "Common toad",
+    group: "amphibians",
+    depth: "mud",
+    age: 11,
+    diet: "Slugs, beetles, earthworms, tolerance",
+    tagline: "Warty, mildly poisonous, emotionally honest. Walks, doesn't hop.",
+    bio: "I walk everywhere because hopping is for show-offs. I secrete toxins when I'm stressed, so let's keep it chill. Every spring I migrate back to the exact pond I was born in. It's not obsession, it's loyalty.",
+    prompts: [
+      { q: "My ideal date is...", a: "Crossing the road together during the spring migration (with the volunteers)." },
+      { q: "Green flag:", a: "You've helped a toad across a road." },
+      { q: "Dealbreaker:", a: "Being licked. I know what you've heard. Don't." },
+    ],
+    interests: ["walking", "beetles", "spring migration", "damp logs"],
+    scenes: ["portrait", "rock", "gym"],
+    tint: "#c8ad7f",
+    look: { kind: "toad", body: "#8c6a3e", belly: "#dccba4", spot: "#6b4f2c", iris: "#e8a42a" },
+    likesGerald: false,
+    rejection: "Toby only dates within the wart community. He was very nice about it.",
+    matchLine: "",
+    openers: ["Hello."],
+    replies: ["Croak."],
+  },
+  {
+    id: "nina",
+    name: "Nina",
+    species: "Smooth newt",
+    group: "amphibians",
+    depth: "mid-water",
+    age: 5,
+    diet: "Water fleas, tadpoles (it's complicated)",
+    tagline: "Can regrow a limb. Can't regrow trust.",
+    bio: "Part-time aquatic, full-time enigma. In spring I grow a wavy crest just to feel something. Fun fact: I could regrow my own heart. Haven't needed to. Yet.",
+    prompts: [
+      { q: "My ideal date is...", a: "Somewhere damp and dark with a good playlist." },
+      { q: "Green flag:", a: "You don't say 'drunk as a newt' on the first date." },
+      { q: "Dealbreaker:", a: "Fish who eat newt eggs. You know who you are, Vlad." },
+    ],
+    interests: ["regeneration", "wavy crests", "damp places", "night swims"],
+    scenes: ["portrait", "rock", "night"],
+    tint: "#d7b38a",
+    look: { kind: "newt", body: "#7d7a4e", belly: "#f08a24", spot: "#2e2c1c", crest: "#958f5c" },
+    likesGerald: true,
+    matchLine: "She can regrow a limb, which is handy, given the swan.",
+    openers: ["Hi. I lost a leg last week, it's grown back, how are you?", "Damp in here, isn't it? I love it."],
+    replies: [
+      "I'm sorry, I was regrowing a toe.",
+      "That's sweet. I'll keep you in mind until my crest goes down.",
+      "Do you like dark, wet places? Asking for a first date.",
+      "Vlad ate my cousin. Anyway, how's your day?",
+      "Fun fact: I can see in the dark. I've seen you dabbling. Cute.",
+    ],
+  },
+  {
+    id: "reginald",
+    name: "Reginald",
+    species: "Laser shark (great white)",
+    group: "sharks",
+    depth: "mid-water",
+    age: 66,
+    diet: "Everything. Mostly lasers.",
+    tagline: "Sharks with frickin' laser beams. Lost, but thriving.",
+    bio: "I was ordered from a catalogue by a bald man with a cat and a volcano. There was a mix-up at the depot. I've made the best of it. The pond is small, the minnows are scared, and I have a light on my head. Swipe right or I melt your lily pad.",
+    prompts: [
+      { q: "My ideal date is...", a: "Candlelit dinner. I am the candle." },
+      { q: "Green flag:", a: "I always have a light on for you." },
+      { q: "Dealbreaker:", a: "Being asked if the laser is compensating for something." },
+    ],
+    interests: ["lasers", "world domination", "evil monologues", "pond chess"],
+    scenes: ["portrait", "laser-selfie", "scorched"],
+    tint: "#ff3b3b",
+    look: { kind: "shark", body: "#7d8794", belly: "#eef0f2" },
+    likesGerald: true,
+    superLiked: true,
+    predator: true,
+    matchLine: "Laser shark super-liked you!",
+    openers: ["Phase one: match with the duck. Phase two: you'll find out.", "Ah, Mr. Mallard. I've been expecting you."],
+    replies: EVIL_PLANS,
+  },
+  {
+    id: "ingrid",
+    name: "Ingrid",
+    species: "Laser shark (hammerhead)",
+    group: "sharks",
+    depth: "mud",
+    age: 52,
+    diet: "Stingrays, the odd surface duck (historical), lasers",
+    tagline: "Hammerhead. Laser-head. Either way, I nail it.",
+    bio: "Wide-set eyes, wider ambitions. I can see 360 degrees, so I saw you looking. The laser was a gift from a henchman who is no longer with us. I've been told I come on strong, mostly by people I have since lasered.",
+    prompts: [
+      { q: "My ideal date is...", a: "A long swim, then a longer monologue about my plans for the pond." },
+      { q: "Green flag:", a: "I'll always see you coming. Literally. 360 degrees." },
+      { q: "Dealbreaker:", a: "Cats. Something about a white cat in my past." },
+    ],
+    interests: ["lasers", "hammer puns", "evil plans", "pond chess"],
+    scenes: ["portrait", "laser-selfie", "scorched"],
+    tint: "#ff3b3b",
+    look: { kind: "shark", body: "#6b7a72", belly: "#e6ebe4", hammer: true },
+    likesGerald: true,
+    superLiked: true,
+    predator: true,
+    matchLine: "Laser shark super-liked you!",
+    openers: ["I've been watching you. From both sides at once.", "Hello, duck. Let's discuss your lily pad."],
+    replies: EVIL_PLANS,
+  },
+];
+
+export const ALL_PROFILES: Profile[] = [GERALD, ...PROFILES];
+
+export function profileById(id: string): Profile | undefined {
+  return ALL_PROFILES.find((p) => p.id === id);
+}
+
+export const GROUPS: { id: Group; label: string }[] = [
+  { id: "fish", label: "Fish" },
+  { id: "birds", label: "Birds" },
+  { id: "amphibians", label: "Amphibians" },
+  { id: "sharks", label: "Laser sharks" },
+];
+
+export const DEPTHS: { id: Depth; label: string }[] = [
+  { id: "surface", label: "Surface" },
+  { id: "mid-water", label: "Mid-water" },
+  { id: "mud", label: "Mud" },
+];
+
+export const SHARK_IDS = PROFILES.filter((p) => p.group === "sharks").map((p) => p.id);
+
+/** The order before the first reset: the first laser shark second. */
+export const DEFAULT_ORDER: string[] = (() => {
+  const rest = PROFILES.filter((p) => p.id !== SHARK_IDS[0]).map((p) => p.id);
+  return [rest[0], SHARK_IDS[0], ...rest.slice(1)];
+})();
+
+/** Shuffle every card; the first laser shark lands at a random spot among the first three. */
+export function shuffledOrder(): string[] {
+  const first = SHARK_IDS[0];
+  const rest = PROFILES.map((p) => p.id).filter((id) => id !== first);
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = rest[i];
+    rest[i] = rest[j];
+    rest[j] = t;
+  }
+  const at = Math.floor(Math.random() * 3);
+  rest.splice(at, 0, first);
+  return rest;
+}

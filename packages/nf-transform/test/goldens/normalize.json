@@ -1,0 +1,110 @@
+{
+  "arith-formatting": {
+    "id": "b3:5d910df859770c02c40ba23da5e90476",
+    "print": "const x = 1 + 2 * 3;\n"
+  },
+  "numeric-spelling": {
+    "id": "b3:85aff66cd0983db84a5cdeb9d2f3a32f",
+    "print": "const n = 1000;\n"
+  },
+  "string-spelling": {
+    "id": "b3:bf3f49796b778cb11e8c73350982812f",
+    "print": "const s = \"aA\";\n"
+  },
+  "template-interpolation": {
+    "id": "b3:7acb9f8d2cf82a33cffb12b7b4c3d6cd",
+    "print": "const a = 1;\nconst b = 2;\nconst t = `x${a}y${b}`;\n"
+  },
+  "object-shorthand": {
+    "id": "b3:3049916292edf84bbe9bf5ba6e2e1cba",
+    "print": "const a = 1;\nconst b = \"k\";\nconst o = { a: a, b: 2 };\n"
+  },
+  "arrow-parens": {
+    "id": "b3:3217bd0e8f85630d259081c358adf3f2",
+    "print": "const f = (x) => x + 1;\n"
+  },
+  "else-if-canonicalization": {
+    "id": "b3:3c0f9da31959c87c9e561e36619bb744",
+    "print": "let c = true;\nlet d = false;\nfunction f() {}\nfunction g() {}\nif (c) {\n  f();\n} else {\n  if (d) {\n    g();\n  }\n}\n"
+  },
+  "typed-declaration": {
+    "id": "b3:0f873f5a6cf1c07dc730ad39aed8c2c4",
+    "print": "const total: number = 0;\n"
+  },
+  "module-slice": {
+    "id": "b3:44ab78bee147cf4c59bae7bb3422d352",
+    "print": "const all: Task[] = [];\nconst now = Date.now();\nfunction overdue(tasks: Task[], now: number): Task[] {\n  const out: Task[] = [];\n  for (const t of tasks) {\n    if (!t.done && t.due < now) {\n      out.push(t);\n    }\n  }\n  return out;\n}\nconst label = (t: Task) => `${t.title} (${t.due})`;\nlet count = 0;\nwhile (count < overdue(all, now).length) {\n  count += 1;\n}\n"
+  },
+  "server-operation-observational": {
+    "id": "b3:05fa7d4aec521fa4d3decfc68bf85af7",
+    "print": "export async function echo(value: string): Promise<string> {\n  \"use server\";\n  return value;\n}\n"
+  },
+  "element-single-root": {
+    "id": "b3:2982b4d185ff2ee63c6f3359c2493246",
+    "print": "const root = (\n  <Stack />\n);\n"
+  },
+  "element-deep-nesting": {
+    "id": "b3:4d02605456454a0b012c469a24b4d64a",
+    "print": "const root = (\n  <Stack>\n    <Card title=\"hello\" id=\"card\">\n      <span id=\"label\">\n        Hi\n      </span>\n    </Card>\n  </Stack>\n);\n"
+  },
+  "element-attribute-values": {
+    "id": "b3:f5f119732737080059b39e06cde21b68",
+    "print": "const model = null;\nconst root = (\n  <Stack text=\"ok\" count={2} enabled hidden={false} nil={null} ref={model} options={{ mode: \"x\", active: true }} items={[1, model, null]} />\n);\n"
+  },
+  "element-attribute-entities": {
+    "id": "b3:69d11579b603a74137e2ee90ce0e2bf9",
+    "print": "const root = (\n  <Stack value=\"&quot;&amp;&lt;&gt;&#10;&#9;\\\" />\n);\n"
+  },
+  "element-entity-equivalent-text": {
+    "id": "b3:ec5bd7aa68c06923048e9a695922d5c0",
+    "print": "const root = (\n  <Stack>\n    &amp; &lt; &gt; &#123; &#125;\n  </Stack>\n);\n"
+  },
+  "element-cooked-whitespace-text": {
+    "id": "b3:dc379fe1668e0a4ccb17532855c3f408",
+    "print": "const root = (\n  <Stack> first second chunk third <span id=\"end\" /> </Stack>\n);\n"
+  },
+  "element-inline-whitespace-between-elements": {
+    "id": "b3:0a64883ebe98689bfe1000af9e876597",
+    "print": "const root = (\n  <p>\n    <b>\n      a\n    </b> <i>\n      b\n    </i>\n  </p>\n);\n"
+  },
+  "element-newline-whitespace-dropped": {
+    "id": "b3:3ca8a2ae16c881ec143a9276d2840c2f",
+    "print": "const root = (\n  <p>\n    <b>\n      a\n    </b>\n    <i>\n      b\n    </i>\n  </p>\n);\n"
+  },
+  "element-interior-whitespace-run": {
+    "id": "b3:6c7d62e23501de9b36c8f3fddcbaf5eb",
+    "print": "const root = (\n  <p>\n    a b </p>\n);\n"
+  },
+  "element-nbsp-reference": {
+    "id": "b3:409889fecac75a2a15f9492965f08659",
+    "print": "const root = (\n  <p>\n    a&#160;&#160;b\n  </p>\n);\n"
+  },
+  "fragment-inline-whitespace": {
+    "id": "b3:dc380d95bbec5b1ebcabe5c6ba06155e",
+    "print": "export function View() {\n  return (\n    <>\n      <b>\n        a\n      </b> <i>\n        b\n      </i>\n    </>\n  );\n}\n"
+  },
+  "element-non-ascii-edge-whitespace": {
+    "id": "b3:d8f416dda76bbe691d402d912ffe5dc9",
+    "print": "const root = (\n  <Stack>\n    &#11;&#12;&#160;&#5760;&#8192;&#8193;&#8194;&#8195;&#8196;&#8197;&#8198;&#8199;&#8200;&#8201;&#8202;​&#8239;&#8287;&#12288;&#65279;edge&#11;&#12;&#160;&#5760;&#8192;&#8193;&#8194;&#8195;&#8196;&#8197;&#8198;&#8199;&#8200;&#8201;&#8202;​&#8239;&#8287;&#12288;&#65279;\n  </Stack>\n);\n"
+  },
+  "element-entity-decoded-line-breaks": {
+    "id": "b3:3d4cc6c58fa99a73b97e0a3d43f70b8e",
+    "print": "const root = (\n  <Stack>\n    before&#13;cr&#10;lf&#8232;ls&#8233;ps\n  </Stack>\n);\n"
+  },
+  "element-mixed-children": {
+    "id": "b3:9ca0d21db0e4e36576cc6ef43bf762b0",
+    "print": "const root = (\n  <Stack>\n    before <strong id=\"strong\">\n      bold\n    </strong> after\n  </Stack>\n);\n"
+  },
+  "intrinsics-nf-children": {
+    "id": "b3:52f1e3b28eb30cb935a24387e2f1787f",
+    "print": "const root = (\n  <main>\n    <h1 id=\"heading\">\n      Title\n    </h1>\n    <br id=\"break\" />\n  </main>\n);\n"
+  },
+  "intrinsics-nf-attributes": {
+    "id": "b3:6db5969c641b9f1d58271e79945dd470",
+    "print": "const root = (\n  <details open aria-label=\"More\">\n    <summary id=\"summary\">\n      More\n    </summary>\n  </details>\n);\n"
+  },
+  "element-hyphenated-component-tag": {
+    "id": "b3:64bee9ed5103994db9aa124a0be75e0c",
+    "print": "const root = (\n  <My-Thing />\n);\n"
+  }
+}

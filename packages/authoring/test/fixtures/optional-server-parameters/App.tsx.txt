@@ -1,0 +1,163 @@
+import "./App.css";
+import { collection } from "karst/db";
+import { create, find, update, remove } from "karst/db";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { createMemo, createSignal, For, Loading, Errored } from "solid-js";
+import { withLiveRefresh } from "karst/reactive-data";
+
+export const Projects = collection("projects", {
+  name: { type: "text", required: true },
+});
+export const Tasks = collection("tasks", {
+  projectId: { type: "text", required: true },
+  title: { type: "text", required: true },
+  notes: { type: "text" },
+  priority: { type: "enum", values: ["low", "medium", "high"], required: true, default: "medium" },
+  dueDate: { type: "text" },
+  done: { type: "boolean", required: true, default: false },
+});
+
+export async function loadTracker() {
+  "use server";
+  const projects = await find({ collection: "projects", select: { id: true, name: true }, limit: null });
+  const tasks = await find({ collection: "tasks", select: { id: true, projectId: true, title: true, notes: true, priority: true, dueDate: true, done: true }, limit: null });
+  return { projects, tasks };
+}
+export async function saveProject(name: string, id?: string) {
+  "use server";
+  const value = name.trim();
+  if (!value) throw new Error("Project name is required.");
+  if (id) return update({ collection: "projects", id, data: { name: value } });
+  return create({ collection: "projects", data: { name: value } });
+}
+export async function saveTask(projectId: string, id: string | null, title: string, notes: string, priority: "low" | "medium" | "high", dueDate: string) {
+  "use server";
+  const value = title.trim();
+  if (!value) throw new Error("Task title is required.");
+  const data = { projectId, title: value, notes, priority, dueDate: dueDate || null };
+  if (id) return update({ collection: "tasks", id, data });
+  return create({ collection: "tasks", data });
+}
+export async function setTaskDone(id: string, done: boolean) {
+  "use server";
+  return update({ collection: "tasks", id, data: { done } });
+}
+export async function deleteTask(id: string) {
+  "use server";
+  return remove({ collection: "tasks", id });
+}
+
+const tracker = withLiveRefresh(query(loadTracker, "project-task-tracker"));
+export const saveProjectAction = action(saveProject);
+export const saveTaskAction = action(saveTask);
+export const setDoneAction = action(setTaskDone);
+export const deleteTaskAction = action(deleteTask);
+
+export function Tracker() {
+  const data = createMemo(() => tracker());
+  const runProject = useAction(saveProjectAction);
+  const runTask = useAction(saveTaskAction);
+  const runDone = useAction(setDoneAction);
+  const runDelete = useAction(deleteTaskAction);
+  const [projectName, setProjectName] = createSignal("");
+  const [renameId, setRenameId] = createSignal("");
+  const [taskProject, setTaskProject] = createSignal("");
+  const [taskId, setTaskId] = createSignal("");
+  const [title, setTitle] = createSignal("");
+  const [notes, setNotes] = createSignal("");
+  const [priority, setPriority] = createSignal<"low" | "medium" | "high">("medium");
+  const [dueDate, setDueDate] = createSignal("");
+  const [filterProject, setFilterProject] = createSignal("all");
+  const [filterStatus, setFilterStatus] = createSignal("all");
+  const [search, setSearch] = createSignal("");
+  const [message, setMessage] = createSignal("");
+  async function submitProject() {
+    try { await runProject(projectName(), renameId() || undefined); setProjectName(""); setRenameId(""); setMessage("Project saved."); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not save project."); }
+  }
+  async function submitTask() {
+    if (!taskProject()) { setMessage("Choose a project first."); return; }
+    try { await runTask(taskProject(), taskId() || null, title(), notes(), priority(), dueDate()); setTaskId(""); setTitle(""); setNotes(""); setPriority("medium"); setDueDate(""); setMessage("Task saved."); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not save task."); }
+  }
+  return <main class="min-h-screen bg-slate-950 text-slate-100">
+    <div class="mx-auto max-w-6xl px-5 py-10">
+      <header class="mb-8">
+        <p class="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-300">Workspace</p>
+        <h1 class="mt-2 text-4xl font-bold tracking-tight">Projects &amp; tasks</h1>
+        <p class="mt-2 text-slate-400">A clear view of what’s moving and what’s next.</p>
+      </header>
+      <div class="grid gap-6 lg:grid-cols-[340px_1fr]">
+        <aside class="space-y-5">
+          <section class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+            <h2 class="text-lg font-semibold">Projects</h2>
+            <div class="mt-4 flex gap-2">
+              <input class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" aria-label="Project name" placeholder="Project name" value={projectName()} onInput={e => setProjectName(e.currentTarget.value)} />
+              <button class="rounded-lg bg-cyan-400 px-4 py-2 font-semibold text-slate-950" onClick={submitProject}>{renameId() ? "Save" : "Add"}</button>
+            </div>
+            <Loading fallback={<p class="mt-4 text-slate-400">Loading projects…</p>}>
+              <div class="mt-5 space-y-2">
+                <For each={data().projects}>{project => {
+                  const rows = () => data().tasks.filter(task => task.projectId === project.id);
+                  const complete = () => rows().filter(task => task.done).length;
+                  return <article class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                    <div class="flex items-center justify-between gap-2"><h3 class="font-medium">{project.name}</h3><button class="text-xs text-cyan-300 hover:text-white" onClick={() => { setRenameId(project.id); setProjectName(project.name); }}>Rename</button></div>
+                    <p class="mt-1 text-xs text-slate-400">{complete()} of {rows().length} complete</p>
+                    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-800"><div class="h-full rounded-full bg-cyan-400" style={{ width: `${rows().length ? complete() / rows().length * 100 : 0}%` }} /></div>
+                  </article>;
+                }}</For>
+                <p class="text-xs text-slate-500">Projects organize your tasks and progress.</p>
+              </div>
+            </Loading>
+          </section>
+          <section class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+            <h2 class="text-lg font-semibold">{taskId() ? "Edit task" : "New task"}</h2>
+            <div class="mt-4 space-y-3">
+              <select class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" aria-label="Task project" value={taskProject()} onChange={e => setTaskProject(e.currentTarget.value)}>
+                <option value="">Choose project</option><For each={data().projects}>{project => <option value={project.id}>{project.name}</option>}</For>
+              </select>
+              <input class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" aria-label="Task title" placeholder="Task title" value={title()} onInput={e => setTitle(e.currentTarget.value)} />
+              <textarea class="min-h-20 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" aria-label="Notes" placeholder="Notes (optional)" value={notes()} onInput={e => setNotes(e.currentTarget.value)} />
+              <div class="grid grid-cols-2 gap-3">
+                <select class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" aria-label="Priority" value={priority()} onChange={e => setPriority(e.currentTarget.value as "low" | "medium" | "high")}><option value="low">Low priority</option><option value="medium">Medium priority</option><option value="high">High priority</option></select>
+                <input class="min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" type="date" aria-label="Due date" value={dueDate()} onInput={e => setDueDate(e.currentTarget.value)} />
+              </div>
+              <button class="w-full rounded-lg bg-cyan-400 px-4 py-2.5 font-semibold text-slate-950" onClick={submitTask}>{taskId() ? "Save changes" : "Create task"}</button>
+            </div>
+          </section>
+        </aside>
+        <section class="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div><p class="text-sm text-slate-400">Your board</p><h2 class="text-2xl font-semibold">Task list</h2></div>
+            <div class="flex flex-wrap gap-2">
+              <input class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" aria-label="Search tasks" placeholder="Search tasks" value={search()} onInput={e => setSearch(e.currentTarget.value)} />
+              <select class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" aria-label="Filter by project" value={filterProject()} onChange={e => setFilterProject(e.currentTarget.value)}><option value="all">All projects</option><For each={data().projects}>{project => <option value={project.id}>{project.name}</option>}</For></select>
+              <select class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" aria-label="Filter by status" value={filterStatus()} onChange={e => setFilterStatus(e.currentTarget.value)}><option value="all">All status</option><option value="open">Open</option><option value="done">Complete</option></select>
+            </div>
+          </div>
+          <Errored fallback={<p class="mt-8 rounded-xl bg-rose-950 p-4 text-rose-200" role="alert">Couldn’t load saved tasks. Refresh the page to retry.</p>}>
+            <Loading fallback={<p class="py-12 text-center text-slate-400">Loading saved tasks…</p>}>
+              <div class="mt-6 space-y-3">
+                <For each={data().tasks.filter(task => (filterProject() === "all" || task.projectId === filterProject()) && (filterStatus() === "all" || (filterStatus() === "done" ? task.done : !task.done)) && `${task.title} ${task.notes ?? ""}`.toLowerCase().includes(search().toLowerCase()))}>{task => {
+                  const projectNameForTask = () => data().projects.find(project => project.id === task.projectId)?.name ?? "Unknown project";
+                  return <article class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                      <div class="flex items-start gap-3"><button class={`mt-1 grid h-5 w-5 place-items-center rounded border ${task.done ? "border-emerald-400 bg-emerald-400 text-slate-950" : "border-slate-600"}`} aria-label={task.done ? "Reopen task" : "Complete task"} onClick={() => runDone(task.id, !task.done)}>{task.done ? "✓" : ""}</button><div><h3 class={`font-semibold ${task.done ? "text-slate-500 line-through" : "text-slate-100"}`}>{task.title}</h3><p class="mt-1 text-xs text-slate-400">{projectNameForTask()}</p>{task.notes && <p class="mt-3 whitespace-pre-wrap text-sm text-slate-300">{task.notes}</p>}</div></div>
+                      <div class="flex items-center gap-2"><span class={`rounded-full px-2.5 py-1 text-xs font-medium ${task.priority === "high" ? "bg-rose-950 text-rose-300" : task.priority === "low" ? "bg-slate-800 text-slate-300" : "bg-amber-950 text-amber-300"}`}>{task.priority} priority</span>{task.dueDate && <span class="text-xs text-slate-400">Due {task.dueDate}</span>}</div>
+                    </div>
+                    <div class="mt-4 flex justify-end gap-3 border-t border-slate-800 pt-3"><button class="text-sm text-cyan-300 hover:text-white" onClick={() => { setTaskId(task.id); setTaskProject(task.projectId); setTitle(task.title); setNotes(task.notes ?? ""); setPriority(task.priority as "low" | "medium" | "high"); setDueDate(task.dueDate ?? ""); }}>Edit</button><button class="text-sm text-rose-300 hover:text-rose-200" onClick={() => runDelete(task.id)}>Delete</button></div>
+                  </article>;
+                }}</For>
+                <Show when={data().tasks.length === 0}><div class="rounded-xl border border-dashed border-slate-700 py-14 text-center"><p class="font-medium">No tasks yet</p><p class="mt-1 text-sm text-slate-400">Create a task to get your board moving.</p></div></Show>
+              </div>
+            </Loading>
+          </Errored>
+        </section>
+      </div>
+      <p class="mt-4 min-h-5 text-sm text-slate-400" role="status">{message()}</p>
+    </div>
+  </main>;
+}
+
+export default function App() { return <Tracker />; }
+export const routes = defineRoutes([{ path: "/", component: Tracker }]);

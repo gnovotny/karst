@@ -1,0 +1,100 @@
+diff --git a/web/server.js b/web/server.js
+index 4e7bff1..c5e4bb2 100644
+--- a/web/server.js
++++ b/web/server.js
+@@ -2079,7 +2079,10 @@ function renderToStream(code, options = {}) {
+     fragment(key, value, meta) {
+       const deferActivation = !!meta.revealGroup;
+       const styles = meta.styles;
+-      if (meta.blank) return pushTask(`(e=>{let o=document.getElementById(e),n=o;for(;n&&(8!==n.nodeType||n.nodeValue!==e);)n=n.nextSibling;n&&n.remove(),o&&o.remove()})("pl-${key}")`);
++      // Karst fork: no `meta.blank` path (upstream #5223). A fragment that failed with no Errored
++      // streams `<template id e>` plus `$df`, which swaps the Loading fallback out; removing only
++      // the `pl-` marker left the fallback in the page for a late-booting client to refuse as
++      // unclaimed server nodes.
+       const tpl = `<template id="${key}"${meta.error ? " e" : ""}>${value}</template>`;
+       for (let i = 0; i < styles.inline.length; i++) {
+         buffer.write(renderInlineStyle(styles.inline[i], nonce));
+@@ -2504,7 +2507,6 @@ function renderToStream(code, options = {}) {
+               sink.fragment(key, value !== undefined ? value : error ? "" : " ", {
+                 styles,
+                 revealGroup,
+-                blank: error && value === undefined,
+                 error: error ? ssrSanitizeError(error, null, undefined, undefined, errorScope) : error
+               });
+               item.resolve(error);
+@@ -2567,6 +2569,10 @@ function renderToStream(code, options = {}) {
+     cancelled = true;
+     abandon("signal", !!(signal.reason && signal.reason.quiet === true));
+   } : undefined;
++  // Karst fork: the render's root owner. Solid flushes the shell from a queued callback with no
++  // owner on the stack; running it under this owner lets a host that scopes `sharedConfig.context`
++  // by owner answer this render's context there.
++  const underRoot = fn => rootOwner ? runWithOwner(rootOwner, fn) : fn();
+   const endEdges = context.edges ? beginEdgesRender() : undefined;
+   let html;
+   try {
+@@ -2662,6 +2668,9 @@ function renderToStream(code, options = {}) {
+     return true;
+   }
+   function doShell() {
++    underRoot(doShellUnderRoot);
++  }
++  function doShellUnderRoot() {
+     if (shellCompleted) return;
+     sharedConfig.context = context;
+     if (blockingPromises.size !== lastBlockingSize) return;
+@@ -2821,7 +2830,7 @@ function renderToStream(code, options = {}) {
+               if (dead) return;
+               sharedConfig.context = context;
+               try {
+-                if (blockingPromises.size !== lastBlockingSize || !resolveRootHoles() || blockingPromises.size !== lastBlockingSize || !headShellReady(headRegistry, p => blockingPromises.add(p))) return flush();
++                if (underRoot(() => blockingPromises.size !== lastBlockingSize || !resolveRootHoles() || blockingPromises.size !== lastBlockingSize || !headShellReady(headRegistry, p => blockingPromises.add(p)))) return flush();
+               } catch (err) {
+                 failRootRender(err);
+                 return;
+@@ -3052,25 +3061,29 @@ function createLiveHoles(sink, scoped, settled, errorScope) {
+   const stamp = typeof creationStamp === "function" ? creationStamp : () => 0;
+   const inScope = scoped && typeof inServerComponentScope === "function" ? inServerComponentScope : null;
+   const stripMarkers = html => html.replace(/<!--lh:\/?\d+-->| data-lha="\d+"/g, "");
++  // Karst fork: the swap and its restore run under the hole's owner, so a host that scopes
++  // `sharedConfig.context` by owner sees `ctx` while `fn` runs.
+   const swept = (owner, ctx, fn) => {
+-    const prev = sharedConfig.context;
+-    sharedConfig.context = ctx;
+     let dispose;
+     let before;
+-    const run = () => createRoot(d => {
+-      dispose = d;
+-      before = stamp();
+-      return fn();
+-    }, {
+-      transparent: true
+-    });
+-    try {
+-      return owner ? runWithOwner(owner, run) : run();
+-    } finally {
+-      sharedConfig.context = prev;
+-      engine.sweptOwners = before !== undefined && stamp() !== before;
+-      if (dispose) dispose();
+-    }
++    const run = () => {
++      const prev = sharedConfig.context;
++      sharedConfig.context = ctx;
++      try {
++        return createRoot(d => {
++          dispose = d;
++          before = stamp();
++          return fn();
++        }, {
++          transparent: true
++        });
++      } finally {
++        sharedConfig.context = prev;
++        engine.sweptOwners = before !== undefined && stamp() !== before;
++        if (dispose) dispose();
++      }
++    };
++    return owner ? runWithOwner(owner, run) : run();
+   };
+   const stripRow = html => html.replace(/<!--lh:\/?\d+-->| data-lha="\d+"|<!--lr-->/g, "");
+   const rowsOf = v => Array.isArray(v) && v.$rows ? v : null;

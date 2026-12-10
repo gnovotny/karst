@@ -1,0 +1,1069 @@
+{
+  "records": {
+    "1859287c186b7ee7ec41649899a61853": {
+      "blueprint": {
+        "name": "CRUD",
+        "version": "v:19dfc49bab04183073c6b6c1c6a65e37"
+      },
+      "borrowed": {},
+      "id": "a:k8b5fc8c420",
+      "params": {
+        "collection": "clients",
+        "fields": [
+          {
+            "name": "name",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "name": "email",
+            "type": "text"
+          }
+        ],
+        "titleField": "name",
+        "withRecordPage": true,
+        "withRemove": true
+      },
+      "parts": {
+        "collection": {
+          "instance": "i:kf22c563d3c",
+          "placement": {
+            "export": "named",
+            "kind": "module",
+            "path": "src/clients.ts"
+          },
+          "state": "present"
+        },
+        "main": {
+          "instance": "i:k0ec0dc4b09",
+          "placement": {
+            "kind": "route",
+            "path": "src/clients-collection-page.tsx"
+          },
+          "state": "present"
+        },
+        "record": {
+          "instance": "i:k1dcabde5ec",
+          "placement": {
+            "kind": "route",
+            "path": "src/clients-record-page.tsx"
+          },
+          "state": "present"
+        }
+      },
+      "seal": "b3:a83a1abfc21a83df82cf4ed93199138d"
+    },
+    "1b4472a2b230e69ed0cd984c9965218f": {
+      "assembly": {
+        "id": "a:k28da618758",
+        "part": "main"
+      },
+      "fills": {
+        "collection": {
+          "kind": "literal",
+          "value": "tasks"
+        },
+        "list": {
+          "fills": {
+            "collection": {
+              "kind": "literal",
+              "value": "tasks"
+            },
+            "colors": {
+              "kind": "literal",
+              "value": []
+            },
+            "columns": {
+              "kind": "literal",
+              "value": [
+                {
+                  "header": "Title",
+                  "key": "title"
+                },
+                {
+                  "header": "Notes",
+                  "key": "notes"
+                }
+              ]
+            },
+            "pathname": {
+              "kind": "scope-binding",
+              "name": "pathname"
+            },
+            "presentation": {
+              "kind": "literal",
+              "value": "table"
+            },
+            "rowActions": {
+              "items": [
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "tasks"
+                    },
+                    "pathname": {
+                      "kind": "scope-binding",
+                      "name": "pathname"
+                    },
+                    "rowId": {
+                      "kind": "scope-binding",
+                      "name": "rowId"
+                    }
+                  },
+                  "item": "library:OpenRecordPageAction",
+                  "key": "c:7um7of",
+                  "version": "v:5437b331b51adba1896d090dfa9d1067"
+                },
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "tasks"
+                    },
+                    "fields": {
+                      "kind": "literal",
+                      "value": [
+                        {
+                          "input": "text",
+                          "label": "Title",
+                          "name": "title",
+                          "required": true
+                        },
+                        {
+                          "input": "text",
+                          "label": "Notes",
+                          "name": "notes",
+                          "required": false
+                        }
+                      ]
+                    },
+                    "multiline": {
+                      "kind": "literal",
+                      "value": []
+                    },
+                    "rowId": {
+                      "kind": "scope-binding",
+                      "name": "rowId"
+                    }
+                  },
+                  "item": "library:EditRecordAction",
+                  "key": "c:cblnwe",
+                  "version": "v:e0cbed30fd4e8f919821c1dc68f1e06d"
+                },
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "tasks"
+                    },
+                    "rowId": {
+                      "kind": "scope-binding",
+                      "name": "rowId"
+                    }
+                  },
+                  "item": "library:RemoveRecordAction",
+                  "key": "c:asuapy",
+                  "version": "v:2c39bd90896dac16e4d1a98435fac818"
+                }
+              ],
+              "kind": "child-list"
+            },
+            "sortDescending": {
+              "kind": "literal",
+              "value": false
+            },
+            "titleField": {
+              "kind": "field-path",
+              "path": [
+                "title"
+              ]
+            },
+            "toolbarActions": {
+              "items": [
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "tasks"
+                    },
+                    "fields": {
+                      "kind": "literal",
+                      "value": [
+                        {
+                          "input": "text",
+                          "label": "Title",
+                          "name": "title",
+                          "required": true
+                        },
+                        {
+                          "input": "text",
+                          "label": "Notes",
+                          "name": "notes",
+                          "required": false
+                        }
+                      ]
+                    },
+                    "multiline": {
+                      "kind": "literal",
+                      "value": []
+                    }
+                  },
+                  "item": "library:CreateRecordAction",
+                  "key": "c:ggbpev",
+                  "version": "v:ee533a118c8ab555ca9884a253c9d638"
+                }
+              ],
+              "kind": "child-list"
+            }
+          },
+          "item": "library:RecordList",
+          "key": "c:fafc4k",
+          "kind": "child-template",
+          "version": "v:7c1bdf1fc61f17f7623c56708ee8c4f1"
+        }
+      },
+      "id": "i:k879c0f6814",
+      "item": "library:CollectionPage",
+      "privateNames": {
+        "c:fafc4k/0": {
+          "row": "row2",
+          "row@2": "row2",
+          "row@3": "row2",
+          "row@4": "row2",
+          "row@5": "row2",
+          "row@6": "row2",
+          "row@7": "row2",
+          "row@8": "row2",
+          "row@9": "row2",
+          "rows": "rows2"
+        }
+      },
+      "seal": "b3:98bfa8feb6067cb65f72a1b5ec49ce00",
+      "version": "v:f4a5abdb8bbff930e01b169e3f297df6"
+    },
+    "1fb4b30179fefa4eaba1b1b8bfcb6301": {
+      "blueprint": {
+        "name": "CRUD",
+        "version": "v:19dfc49bab04183073c6b6c1c6a65e37"
+      },
+      "borrowed": {},
+      "id": "a:k28da618758",
+      "params": {
+        "collection": "tasks",
+        "fields": [
+          {
+            "name": "title",
+            "required": true,
+            "type": "text"
+          },
+          {
+            "name": "notes",
+            "type": "text"
+          }
+        ],
+        "titleField": "title",
+        "withRecordPage": true,
+        "withRemove": true
+      },
+      "parts": {
+        "collection": {
+          "instance": "i:k8c15a04c92",
+          "placement": {
+            "export": "named",
+            "kind": "module",
+            "path": "src/tasks.ts"
+          },
+          "state": "present"
+        },
+        "main": {
+          "instance": "i:k879c0f6814",
+          "placement": {
+            "kind": "route",
+            "path": "src/tasks-collection-page.tsx"
+          },
+          "state": "present"
+        },
+        "record": {
+          "instance": "i:k11938d2730",
+          "placement": {
+            "kind": "route",
+            "path": "src/tasks-record-page.tsx"
+          },
+          "state": "present"
+        }
+      },
+      "seal": "b3:21c717c4bdbaa148535174754927a020"
+    },
+    "7071c7a42693982b965aefa5bf805b43": {
+      "assembly": {
+        "id": "a:k28da618758",
+        "part": "record"
+      },
+      "fills": {
+        "collection": {
+          "kind": "literal",
+          "value": "tasks"
+        },
+        "detail": {
+          "fills": {
+            "actions": {
+              "items": [
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "tasks"
+                    },
+                    "fields": {
+                      "kind": "literal",
+                      "value": [
+                        {
+                          "input": "text",
+                          "label": "Title",
+                          "name": "title",
+                          "required": true
+                        },
+                        {
+                          "input": "text",
+                          "label": "Notes",
+                          "name": "notes",
+                          "required": false
+                        }
+                      ]
+                    },
+                    "multiline": {
+                      "kind": "literal",
+                      "value": []
+                    },
+                    "rowId": {
+                      "kind": "scope-binding",
+                      "name": "rowId"
+                    }
+                  },
+                  "item": "library:EditRecordAction",
+                  "key": "c:ltn6du",
+                  "version": "v:e0cbed30fd4e8f919821c1dc68f1e06d"
+                }
+              ],
+              "kind": "child-list"
+            },
+            "collection": {
+              "kind": "literal",
+              "value": "tasks"
+            },
+            "colors": {
+              "kind": "literal",
+              "value": []
+            },
+            "fields": {
+              "kind": "literal",
+              "value": [
+                {
+                  "header": "Title",
+                  "key": "title"
+                },
+                {
+                  "header": "Notes",
+                  "key": "notes"
+                }
+              ]
+            },
+            "id": {
+              "kind": "scope-binding",
+              "name": "id"
+            }
+          },
+          "item": "library:RecordDetail",
+          "key": "c:wkgdii",
+          "kind": "child-template",
+          "version": "v:c9619ec1b54c80f8e184775f6d74f65a"
+        }
+      },
+      "id": "i:k11938d2730",
+      "item": "library:RecordPage",
+      "privateNames": {
+        "c:wkgdii/0": {
+          "row": "row2",
+          "rows": "rows2"
+        }
+      },
+      "seal": "b3:16c85fc1dd28a24a380ed242a6b6c5df",
+      "version": "v:ef1bebe6ced0f25a1353284574558870"
+    },
+    "7a4695f37f77149adae79259eba09cc4": {
+      "fills": {
+        "collection": {
+          "kind": "literal",
+          "value": "clients"
+        },
+        "colors": {
+          "kind": "literal",
+          "value": []
+        },
+        "presentation": {
+          "kind": "literal",
+          "value": "cards"
+        },
+        "sortDescending": {
+          "kind": "literal",
+          "value": false
+        },
+        "titleField": {
+          "kind": "field-path",
+          "path": [
+            "name"
+          ]
+        }
+      },
+      "id": "i:k2322b66d29",
+      "item": "library:RecordList",
+      "privateNames": {
+        "root/0": {
+          "rows": "rows2"
+        }
+      },
+      "seal": "b3:9d7f5d719949b59ac6ea2b6bcf7d193a",
+      "version": "v:7c1bdf1fc61f17f7623c56708ee8c4f1"
+    },
+    "8e82b1eaa2091844369b2b825da5cf7c": {
+      "blueprint": {
+        "name": "MasterDetail",
+        "version": "v:0c03022b734c2f2cefac1e01ef54c173"
+      },
+      "borrowed": {},
+      "id": "a:k32aebe9f48",
+      "params": {
+        "collection": "clients",
+        "detailField": "email",
+        "presentation": "table",
+        "titleField": "name",
+        "withRemove": true
+      },
+      "parts": {
+        "main": {
+          "instance": "i:k578edd29d0",
+          "placement": {
+            "kind": "jsx",
+            "parent": {
+              "kind": "component",
+              "name": "App",
+              "path": "src/app.tsx"
+            },
+            "placement": {
+              "kind": "last"
+            }
+          },
+          "state": "present"
+        }
+      },
+      "seal": "b3:e8f62d8cf20a943e542382f9b6e72107"
+    },
+    "9471787136b4a4e853cc25938e2d4cc2": {
+      "fills": {
+        "collection": {
+          "kind": "literal",
+          "value": "tasks"
+        },
+        "colors": {
+          "kind": "literal",
+          "value": []
+        },
+        "presentation": {
+          "kind": "literal",
+          "value": "table"
+        },
+        "sortDescending": {
+          "kind": "literal",
+          "value": false
+        },
+        "titleField": {
+          "kind": "field-path",
+          "path": [
+            "title"
+          ]
+        }
+      },
+      "id": "i:k3f29571699",
+      "item": "library:RecordList",
+      "privateNames": {
+        "root/0": {
+          "rows": "rows2"
+        }
+      },
+      "seal": "b3:053c2f7fbef17a9daaa3f112e7d1b56f",
+      "version": "v:7c1bdf1fc61f17f7623c56708ee8c4f1"
+    },
+    "a02ff8f6eea9c82049572c98cee5862e": {
+      "assembly": {
+        "id": "a:k28da618758",
+        "part": "collection"
+      },
+      "fills": {
+        "fields": {
+          "kind": "literal",
+          "value": {
+            "notes": {
+              "type": "text"
+            },
+            "title": {
+              "required": true,
+              "type": "text"
+            }
+          }
+        },
+        "name": {
+          "kind": "literal",
+          "value": "tasks"
+        },
+        "title": {
+          "kind": "literal",
+          "value": "title"
+        }
+      },
+      "id": "i:k8c15a04c92",
+      "item": "library:Collection",
+      "seal": "b3:d450aa16fab0c9a91ed15b90d0698714",
+      "version": "v:375e7382da46fbecb716c66fea6fc63f"
+    },
+    "a4c7ebca6c361e8095142e7457bfff66": {
+      "assembly": {
+        "id": "a:k8b5fc8c420",
+        "part": "record"
+      },
+      "fills": {
+        "collection": {
+          "kind": "literal",
+          "value": "clients"
+        },
+        "detail": {
+          "fills": {
+            "actions": {
+              "items": [
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "clients"
+                    },
+                    "fields": {
+                      "kind": "literal",
+                      "value": [
+                        {
+                          "input": "text",
+                          "label": "Name",
+                          "name": "name",
+                          "required": true
+                        },
+                        {
+                          "input": "text",
+                          "label": "Email",
+                          "name": "email",
+                          "required": false
+                        }
+                      ]
+                    },
+                    "multiline": {
+                      "kind": "literal",
+                      "value": []
+                    },
+                    "rowId": {
+                      "kind": "scope-binding",
+                      "name": "rowId"
+                    }
+                  },
+                  "item": "library:EditRecordAction",
+                  "key": "c:ltn6du",
+                  "version": "v:e0cbed30fd4e8f919821c1dc68f1e06d"
+                }
+              ],
+              "kind": "child-list"
+            },
+            "collection": {
+              "kind": "literal",
+              "value": "clients"
+            },
+            "colors": {
+              "kind": "literal",
+              "value": []
+            },
+            "fields": {
+              "kind": "literal",
+              "value": [
+                {
+                  "header": "Name",
+                  "key": "name"
+                },
+                {
+                  "header": "Email",
+                  "key": "email"
+                }
+              ]
+            },
+            "id": {
+              "kind": "scope-binding",
+              "name": "id"
+            }
+          },
+          "item": "library:RecordDetail",
+          "key": "c:wkgdii",
+          "kind": "child-template",
+          "version": "v:c9619ec1b54c80f8e184775f6d74f65a"
+        }
+      },
+      "id": "i:k1dcabde5ec",
+      "item": "library:RecordPage",
+      "privateNames": {
+        "c:wkgdii/0": {
+          "row": "row2",
+          "rows": "rows2"
+        }
+      },
+      "seal": "b3:df32004edb15ac84903f0668ae4dee39",
+      "version": "v:ef1bebe6ced0f25a1353284574558870"
+    },
+    "b75d8e3553f717a666c05b77cfece6af": {
+      "assembly": {
+        "id": "a:k8b5fc8c420",
+        "part": "main"
+      },
+      "fills": {
+        "collection": {
+          "kind": "literal",
+          "value": "clients"
+        },
+        "list": {
+          "fills": {
+            "collection": {
+              "kind": "literal",
+              "value": "clients"
+            },
+            "colors": {
+              "kind": "literal",
+              "value": []
+            },
+            "columns": {
+              "kind": "literal",
+              "value": [
+                {
+                  "header": "Name",
+                  "key": "name"
+                },
+                {
+                  "header": "Email",
+                  "key": "email"
+                }
+              ]
+            },
+            "pathname": {
+              "kind": "scope-binding",
+              "name": "pathname"
+            },
+            "presentation": {
+              "kind": "literal",
+              "value": "table"
+            },
+            "rowActions": {
+              "items": [
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "clients"
+                    },
+                    "pathname": {
+                      "kind": "scope-binding",
+                      "name": "pathname"
+                    },
+                    "rowId": {
+                      "kind": "scope-binding",
+                      "name": "rowId"
+                    }
+                  },
+                  "item": "library:OpenRecordPageAction",
+                  "key": "c:7um7of",
+                  "version": "v:5437b331b51adba1896d090dfa9d1067"
+                },
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "clients"
+                    },
+                    "fields": {
+                      "kind": "literal",
+                      "value": [
+                        {
+                          "input": "text",
+                          "label": "Name",
+                          "name": "name",
+                          "required": true
+                        },
+                        {
+                          "input": "text",
+                          "label": "Email",
+                          "name": "email",
+                          "required": false
+                        }
+                      ]
+                    },
+                    "multiline": {
+                      "kind": "literal",
+                      "value": []
+                    },
+                    "rowId": {
+                      "kind": "scope-binding",
+                      "name": "rowId"
+                    }
+                  },
+                  "item": "library:EditRecordAction",
+                  "key": "c:cblnwe",
+                  "version": "v:e0cbed30fd4e8f919821c1dc68f1e06d"
+                },
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "clients"
+                    },
+                    "rowId": {
+                      "kind": "scope-binding",
+                      "name": "rowId"
+                    }
+                  },
+                  "item": "library:RemoveRecordAction",
+                  "key": "c:asuapy",
+                  "version": "v:2c39bd90896dac16e4d1a98435fac818"
+                }
+              ],
+              "kind": "child-list"
+            },
+            "sortDescending": {
+              "kind": "literal",
+              "value": false
+            },
+            "titleField": {
+              "kind": "field-path",
+              "path": [
+                "name"
+              ]
+            },
+            "toolbarActions": {
+              "items": [
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "clients"
+                    },
+                    "fields": {
+                      "kind": "literal",
+                      "value": [
+                        {
+                          "input": "text",
+                          "label": "Name",
+                          "name": "name",
+                          "required": true
+                        },
+                        {
+                          "input": "text",
+                          "label": "Email",
+                          "name": "email",
+                          "required": false
+                        }
+                      ]
+                    },
+                    "multiline": {
+                      "kind": "literal",
+                      "value": []
+                    }
+                  },
+                  "item": "library:CreateRecordAction",
+                  "key": "c:ggbpev",
+                  "version": "v:ee533a118c8ab555ca9884a253c9d638"
+                }
+              ],
+              "kind": "child-list"
+            }
+          },
+          "item": "library:RecordList",
+          "key": "c:fafc4k",
+          "kind": "child-template",
+          "version": "v:7c1bdf1fc61f17f7623c56708ee8c4f1"
+        }
+      },
+      "id": "i:k0ec0dc4b09",
+      "item": "library:CollectionPage",
+      "privateNames": {
+        "c:fafc4k/0": {
+          "row": "row2",
+          "row@2": "row2",
+          "row@3": "row2",
+          "row@4": "row2",
+          "row@5": "row2",
+          "row@6": "row2",
+          "row@7": "row2",
+          "row@8": "row2",
+          "row@9": "row2",
+          "rows": "rows2"
+        }
+      },
+      "seal": "b3:2c444b415eea4022bf0b95a03088ae8d",
+      "version": "v:f4a5abdb8bbff930e01b169e3f297df6"
+    },
+    "ca2021c4b381f76ab6d3b78ea5ddbc0a": {
+      "assembly": {
+        "id": "a:k8b5fc8c420",
+        "part": "collection"
+      },
+      "fills": {
+        "fields": {
+          "kind": "literal",
+          "value": {
+            "email": {
+              "type": "text"
+            },
+            "name": {
+              "required": true,
+              "type": "text"
+            }
+          }
+        },
+        "name": {
+          "kind": "literal",
+          "value": "clients"
+        },
+        "title": {
+          "kind": "literal",
+          "value": "name"
+        }
+      },
+      "id": "i:kf22c563d3c",
+      "item": "library:Collection",
+      "seal": "b3:fa58e82ab515ce21826dca77409658dc",
+      "version": "v:375e7382da46fbecb716c66fea6fc63f"
+    },
+    "e32a1bc27bf11138072f341d302905d8": {
+      "fills": {
+        "navigation": {
+          "fills": {
+            "items": {
+              "kind": "literal",
+              "value": [
+                {
+                  "href": "/",
+                  "label": "Home"
+                },
+                {
+                  "href": "/clients",
+                  "label": "Clients"
+                },
+                {
+                  "href": "/tasks",
+                  "label": "Tasks"
+                }
+              ]
+            },
+            "title": {
+              "kind": "literal",
+              "value": "App"
+            }
+          },
+          "item": "library:AppShellNav",
+          "key": "c:navigation",
+          "kind": "child-template",
+          "version": "v:6a7b1cf42984f52417463f6ce34c6ed7"
+        }
+      },
+      "id": "i:kbb396cc30b",
+      "item": "library:AppShell",
+      "seal": "b3:7b314c253d09c8a1e783da9de97651e9",
+      "version": "v:de14ac2c5b84ade5081e7683c987f81d"
+    },
+    "f95c6a70823a3b127d3238f0bb4a2baa": {
+      "assembly": {
+        "id": "a:k32aebe9f48",
+        "part": "main"
+      },
+      "fills": {
+        "collection": {
+          "kind": "literal",
+          "value": "clients"
+        },
+        "detail": {
+          "fills": {
+            "collection": {
+              "kind": "literal",
+              "value": "clients"
+            },
+            "colors": {
+              "kind": "literal",
+              "value": []
+            },
+            "id": {
+              "kind": "scope-binding",
+              "name": "selectedId"
+            }
+          },
+          "item": "library:RecordDetail",
+          "key": "c:rxfhub",
+          "kind": "child-template",
+          "version": "v:c9619ec1b54c80f8e184775f6d74f65a"
+        },
+        "list": {
+          "fills": {
+            "collection": {
+              "kind": "literal",
+              "value": "clients"
+            },
+            "colors": {
+              "kind": "literal",
+              "value": []
+            },
+            "detailField": {
+              "kind": "field-path",
+              "path": [
+                "email"
+              ]
+            },
+            "presentation": {
+              "kind": "literal",
+              "value": "table"
+            },
+            "rowActions": {
+              "items": [
+                {
+                  "fills": {
+                    "rowId": {
+                      "kind": "scope-binding",
+                      "name": "rowId"
+                    },
+                    "select": {
+                      "kind": "scope-binding",
+                      "name": "select"
+                    }
+                  },
+                  "item": "library:OpenRecordAction",
+                  "key": "c:bkahtx",
+                  "version": "v:9f5788b91b448eec8290e8c707aa9b1c"
+                },
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "clients"
+                    },
+                    "fields": {
+                      "kind": "literal",
+                      "value": [
+                        {
+                          "input": "text",
+                          "label": "Name",
+                          "name": "name",
+                          "required": true
+                        },
+                        {
+                          "input": "text",
+                          "label": "Email",
+                          "name": "email",
+                          "required": false
+                        }
+                      ]
+                    },
+                    "rowId": {
+                      "kind": "scope-binding",
+                      "name": "rowId"
+                    }
+                  },
+                  "item": "library:EditRecordAction",
+                  "key": "c:omm4a4",
+                  "version": "v:e0cbed30fd4e8f919821c1dc68f1e06d"
+                },
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "clients"
+                    },
+                    "rowId": {
+                      "kind": "scope-binding",
+                      "name": "rowId"
+                    }
+                  },
+                  "item": "library:RemoveRecordAction",
+                  "key": "c:wrstkj",
+                  "version": "v:2c39bd90896dac16e4d1a98435fac818"
+                }
+              ],
+              "kind": "child-list"
+            },
+            "sortDescending": {
+              "kind": "literal",
+              "value": false
+            },
+            "titleField": {
+              "kind": "field-path",
+              "path": [
+                "name"
+              ]
+            },
+            "titleLinks": {
+              "kind": "literal",
+              "value": false
+            },
+            "toolbarActions": {
+              "items": [
+                {
+                  "fills": {
+                    "collection": {
+                      "kind": "literal",
+                      "value": "clients"
+                    },
+                    "fields": {
+                      "kind": "literal",
+                      "value": [
+                        {
+                          "input": "text",
+                          "label": "Name",
+                          "name": "name",
+                          "required": true
+                        },
+                        {
+                          "input": "text",
+                          "label": "Email",
+                          "name": "email",
+                          "required": false
+                        }
+                      ]
+                    }
+                  },
+                  "item": "library:CreateRecordAction",
+                  "key": "c:mpgov3",
+                  "version": "v:ee533a118c8ab555ca9884a253c9d638"
+                }
+              ],
+              "kind": "child-list"
+            }
+          },
+          "item": "library:RecordList",
+          "key": "c:2zjt6m",
+          "kind": "child-template",
+          "version": "v:7c1bdf1fc61f17f7623c56708ee8c4f1"
+        }
+      },
+      "id": "i:k578edd29d0",
+      "item": "library:Selection",
+      "privateNames": {
+        "c:2zjt6m/0": {
+          "rows": "rows2"
+        },
+        "c:rxfhub/0": {
+          "rows": "rows2"
+        }
+      },
+      "seal": "b3:5236a1799dd916bc1f39b00371a65a44",
+      "version": "v:0249b1b58da5c6f7bf8337028bc90a73"
+    }
+  },
+  "schema": "karst.records.v1"
+}

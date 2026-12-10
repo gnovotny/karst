@@ -1,0 +1,85 @@
+import "./App.css";
+import { createMemo, createSignal, For, Loading, Show } from "solid-js";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { withLiveRefresh } from "karst/reactive-data";
+import { adjustStock, loadInventory, saveCustomer, saveDraft, saveProduct, transitionOrder } from "./operations";
+
+const inventory = withLiveRefresh(query(loadInventory, "inventory-management"));
+export const saveProductAction = action(saveProduct);
+export const saveCustomerAction = action(saveCustomer);
+export const adjustStockAction = action(adjustStock);
+export const saveDraftAction = action(saveDraft);
+export const transitionOrderAction = action(transitionOrder);
+
+export function InventoryApp() {
+  const data = createMemo(() => inventory());
+  const runProduct = useAction(saveProductAction);
+  const runCustomer = useAction(saveCustomerAction);
+  const runAdjustment = useAction(adjustStockAction);
+  const runDraft = useAction(saveDraftAction);
+  const runTransition = useAction(transitionOrderAction);
+  const [message, setMessage] = createSignal("");
+  const [sku, setSku] = createSignal("");
+  const [productName, setProductName] = createSignal("");
+  const [category, setCategory] = createSignal("");
+  const [price, setPrice] = createSignal("");
+  const [stock, setStock] = createSignal("0");
+  const [customerName, setCustomerName] = createSignal("");
+  const [email, setEmail] = createSignal("");
+  const [customerId, setCustomerId] = createSignal("");
+  const [lineProduct, setLineProduct] = createSignal("");
+  const [quantity, setQuantity] = createSignal("1");
+  const [draftLines, setDraftLines] = createSignal<{ productId: string; quantity: number }[]>([]);
+  const [editingOrder, setEditingOrder] = createSignal("");
+  const [productSearch, setProductSearch] = createSignal("");
+  const [orderSearch, setOrderSearch] = createSignal("");
+  const [categoryFilter, setCategoryFilter] = createSignal("");
+  const [statusFilter, setStatusFilter] = createSignal("");
+  const [adjustProduct, setAdjustProduct] = createSignal("");
+  const [adjustDelta, setAdjustDelta] = createSignal("");
+  const [adjustReason, setAdjustReason] = createSignal("");
+
+  async function run(work: () => Promise<unknown>, success: string) {
+    try { await work(); setMessage(success); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "The change failed."); }
+  }
+  async function addLine() {
+    const amount = Number(quantity());
+    if (!lineProduct() || !Number.isInteger(amount) || amount < 1) { setMessage("Choose a product and positive quantity."); return; }
+    setDraftLines(lines => [...lines, { productId: lineProduct(), quantity: amount }]);
+  }
+
+  return <main class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="bg-slate-950 px-6 py-8 text-white"><p class="text-sm uppercase tracking-[0.25em] text-cyan-300">Operations workspace</p><h1 class="mt-2 text-3xl font-bold">Inventory & orders</h1><p class="mt-2 text-slate-300">Stock, customers, and fulfillment in one place</p></header>
+    <div class="mx-auto max-w-7xl space-y-8 p-6">
+      <p role="status" class="rounded-lg bg-white p-3 text-sm shadow-sm">{message()}</p>
+      <Loading fallback={<p class="rounded-xl bg-white p-8">Loading saved inventory…</p>}>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <article class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Products</p><strong class="text-3xl">{data().products.length}</strong></article>
+          <article class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Customers</p><strong class="text-3xl">{data().customers.length}</strong></article>
+          <For each={["draft", "confirmed", "fulfilled", "cancelled"]}>{status => <article class="rounded-xl bg-white p-5 shadow-sm"><p class="text-sm capitalize text-slate-500">{status} orders</p><strong class="text-3xl">{data().orders.filter(order => order.status === status).length}</strong></article>}</For>
+        </div>
+        <section class="rounded-xl bg-white p-5 shadow-sm"><h2 class="text-xl font-semibold">Low stock</h2><div class="mt-3 flex flex-wrap gap-2"><For each={data().products.filter(product => (product.stock ?? 0) <= 5)}>{product => <span class="rounded-full bg-amber-100 px-3 py-1 text-sm">{product.name} · {product.stock} left</span>}</For></div></section>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <section class="rounded-xl bg-white p-5 shadow-sm"><h2 class="text-xl font-semibold">Products</h2><form class="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={event => { event.preventDefault(); void run(() => runProduct({ sku: sku(), name: productName(), category: category(), unitPrice: Number(price()), stock: Number(stock()) }), "Product saved."); }}>
+            <input class="rounded border p-2" placeholder="Unique SKU" value={sku()} onInput={event => setSku(event.currentTarget.value)} required/><input class="rounded border p-2" placeholder="Product name" value={productName()} onInput={event => setProductName(event.currentTarget.value)} required/><input class="rounded border p-2" placeholder="Category" value={category()} onInput={event => setCategory(event.currentTarget.value)} required/><input class="rounded border p-2" type="number" min="0" step="0.01" placeholder="Unit price" value={price()} onInput={event => setPrice(event.currentTarget.value)} required/><input class="rounded border p-2" type="number" min="0" step="1" placeholder="Opening stock" value={stock()} onInput={event => setStock(event.currentTarget.value)} required/><button class="rounded bg-slate-900 p-2 font-medium text-white">Add product</button></form>
+            <div class="mt-4 flex gap-2"><input class="min-w-0 flex-1 rounded border p-2" placeholder="Search products" value={productSearch()} onInput={event => setProductSearch(event.currentTarget.value)}/><select class="rounded border p-2" value={categoryFilter()} onChange={event => setCategoryFilter(event.currentTarget.value)}><option value="">All categories</option><For each={[...new Set(data().products.map(product => product.category ?? ""))]}>{item => <option value={item}>{item}</option>}</For></select></div>
+            <div class="mt-3 divide-y">{data().products.filter(product => `${product.sku} ${product.name}`.toLowerCase().includes(productSearch().toLowerCase()) && (!categoryFilter() || product.category === categoryFilter())).map(product => <div class="flex justify-between py-3 text-sm"><span><b>{product.name}</b><span class="ml-2 text-slate-500">{product.sku} · {product.category}</span></span><span>{product.stock} units · ${Number(product.unitPrice).toFixed(2)}</span></div>)}</div>
+          </section>
+          <section class="rounded-xl bg-white p-5 shadow-sm"><h2 class="text-xl font-semibold">Customers</h2><form class="mt-4 grid gap-3 sm:grid-cols-3" onSubmit={event => { event.preventDefault(); void run(() => runCustomer({ name: customerName(), email: email() }), "Customer saved."); }}><input class="rounded border p-2" placeholder="Name" value={customerName()} onInput={event => setCustomerName(event.currentTarget.value)} required/><input class="rounded border p-2" type="email" placeholder="Email" value={email()} onInput={event => setEmail(event.currentTarget.value)} required/><button class="rounded bg-slate-900 p-2 text-white">Add customer</button></form><ul class="mt-4 divide-y"><For each={data().customers}>{customer => <li class="py-2">{customer.name} <span class="text-slate-500">· {customer.email}</span></li>}</For></ul></section>
+        </div>
+        <section class="rounded-xl bg-white p-5 shadow-sm"><h2 class="text-xl font-semibold">Stock adjustment</h2><div class="mt-3 grid gap-3 md:grid-cols-4"><select class="rounded border p-2" value={adjustProduct()} onChange={event => setAdjustProduct(event.currentTarget.value)}><option value="">Choose product</option><For each={data().products}>{product => <option value={product.id}>{product.name} · {product.stock} on hand</option>}</For></select><input class="rounded border p-2" type="number" step="1" placeholder="+/- units" value={adjustDelta()} onInput={event => setAdjustDelta(event.currentTarget.value)}/><input class="rounded border p-2" placeholder="Reason" value={adjustReason()} onInput={event => setAdjustReason(event.currentTarget.value)}/><button class="rounded bg-cyan-800 p-2 text-white" onClick={() => void run(async () => { await runAdjustment(adjustProduct(), Number(adjustDelta()), adjustReason()); setAdjustDelta(""); setAdjustReason(""); }, "Stock adjusted.")}>Save adjustment</button></div><div class="mt-3 text-sm text-slate-500">Recent history: <For each={data().adjustments.slice(-5).reverse()}>{entry => <span class="mr-3">{entry.delta > 0 ? "+" : ""}{entry.delta} — {entry.reason}</span>}</For></div></section>
+        <section class="rounded-xl bg-white p-5 shadow-sm"><h2 class="text-xl font-semibold">Create or edit draft order</h2><div class="mt-4 grid gap-3 md:grid-cols-4"><select class="rounded border p-2" value={customerId()} onChange={event => setCustomerId(event.currentTarget.value)}><option value="">Choose customer</option><For each={data().customers}>{customer => <option value={customer.id}>{customer.name}</option>}</For></select><select class="rounded border p-2" value={lineProduct()} onChange={event => setLineProduct(event.currentTarget.value)}><option value="">Choose product</option><For each={data().products}>{product => <option value={product.id}>{product.name} · {product.stock} in stock</option>}</For></select><input class="rounded border p-2" type="number" min="1" step="1" value={quantity()} onInput={event => setQuantity(event.currentTarget.value)}/><button class="rounded border p-2" onClick={addLine}>Add line item</button></div><div class="mt-3 flex flex-wrap items-center gap-3"><For each={draftLines()}>{line => <span class="rounded bg-slate-100 px-3 py-1">{data().products.find(product => product.id === line.productId)?.name} × {line.quantity}</span>}</For><button class="rounded bg-cyan-800 px-4 py-2 text-white" onClick={() => void run(async () => { await runDraft({ orderId: editingOrder() || undefined, customerId: customerId(), lines: draftLines() }); setDraftLines([]); setEditingOrder(""); }, "Draft saved with price snapshots.")}>Save draft</button></div></section>
+        <section class="rounded-xl bg-white p-5 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-xl font-semibold">Orders</h2><div class="flex gap-2"><input class="rounded border p-2" placeholder="Search orders" value={orderSearch()} onInput={event => setOrderSearch(event.currentTarget.value)}/><select class="rounded border p-2" value={statusFilter()} onChange={event => setStatusFilter(event.currentTarget.value)}><option value="">All statuses</option><For each={["draft", "confirmed", "fulfilled", "cancelled"]}>{status => <option value={status}>{status}</option>}</For></select></div></div>
+          <div class="mt-4 space-y-3"><For each={data().orders.filter(order => (!statusFilter() || order.status === statusFilter()) && (order.id.toLowerCase().includes(orderSearch().toLowerCase()) || data().customers.find(customer => customer.id === order.customerId)?.name.toLowerCase().includes(orderSearch().toLowerCase())))}>{order => {
+            const lines = () => data().lines.filter(line => line.orderId === order.id);
+            const total = () => lines().reduce((sum, line) => sum + Number(line.quantity) * Number(line.unitPrice), 0);
+            return <article class="rounded-lg border p-4"><div class="flex flex-wrap items-center justify-between gap-3"><div><b>Order {order.id.slice(-8)}</b><span class="ml-3 rounded-full bg-slate-100 px-2 py-1 text-xs uppercase">{order.status}</span><p class="mt-1 text-sm text-slate-500">{data().customers.find(customer => customer.id === order.customerId)?.name ?? "Customer"} · Total ${total().toFixed(2)}</p></div><div class="flex flex-wrap gap-2"><Show when={order.status === "draft"}><button class="rounded border px-3 py-1" onClick={() => { setEditingOrder(order.id); setCustomerId(order.customerId); setDraftLines(lines().map(line => ({ productId: line.productId, quantity: line.quantity }))); }}>Edit draft</button><button class="rounded bg-cyan-800 px-3 py-1 text-white" onClick={() => void run(() => runTransition(order.id, "confirm"), "Order confirmed; inventory deducted.")}>Confirm</button></Show><Show when={order.status === "confirmed"}><button class="rounded bg-emerald-700 px-3 py-1 text-white" onClick={() => void run(() => runTransition(order.id, "fulfill"), "Order fulfilled.")}>Mark fulfilled</button></Show><Show when={order.status === "draft" || order.status === "confirmed"}><button class="rounded border border-red-300 px-3 py-1 text-red-700" onClick={() => void run(() => runTransition(order.id, "cancel"), "Order cancelled; stock restored when applicable.")}>Cancel</button></Show></div></div><ul class="mt-3 grid gap-1 text-sm text-slate-600 sm:grid-cols-2"><For each={lines()}>{line => <li>{line.name} ({line.sku}) × {line.quantity} @ ${Number(line.unitPrice).toFixed(2)} = ${(Number(line.quantity) * Number(line.unitPrice)).toFixed(2)}</li>}</For></ul></article>;
+          }}</For></div>
+        </section>
+      </Loading>
+    </div>
+  </main>;
+}
+
+export const routes = defineRoutes([{ path: "/", component: InventoryApp }]);

@@ -1,0 +1,25 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-08",
+  "question": "Did the 2026-11-08 prompt, guidance and tool-result cuts keep trials passing and lower tool-result text, compared with the named arm of application-write-operations-t3? Watch trial passes, malformed calls, tool-result bytes by tool, source reads after a write, whether client guidance is read when no client source is written, and cost.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "cuts",
+      "ref": "20631b75e47017f831282038ea1d9a2caa2a1a30"
+    }
+  ],
+  "briefs": [
+    "reading-list"
+  ],
+  "repetitions": 3,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

@@ -1,0 +1,6 @@
+import {For} from "solid-js";
+import {query} from "@solidjs/router";
+import {listEquipment} from "../operations";
+const rows=query(listEquipment,"equipment");
+export default function Home(){
+return <main class="min-h-screen bg-muted/30 p-8"><h1 class="text-3xl font-bold">Equipment</h1><table class="w-full text-left"><tbody><For each={rows()}>{r=><tr class="border-t border-border"><td class="p-3">{r.name}</td><td class="p-3">{r.serialNumber}</td><td class="p-3">{r.category}</td><td class="p-3">{r.purchaseDate?.toISOString().slice(0,10)}</td><td class="p-3">${r.dailyRate}/day</td><td class="p-3">{r.status}</td></tr>}</For></tbody></table></main>;}

@@ -1,0 +1,15 @@
+/* Karst port (P6): upstream's `*` reset, scoped to the game's root; Helm shares this document. */
+:where(.melty-karts, .melty-karts *) { margin: 0; padding: 0; box-sizing: border-box; }
+/* Karst port (P13): upstream's `html, body, #root` and `canvas` rules, scoped to the game's root,
+   which also takes the page font (DM Sans, served on every Karst project page). */
+.melty-karts {
+  overflow: hidden;
+  background: #1a1a2e;
+  font-family: var(--font-sans, "DM Sans Variable", ui-sans-serif, system-ui, sans-serif);
+}
+:where(.melty-karts) :where(button, input, select, textarea) {
+  font-family: inherit;
+}
+:where(.melty-karts) canvas {
+  display: block;
+}

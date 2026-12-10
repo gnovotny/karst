@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // The launcher view (`web/page-view/`).
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "paths": {
+      "solid-js": ["../solid-kernel/types/solid/src/index.d.ts"],
+      "solid-js/internal": ["../solid-kernel/types/solid/src/internal.d.ts"],
+      "@solidjs/signals": ["../solid-kernel/types/signals/src/index.d.ts"]
+    }
+  },
+  "include": ["src", "scripts", "web", "harness/src", "harness/test", "test", "vitest.config.ts"],
+  // An exported app's sources, read as data by the Cloudflare build tests; stories import Storybook,
+  // which this package does not install (`tools/storybook` checks them).
+  "exclude": ["harness/test/fixtures/cloudflare-t7-app", "**/*.stories.tsx"]
+}

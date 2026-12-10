@@ -1,0 +1,124 @@
+{
+  "source": {
+    "model": "hand-written"
+  },
+  "start": {
+    "starter": "empty"
+  },
+  "turns": [
+    {
+      "prompt": "add projects",
+      "messages": [
+        {
+          "calls": [
+            {
+              "id": "t1.s1",
+              "tool": "application_write",
+              "arguments": {
+                "operations": [
+                  {
+                    "kind": "assembly.create",
+                    "blueprint": "CRUD",
+                    "params": {
+                      "collection": "projects",
+                      "fields": [
+                        {
+                          "name": "name",
+                          "type": "text",
+                          "required": true
+                        }
+                      ],
+                      "titleField": "name"
+                    }
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "saved",
+                "codes": [
+                  "KST_HOME_PAGE_STILL_PLACEHOLDER"
+                ],
+                "rendered": {
+                  "outcome": "partly-shown"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "text": "Added projects."
+        }
+      ]
+    },
+    {
+      "prompt": "add two projects, then remove Beta",
+      "messages": [
+        {
+          "calls": [
+            {
+              "id": "t2.s1",
+              "tool": "load_tools",
+              "arguments": {
+                "groups": [
+                  "data"
+                ]
+              },
+              "recorded": {
+                "status": "loaded",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "t2.s2",
+              "tool": "data_create",
+              "arguments": {
+                "collection": "projects",
+                "data": [
+                  {
+                    "name": "Alpha"
+                  },
+                  {
+                    "name": "Beta"
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "created",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "text": "Removing Beta.",
+          "calls": [
+            {
+              "id": "t2.s3",
+              "tool": "data_remove",
+              "arguments": {
+                "collection": "projects",
+                "where": {
+                  "name": "Beta"
+                }
+              },
+              "recorded": {
+                "status": "completed",
+                "codes": []
+              },
+              "answer": {
+                "confirm": true
+              }
+            }
+          ]
+        },
+        {
+          "text": "Beta is removed."
+        }
+      ]
+    }
+  ]
+}

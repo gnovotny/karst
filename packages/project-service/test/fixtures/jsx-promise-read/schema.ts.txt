@@ -1,0 +1,2 @@
+import {collection} from "karst/db";
+export const Equipment = collection("equipment", {name:{type:"text",required:true},serialNumber:{type:"text",required:true},category:{type:"enum",values:["camera","lens","audio","lighting"],required:true},purchaseDate:{type:"date",required:true},dailyRate:{type:"number",required:true},status:{type:"enum",values:["available","rented","in repair"],required:true}}, {title:"name"});

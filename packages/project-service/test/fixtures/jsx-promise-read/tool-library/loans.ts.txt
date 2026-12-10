@@ -1,0 +1,3 @@
+import { collection } from "karst/db";
+
+export const Loans = collection("loans", { tool: { collection: "tools", required: true, type: "relationship" }, borrower: { required: true, type: "text" }, dueDate: { required: true, type: "date" } }, { title: "borrower" });

@@ -1,0 +1,3453 @@
+diff --git a/signals/src/boundaries.ts b/signals/src/boundaries.ts
+index 2f47941..03f2613 100644
+--- a/signals/src/boundaries.ts
++++ b/signals/src/boundaries.ts
+@@ -46,6 +46,8 @@ import {
+ } from "./core/constants.js";
+ import {
+   computed,
++  enterDisposal,
++  exitDisposal,
+   read,
+   recompute,
+   runWithOwner,
+@@ -55,19 +57,19 @@ import {
+ } from "./core/core.js";
+ import { emitDiagnostic, forgetThrownRead, reportDiagnostic } from "./core/dev.js";
+ import { shadowSeatRestore, shadowSeatSave, shadowSwapSeat } from "./core/seat.js";
+-import { NotReadyError, unwrapStatusError } from "./core/error.js";
++import { NotReadyError, StatusError, unwrapStatusError } from "./core/error.js";
+ import { isThenable } from "./core/async.js";
++import { contextProvided } from "./core/context.js";
++import { escalateUnhandled } from "./core/effect.js";
+ import { reportClientError } from "./core/error-hooks.js";
+ import { link } from "./core/graph.js";
+ import { enqueueSub } from "./core/heap.js";
+-import { cleanup, createOwner, dispose, getOwner } from "./core/owner.js";
++import { cleanup, createOwner, dispose, getOwner, runCleanup } from "./core/owner.js";
+ import {
+   clock,
+   flushTransaction,
+   GlobalQueue,
+   globalQueue,
+-  haltReactivity,
+-  haltReactivityAt,
+   heldUnder,
+   joinFuture,
+   passLane,
+@@ -77,6 +79,7 @@ import {
+   unhold,
+   type Transaction,
+   installBoundaryHooks,
++  installHeldSwapHook,
+   laneStageHook,
+   swapHook
+ } from "./core/scheduler.js";
+@@ -119,6 +122,9 @@ interface Boundary {
+   /** User effects whose run came due behind the fallback: re-queued at the
+    * reveal (`heldRun`). */
+   _runs: Set<Computed<any>> | null;
++  /** Karst: set on an error boundary disposed on its fallback or with held runs; a forwarder
++   * that named it calls it when a later boundary reclaims that content (`releaseDisposed`). */
++  _reclaimed?: () => void;
+   /** Reveal order (reveal.ts): the controller that owns this slot until it
+    * has shown content, and the state it forces — the fallback (`_gated`),
+    * or nothing at all (`_collapsed`). */
+@@ -131,6 +137,9 @@ interface Boundary {
+    * child: instantiated once per show and kept across the output's
+    * re-derives while it shows (#3991). */
+   _fb: Computed<unknown> | null;
++  /** Karst (error only): answers true for an error this boundary does not
++   * collect (`passesBy`). */
++  _passThrough?: (error: unknown) => boolean;
+ }
+ 
+ /** Context key: the nearest boundary of a node, inherited at creation. */
+@@ -182,9 +191,10 @@ const isCollecting = (b: Boundary): boolean =>
+ const freshAbove = (b: Boundary | null): boolean =>
+   !!b && (b._type & STATUS_PENDING ? isCollecting(b) : freshAbove(b._parent));
+ 
+-/** The nearest error boundary at or above `b`, if any. */
+-const erroredOf = (b: Boundary | null | undefined): Boundary | null | undefined =>
+-  b && b._type !== STATUS_ERROR ? erroredOf(b._parent) : b;
++/** The nearest error boundary at or above `b`, if any. Karst: not one whose `passThrough` passes
++ * `error` by (`passesBy`): the error is the enclosing boundary's. */
++const erroredOf = (b: Boundary | null | undefined, error: unknown): Boundary | null | undefined =>
++  b && (b._type !== STATUS_ERROR || passesBy(b, error)) ? erroredOf(b._parent, error) : b;
+ 
+ /** The statuses that keep reader `r` of `b`: pending, `b`'s own — for an error
+  * boundary, only when no inner error boundary handles `r`'s errors (D-38, F-12)
+@@ -199,7 +209,7 @@ const keeps = (b: Boundary, r: Computed<any>): number =>
+   STATUS_PENDING |
+   ((
+     b._type === STATUS_ERROR
+-      ? erroredOf(r._context?.[BOUNDARY] as Boundary | undefined) === b
++      ? erroredOf(r._context?.[BOUNDARY] as Boundary | undefined, r._x?._error) === b
+       : r._context?.[BOUNDARY] === b && behindError(b._parent)
+   )
+     ? STATUS_ERROR
+@@ -211,6 +221,14 @@ function record(b: Boundary, node: Computed<any>, source = node): void {
+   collecting.add(b);
+ }
+ 
++/** Karst: an error boundary whose `passThrough` answers true for an error
++ * does not collect it. The error travels on to the enclosing boundaries with
++ * its `StatusError` and its source unchanged, as if this boundary were not
++ * there, so the boundary that does collect it waits on, heals with, and
++ * `reset`s the node that threw. */
++const passesBy = (b: Boundary, error: unknown): boolean =>
++  b._passThrough !== undefined && b._passThrough(unwrapStatusError(error));
++
+ /** The reader goes to the fallback: recorded, and the output re-derives
+  * (a no-op while the output's own pass is running — its post-check
+  * decides). */
+@@ -233,7 +251,8 @@ function caught(b: Boundary, node: Computed<any>, error?: unknown, source = node
+     // pass that disposed it) settles nothing: the reader is waited on.
+     // `reset` re-runs the source.
+     error ??= node._x?._error;
+-    source = (error as { source?: Computed<any> })?.source ?? node;
++    // Karst: only a `StatusError` names a node; a user error's own `source` field does not.
++    source = error instanceof StatusError ? error.source : node;
+     if (source._flags & REACTIVE_DISPOSED) source = node;
+     const caught = unwrapStatusError(error);
+     // Subsequent errors update the existing fallback through this signal;
+@@ -241,6 +260,15 @@ function caught(b: Boundary, node: Computed<any>, error?: unknown, source = node
+     if (laneStageHook && lane) laneStageHook(b._error! as Computed<any>, lane, true, false);
+     setSignal(b._error!, caught);
+     reportClientError(caught, b._owner, source);
++    if (caughtErrorHook)
++      caughtErrorHook(
++        b,
++        caught,
++        source,
++        (source as { _serverHold?: true })._serverHold === true ||
++          (typeof caught === "object" && caught !== null && serverErrors.has(caught)),
++        node
++      );
+   }
+   // A loading boundary that catches has not shown content: fresh until it
+   // does — already so unless it caught behind an error fallback, which the
+@@ -323,6 +351,7 @@ function catchStatus(
+       if (b._fallback && b._type > flags) record(b, node);
+       continue;
+     }
++    if (passesBy(b, error ?? node._x?._error)) continue;
+     if (isCollecting(b)) {
+       caught(b, node, error);
+       return b._armed ? CAUGHT_REARMED : true;
+@@ -359,13 +388,35 @@ function hiddenBy(r: Computed<any>, seen?: Set<Computed<any>>): Boundary | undef
+   return h;
+ }
+ 
++/** Karst: the nearest boundary showing its fallback on the chain `node`'s content is on screen
++ * through. A boundary may name `_display`, that chain when it differs from its status chain (a
++ * retained child whose previous frame is parked on screen). */
++function displayFallback(node: Owner): Boundary | undefined {
++  for (let x: Boundary | undefined = boundaryOf(node); x !== undefined; ) {
++    if (x._fallback) return x;
++    const display = (x as { _display?: Boundary | null })._display;
++    x = (display !== undefined ? display : x._parent) ?? undefined;
++  }
++  return undefined;
++}
++
++/** Karst: what `node` renders is behind a fallback the screen shows, exactly when `heldRun` holds
++ * its runs, so a Portal under it can take its region off its mount (`web.js`) without a run
++ * writing to a detached marker. A swap to the fallback still staged in a hold is not shown yet.
++ * Portals ask again after each swap (`swapHook`) and at the commit of a swap a hold staged
++ * (`heldSwapCommitted`). */
++export function behindShownFallback(node: Owner): boolean {
++  const b = displayFallback(node);
++  return b !== undefined && !(b._output!._config & CONFIG_HELD);
++}
++
+ /** `heldRunHook` (scheduler.ts): a queued run behind a fallback waits for the
+  * reveal (F-3). A user effect would read a DOM that is not attached; a
+  * render update mounts Portals and head tags outside the hidden subtree. A
+  * render effect's first run is synchronous on creation and never comes
+  * here. The reveal re-queues the run by type (`release`). */
+ function heldRun(node: Computed<any>): boolean {
+-  const b = hiddenBy(node);
++  const b = displayFallback(node);
+   // A swap to the fallback still staged in a hold (an `on` re-arm the
+   // frame holds) has not reached the screen: the content is still the
+   // display, and a run there — a guess written over it — applies now
+@@ -381,21 +432,172 @@ function heldRun(node: Computed<any>): boolean {
+   return true;
+ }
+ 
++/** Karst (BUGS #1610): an error boundary's content stays alive behind its fallback for in-place
++ * recovery, but an effect's cleanup also undoes what it wrote outside the content (a modal's
++ * `pointer-events: none` on the body, `aria-hidden` on the page). Once a swap is shown (as
++ * `heldRun` decides), the cleanups of the user and tracked effects behind it run in disposal
++ * order, and those effects join its held runs, so its reveal (`release`) re-runs them as a first
++ * run (`prev` undefined). Render effects keep theirs: they write the content's own DOM, and a
++ * Portal's region leaves its mount instead (`web.js`). Queued by the swap (`fallback`), so an
++ * effect pays nothing while no fallback shows; swaps queued while its task waits share one walk.
++ * A swap a hold staged queues it at the hold's commit (`heldSwapCommitted`). Not for a
++ * loading boundary: an `on` re-arm would cycle subscriptions. Content may be owned outside the
++ * boundary and name it only by context (a Karst slot node's body beside it, a detached root), so
++ * the walk covers the owners that created the boundaries and every root `detachedRootsHook`
++ * names, and gives each effect to the nearest swapped boundary on its chain. */
++let swapped: Boundary[] = [];
++let swappedIn: unknown[] | null = null;
++
++/** Karst (BUGS #1611): each boundary by its output, for `heldSwapCommitted`. */
++const boundaryOfOutput = new WeakMap<Computed<any>, Boundary>();
++
++/** A boundary output committed a value a hold staged. When that value is the fallback, the swap
++ * (`fallback`) ran while the hold staged it, so neither `behindShownFallback` nor
++ * `withdrawEffects` counted it shown; it is shown now. */
++function heldSwapCommitted(output: Computed<any>): void {
++  const b = boundaryOfOutput.get(output);
++  if (b === undefined || !b._fallback) return;
++  if (swapHook) swapHook();
++  if (b._type === STATUS_ERROR) queueWithdraw(b);
++}
++installHeldSwapHook(heldSwapCommitted);
++
++function queueWithdraw(b: Boundary): void {
++  // A lane's swap shows at the lane's reveal: its own task, queued there.
++  if (passLane?._lane) return globalQueue.enqueue(EFFECT_USER, () => withdrawEffects([b]));
++  // A swap joins the task while it waits in the current user queue; once that queue has run
++  // or parked with its frame (each replaces the array), a swap queues a new task.
++  const queue = globalQueue._queues[EFFECT_USER - 1];
++  if (swappedIn !== queue) {
++    const batch: Boundary[] = (swapped = []);
++    globalQueue.enqueue(EFFECT_USER, () => withdrawEffects(batch));
++    swappedIn = globalQueue._queues[EFFECT_USER - 1];
++  }
++  swapped.push(b);
++}
++
++function withdrawEffects(batch: Boundary[]): void {
++  // The task has left its queue: drop the module's references to the batch and the queue.
++  if (batch === swapped) {
++    swapped = [];
++    swappedIn = null;
++  }
++  const shown = new Set<Boundary>();
++  const roots = new Set<Owner>();
++  for (const b of batch) {
++    const out = b._output!;
++    if (
++      b._fallback &&
++      !(out._flags & REACTIVE_DISPOSED) &&
++      !(out._config & (laneStageHook ? CONFIG_HELD | CONFIG_OVERRIDE : CONFIG_HELD))
++    ) {
++      shown.add(b);
++      roots.add(out._parent ?? b._owner);
++    }
++  }
++  if (shown.size === 0) return;
++  const withdrawn: [EffectNode, Boundary][] = [];
++  // Effect-returned cleanups, imperative as at disposal (core `enterDisposal(false)`).
++  const was = __DEV__ ? enterDisposal(false) : null;
++  for (const root of roots) {
++    let x = root._parent;
++    while (x !== null && !roots.has(x)) x = x._parent;
++    if (x === null) withdrawUnder(root, shown, withdrawn);
++  }
++  const detached = detachedRootsHook?.();
++  if (detached !== undefined)
++    for (const root of detached) withdrawUnder(root as Owner, shown, withdrawn);
++  if (__DEV__) exitDisposal(was);
++  for (let i = withdrawn.length - 1; i >= 0; i--) {
++    const [n, b] = withdrawn[i];
++    n._modified = true;
++    if (n._type !== EFFECT_TRACKED) n._prevValue = undefined;
++    (b._runs ??= new Set()).add(n);
++  }
++}
++
++type EffectNode = Computed<any> & { _type: number; _modified: boolean; _prevValue?: unknown };
++
++/** Karst: told each time an error boundary collects an error (`caught`): the boundary, the
++ * error, the node that threw it and the node that read it. The client error hook
++ * (`reportClientError`) names neither the boundary nor the nodes, and hears each error object
++ * once. `held` is true when the node that threw is a hydrated boundary's hold
++ * (`hydratedCreateErrorBoundary`, marked `_serverHold`): it re-throws the server's error to keep
++ * the server's fallback up, and the client threw nothing. It is also true for an error hydration
++ * read from the server's serialized data ({@link markServerError}): a node that adopted the
++ * server's rejection re-throws the server's error, and the client threw nothing either. */
++let caughtErrorHook:
++  | ((b: Boundary, error: unknown, thrower: Owner, held: boolean, reader: Owner) => void)
++  | null = null;
++export function setCaughtErrorHook(
++  h: ((b: Boundary, error: unknown, thrower: Owner, held: boolean, reader: Owner) => void) | null
++): void {
++  caughtErrorHook = h;
++}
++
++/** Karst: errors hydration deserialized from the server's serialized rejections. */
++const serverErrors = new WeakSet<object>();
++/** Karst: hydration read `error` from the server's serialized data (a rejected record a node
++ * adopts); the caught-error hook is told it is `held`. */
++export function markServerError(error: unknown): void {
++  if (typeof error === "object" && error !== null) serverErrors.add(error);
++}
++
++let detachedRootsHook: (() => Iterable<object>) | null = null;
++/** Karst: the live roots detached from every owner whose nodes may name a boundary by context
++ * (the client runtime's retained children, list rows, library instances and `runOwned` roots). */
++export function setDetachedRootsHook(h: (() => Iterable<object>) | null): void {
++  detachedRootsHook = h;
++}
++
++function withdrawUnder(
++  owner: Owner,
++  shown: Set<Boundary>,
++  withdrawn: [EffectNode, Boundary][]
++): void {
++  for (let c = owner._firstChild; c !== null; c = c._nextSibling) {
++    withdrawUnder(c, shown, withdrawn);
++    const fn = c._cleanup;
++    if (fn === undefined || (c as EffectNode)._type === EFFECT_RENDER) continue;
++    let x = boundaryOf(c);
++    while (x !== undefined && !shown.has(x)) x = x._parent ?? undefined;
++    if (x === undefined || displayFallback(c) === undefined) continue;
++    c._cleanup = undefined;
++    runCleanup(fn);
++    withdrawn.push([c as EffectNode, x]);
++  }
++}
++
+ /** The reveal: the runs held behind the fallback are this flush's, each in
+  * its own phase — render updates with the frame that attaches the content,
+  * user effects after it. */
+-function release(b: Boundary): void {
+-  if (b._runs === null) return;
+-  for (const n of b._runs) {
++function release(b: Boundary, renderNow = false): void {
++  const runs = b._runs;
++  if (runs === null) return;
++  b._runs = null;
++  for (const n of runs) {
+     const type = (n as any)._type;
+-    globalQueue.enqueue(
+-      type === EFFECT_TRACKED ? EFFECT_USER : type,
++    const run =
+       type === EFFECT_TRACKED
+         ? (n as any)._run
+-        : ((n as any)._boundRunEffect ??= GlobalQueue._runEffect.bind(null, n))
+-    );
++        : ((n as any)._boundRunEffect ??= GlobalQueue._runEffect.bind(null, n));
++    if (renderNow && type === EFFECT_RENDER) run(EFFECT_RENDER);
++    else globalQueue.enqueue(type === EFFECT_TRACKED ? EFFECT_USER : type, run);
+   }
+-  b._runs = null;
++}
++
++/** Karst: error boundary `b` is gone, but content behind its fallback may outlive it (a detached
++ * root a later boundary reclaims, as a keyed retry does). From the render phase, once the heap
++ * has rebuilt the content: the swap hook brings back the Portal regions no longer behind a
++ * fallback, its held render runs apply at once and its user runs follow in this round's user
++ * phase (its withdrawn effects included); the dead ones skip their run. Queued at the disposal
++ * and again at each reclaim (`_reclaimed`): a run whose content is still unclaimed is held by it
++ * again (`heldRun` walks the forwarder to it) until the claim. */
++function releaseDisposed(b: Boundary): void {
++  globalQueue.enqueue(EFFECT_RENDER, () => {
++    if (b._fallback && swapHook) swapHook();
++    release(b, true);
++  });
+ }
+ 
+ /** `r`, held by error boundary `b` for the error `s` threw, is pending
+@@ -707,7 +909,9 @@ function createBoundary<T>(
+   type: number,
+   fn: () => T,
+   show: (b: Boundary) => T,
+-  onFn?: () => any
++  onFn?: () => any,
++  transparent = false,
++  passThrough?: (error: unknown) => boolean
+ ): Accessor<T> {
+   if (__DEV__ && !getOwner()) {
+     const message =
+@@ -722,7 +926,7 @@ function createBoundary<T>(
+       })
+     );
+   }
+-  const owner = createOwner();
++  const owner = createOwner({ transparent });
+   const b: Boundary = {
+     _type: type,
+     _parent: boundaryOf(owner) ?? null,
+@@ -744,11 +948,17 @@ function createBoundary<T>(
+     _show: show,
+     _fb: null
+   };
++  if (passThrough !== undefined) b._passThrough = passThrough;
+   const controller = type === STATUS_PENDING ? (owner._context[REVEAL] as object | null) : null;
+   if (getOwner())
+     cleanup(() => {
+       collecting.delete(b);
+       if (revealHooks && controller) revealHooks._unregister(controller, b);
++      // Karst: content behind its fallback may outlive it (`releaseDisposed`).
++      if (type === STATUS_ERROR && (b._fallback || b._runs !== null)) {
++        b._reclaimed = () => releaseDisposed(b);
++        releaseDisposed(b);
++      }
+     });
+   // The `on` dependencies live OUTSIDE the boundary, as the condition of a
+   // `<Show>` wrapping it would: created before the owner's context names it.
+@@ -766,11 +976,9 @@ function createBoundary<T>(
+           // (D-42, dev: this catch is the re-arm's mechanism, not a user's.)
+           if (__DEV__) forgetThrownRead();
+           if (!(e instanceof NotReadyError)) {
+-            if (!globalQueue.notify(getOwner() as Computed<any>, STATUS_ERROR, STATUS_ERROR, e)) {
+-              if (__DEV__) haltReactivityAt(e, getOwner()!);
+-              else haltReactivity(e);
+-              throw e;
+-            }
++            const thrower = getOwner() as Computed<any>;
++            if (!globalQueue.notify(thrower, STATUS_ERROR, STATUS_ERROR, e))
++              escalateUnhandled(e, thrower);
+             return;
+           }
+         }
+@@ -782,11 +990,15 @@ function createBoundary<T>(
+   const context: Record<symbol | string, unknown> = { ...owner._context, [BOUNDARY]: b };
+   if (revealHooks !== null) context[REVEAL] = null;
+   owner._context = context;
++  contextProvided(context, BOUNDARY);
++  if (revealHooks !== null) contextProvided(context, REVEAL);
+   const tree = runWithOwner(owner, () => {
+-    const c = __OBSERVE__ ? computed(fn, { name: "children" }) : computed(fn);
++    const c = __OBSERVE__
++      ? computed(fn, { name: "children", transparent })
++      : computed(fn, { transparent });
+     return __OBSERVE__
+-      ? computed(() => flatten(read(c)), { name: "boundary" })
+-      : computed(() => flatten(read(c)));
++      ? computed(() => flatten(read(c)), { name: "boundary", transparent })
++      : computed(() => flatten(read(c)), { transparent });
+   });
+   b._tree = tree;
+   // A slot of the reveal order in its context (reveal.ts): gated until the
+@@ -846,7 +1058,7 @@ function createBoundary<T>(
+       const status = tree._statusFlags & (STATUS_PENDING | STATUS_ERROR);
+       if (status !== 0) {
+         link(tree, self);
+-        if (status & type) {
++        if (status & type && !passesBy(b, tree._x!._error)) {
+           if (isCollecting(b)) {
+             caught(b, tree, undefined);
+             return fallback(b);
+@@ -864,7 +1076,8 @@ function createBoundary<T>(
+         // screen, and that boundary catches the pending (F-4, #4926).
+         if (type === STATUS_ERROR && b._fallback && !freshAbove(b)) return fallback(b);
+         // A pending passes an error boundary by (D-38); an error, a loading one; a
+-        // loading boundary showing content forwards its pending.
++        // loading boundary showing content forwards its pending; an error
++        // boundary's `passThrough` passes an error by (`passesBy`).
+         throw tree._x!._error;
+       }
+       if (isCollecting(b)) {
+@@ -890,7 +1103,10 @@ function createBoundary<T>(
+         // Left to `handleAsync`'s probe, it is the output's own error.
+         if (b._error) untrack(() => isThenable(value));
+       } catch (e) {
+-        if (e instanceof NotReadyError ? type === STATUS_PENDING : type === STATUS_ERROR) {
++        if (
++          (e instanceof NotReadyError ? type === STATUS_PENDING : type === STATUS_ERROR) &&
++          !passesBy(b, e)
++        ) {
+           if (isCollecting(b)) {
+             // (D-42, dev: the boundary IS the catcher the throw is addressed to.)
+             if (__DEV__) forgetThrownRead();
+@@ -901,7 +1117,8 @@ function createBoundary<T>(
+           // holds the frame like any reader (recorded for its `on`).
+           record(b, tree);
+         }
+-        // A pending passes an error boundary by (D-38).
++        // A pending passes an error boundary by (D-38); so does an error its
++        // `passThrough` answers true for, with its source (`passesBy`).
+         throw e;
+       }
+       // Readers under it still unready: the fallback. So is a tree the read
+@@ -917,8 +1134,11 @@ function createBoundary<T>(
+       // it never displayed — the engine knows the swap it was staged with).
+       if (__OBSERVE__ && b._fallback && b._type & STATUS_PENDING && attrHooks !== null)
+         attrHooks.boundaryFallback(b, b._tree, false);
+-      if (b._fallback && swapHook) swapHook();
++      // Karst: the hook runs once the content is shown, before `release` below re-queues the runs
++      // held behind the fallback: a Portal there puts its region back on its mount first (web.js).
++      const revealed = b._fallback;
+       b._fallback = false;
++      if (revealed && swapHook) swapHook();
+       // The fallback dies when the content that replaces it is on screen —
+       // with this flush's commits when the pass is the frame's, at the
+       // landing when the frame parks (the run is held with it, as the old
+@@ -954,12 +1174,15 @@ function createBoundary<T>(
+     // Boundary structure, not a user source: its value is fallback-or-content
+     // and legitimately swaps mid-hydration (resume), so it must never be
+     // frozen by snapshot capture.
+-    __OBSERVE__ ? { name: "value", _noSnapshot: true } : { _noSnapshot: true }
++    __OBSERVE__
++      ? { name: "value", _noSnapshot: true, transparent }
++      : { _noSnapshot: true, transparent }
+   );
+   output._config |= CONFIG_REDERIVE;
+   // The tree is structure too (the output's pass marks the output).
+   tree._config |= CONFIG_FRAME;
+   b._output = output;
++  boundaryOfOutput.set(output, b);
+   return accessor<T>(output);
+ }
+ 
+@@ -982,7 +1205,11 @@ function fallback<T>(b: Boundary): T {
+     attrHooks.boundaryFallback(b, b._tree, true, out);
+   // The content goes behind the fallback: off screen (F-3), and so are its
+   // head tags (`swapHook`, #4873).
+-  if (!b._fallback && swapHook) swapHook();
++  if (!b._fallback) {
++    if (swapHook) swapHook();
++    // Karst: its effects' writes outside the content go with it (`withdrawEffects`).
++    if (b._type === STATUS_ERROR) queueWithdraw(b);
++  }
+   b._fallback = true;
+   // Built in its own scope, like `Show`'s function child, once per show
+   // (D-41: the fallback is the display until a new answer replaces the
+@@ -1081,6 +1308,16 @@ export function createLoadingBoundary<T, U>(
+  * App code should use `<Errored fallback={...}>` instead — reach for this only
+  * when authoring custom boundary components.
+  *
++ * `transparent` is renderer infrastructure: every internal owner shares the
++ * parent's hydration id so a client-only boundary does not shift native SSR
++ * claims. It does not change error capture or disposal.
++ *
++ * `passThrough` (Karst) is asked, with the unwrapped error, before the
++ * boundary collects an error: true leaves it to the enclosing boundaries with
++ * its original source, so theirs is the fallback that heals and `reset`s.
++ * It may run more than once per error, inside a tracked pass: it reads no
++ * signal and has no effect beyond idempotent bookkeeping.
++ *
+  * @example
+  * ```tsx
+  * // Custom boundary that wraps the primitive and adds telemetry.
+@@ -1097,9 +1334,20 @@ export function createLoadingBoundary<T, U>(
+  */
+ export function createErrorBoundary<T, U>(
+   fn: () => T,
+-  fallback: (error: Accessor<unknown>, reset: () => void) => U
++  fallback: (error: Accessor<unknown>, reset: () => void) => U,
++  options?: {
++    readonly transparent?: boolean;
++    readonly passThrough?: (error: unknown) => boolean;
++  }
+ ): Accessor<T | U> {
+-  return createBoundary<T | U>(STATUS_ERROR, fn, b => fallback(accessor(b._error), () => reset(b)));
++  return createBoundary<T | U>(
++    STATUS_ERROR,
++    fn,
++    b => fallback(accessor(b._error), () => reset(b)),
++    undefined,
++    options?.transparent,
++    options?.passThrough
++  );
+ }
+ 
+ // Installed at module evaluation — present exactly when something imports a
+diff --git a/signals/src/core/async.ts b/signals/src/core/async.ts
+index 717cf22..e754a1b 100644
+--- a/signals/src/core/async.ts
++++ b/signals/src/core/async.ts
+@@ -69,6 +69,7 @@ import {
+   storeParkHook
+ } from "./scheduler.js";
+ import type { Computed, Link, Owner } from "./types.js";
++import { wiring } from "../wiring/slot.js";
+ 
+ // One Set, created lazily, holds every pending source: a single slot
+ // promoted to a Set had dual state that stranded pending entries (#2893).
+@@ -446,7 +447,7 @@ export function handleAsync<T>(
+   if (__OBSERVE__ && attrHooks !== null) attrHooks.flightStart(el, result as object);
+   let syncValue: T;
+ 
+-  const handleError = (error: any) => {
++  const handleError = (error: any, resume = true, drain = false) => {
+     if (el._x?._inFlight !== result) return;
+     // Dev: a rejection continues the read's throw; it is not a catch (D-42).
+     if (__DEV__) caughtReadFlightSettled(el, result as object, false);
+@@ -470,6 +471,8 @@ export function handleAsync<T>(
+       el._time = clock;
+       return;
+     }
++    const w = wiring;
++    if (resume && w !== null) w._asyncResume(el);
+     // A held node's error is staged (D-41), a derived store's derive's too (#4489).
+     if (stillPending || !stageError(el, error)) {
+       notifyStatus(el, stillPending ? STATUS_PENDING : STATUS_ERROR, error);
+@@ -482,6 +485,11 @@ export function handleAsync<T>(
+     // Release lazy dependents the error settled (#2934).
+     if (!stillPending) releaseSettledDependents(el);
+     onError?.(error, stillPending);
++    // A genuinely asynchronous rejection has no caller-owned drain. Match the
++    // fulfilled settle path so its async-resume transaction cannot absorb the
++    // next host stimulus. Synchronous thenables remain inside their caller's
++    // active drain/error boundary.
++    if (drain) flush();
+   };
+ 
+   const asyncWrite = (value: T, then?: () => void) => {
+@@ -492,6 +500,8 @@ export function handleAsync<T>(
+     // it lands before the re-ask (D-22, F-9). Only the verdict engine can tell.
+     if (el._flags & REACTIVE_DIRTY && !(holdWorkHook && el._statusFlags & STATUS_UNINITIALIZED))
+       return;
++    const w = wiring;
++    if (w !== null) w._asyncResume(el);
+     // A write's flush is queued: it carries this landing (#4495).
+     const carried = holdWorkHook && pendingNodes.some(n => n._pendingValue !== NOT_PENDING);
+     const wasUninitialized = el._statusFlags & STATUS_UNINITIALIZED;
+@@ -513,6 +523,7 @@ export function handleAsync<T>(
+       el._loading = false;
+       // Trim the old dependency tail once published; a staging trims at its commit (#3410).
+       trimStaleDeps(el);
++      if (w !== null) w._asyncTrimmed(el);
+     }
+     settlePendingSource(el);
+     schedule();
+@@ -606,7 +617,7 @@ export function handleAsync<T>(
+             rejected = true;
+           } else if (el._x?._inFlight === result) {
+             completed = true;
+-            handleError(e);
++            handleError(e, true, true);
+             settleAutodispose();
+           }
+         }
+@@ -614,7 +625,7 @@ export function handleAsync<T>(
+       isSync = false;
+       if (rejected) {
+         completed = true;
+-        handleError(syncError);
++        handleError(syncError, !initialRead, !initialRead);
+         if (initialRead) throw syncError;
+         return true;
+       }
+@@ -684,7 +695,7 @@ export function handleAsync<T>(
+           syncError = e;
+           rejected = true;
+         } else {
+-          handleError(e);
++          handleError(e, true, true);
+           settleAutodispose();
+         }
+       }
+@@ -692,7 +703,7 @@ export function handleAsync<T>(
+     isSync = false;
+     if (rejected) {
+       // Settle as a rejection does, then unwind so the read is not `undefined`.
+-      handleError(syncError);
++      handleError(syncError, false);
+       throw syncError;
+     } else if (!resolved) {
+       // Not landed: the tail suspends, or a loading window serves commit #0.
+diff --git a/signals/src/core/context.ts b/signals/src/core/context.ts
+index 743c658..219ecbd 100644
+--- a/signals/src/core/context.ts
++++ b/signals/src/core/context.ts
+@@ -9,6 +9,29 @@ export interface Context<T> {
+ 
+ export type ContextRecord = Record<string | symbol, unknown>;
+ 
++/**
++ * Karst: a host that keeps a subtree across a change of its provider values (`setContextHook`).
++ * While one is set, each read records its context id on the reading owner (`_contextReads`).
++ */
++export interface ContextHook {
++  /** `record` is a new record that provides `key` (a provider, a boundary, a reveal order). */
++  provided(record: ContextRecord, key: string | symbol): void;
++}
++let contextHook: ContextHook | null = null;
++/** Karst: observe the records that provide a key, and record reads on owners; null stops. */
++export function setContextHook(hook: ContextHook | null): void {
++  contextHook = hook;
++}
++/** Karst: `owner` read `id` besides the ids `reads` holds. */
++function readAlso(owner: Owner, reads: symbol | symbol[], id: symbol): void {
++  if (typeof reads === "symbol") owner._contextReads = [reads, id];
++  else if (!reads.includes(id)) reads.push(id);
++}
++/** Karst: `record` provides `key` (`ContextHook.provided`). */
++export function contextProvided(record: ContextRecord, key: string | symbol): void {
++  if (contextHook !== null) contextHook.provided(record, key);
++}
++
+ /**
+  * Context provides a form of dependency injection. It is used to save from needing to pass
+  * data as props through intermediate components. This function creates a new context object
+@@ -55,6 +78,11 @@ export function getContext<T>(context: Context<T>, owner: Owner | null = getOwne
+       : new ContextNotFoundError();
+   }
+ 
++  if (contextHook !== null && owner) {
++    const reads = owner._contextReads;
++    if (reads === undefined) owner._contextReads = context.id;
++    else if (reads !== context.id) readAlso(owner, reads, context.id);
++  }
+   return value;
+ }
+ 
+@@ -78,4 +106,5 @@ export function setContext<T>(context: Context<T>, value?: T, owner: Owner | nul
+     ...owner._context,
+     [context.id]: value === undefined ? context.defaultValue : value
+   };
++  contextProvided(owner._context, context.id);
+ }
+diff --git a/signals/src/core/core.ts b/signals/src/core/core.ts
+index aa8649e..27ac0e7 100644
+--- a/signals/src/core/core.ts
++++ b/signals/src/core/core.ts
+@@ -117,8 +117,10 @@ import {
+   throwPendingUntrackedRead,
+   warnStrictReadUntracked
+ } from "./dev.js";
++import { nextNodeId } from "./instrument.js";
+ import { attrHooks } from "./attribution-hooks.js";
+ import { devTrackHeldPending } from "./invariants.js";
++import { wiring } from "../wiring/slot.js";
+ import {
+   cleanup,
+   disposeChildren,
+@@ -356,6 +358,9 @@ export function clearSnapshots(): void {
+ }
+ 
+ export function recompute(el: Computed<any>, create: boolean = false): void {
++  const w = wiring;
++  const wm = w !== null ? w._recomputeEnter(el) : 0;
++  try {
+   // Any recompute can clean a marked subscriber: invalidate the skip (§12d).
+   bumpNotifyEpoch();
+   const isEffect = (el as any)._type;
+@@ -589,12 +594,14 @@ export function recompute(el: Computed<any>, create: boolean = false): void {
+     }
+     // No `_x` means no status to clear. Lane work served the committed value of a
+     // flight in the air keeps its pending, so a boundary keeps its fallback
+-    // (F-4, #4862).
++    // (F-4, #4862). A tracked effect is lazy: its first clean run initializes it
++    // here, as a creation pass does. Nothing reads it, so a staged initialization
++    // only held every onSettled queued behind it for a round (BUGS #1612).
+     if (
+       (el._statusFlags !== 0 || el._x !== null) &&
+       !(laneServedHook && el._statusFlags & STATUS_PENDING && laneServedHook(el, null, true))
+     )
+-      clearStatus(el, create);
++      clearStatus(el, create || isEffect === EFFECT_TRACKED);
+   } catch (e) {
+     const notReady = e instanceof NotReadyError;
+     // An error or a loading window's unready read answers: no flight is its own
+@@ -892,6 +899,9 @@ export function recompute(el: Computed<any>, create: boolean = false): void {
+     keepReadersHook(el);
+   // A release a settle deferred past this pass (#2934, #4474).
+   if (releaseAfter) releaseIfSettledUnobserved(el);
++  } finally {
++    if (w !== null) w._recomputeExit(el, wm);
++  }
+ }
+ 
+ function updateIfNecessary(el: Computed<unknown>): void {
+@@ -952,6 +962,7 @@ export function computed<T>(
+   // node. Keep the two in sync; the dist artifact test pins the key sets.
+   const self: Computed<T> = __OBSERVE__
+     ? ({
++        _nodeId: nextNodeId(),
+         id: inheritId(options, transparent, context),
+         _config:
+           (transparent ? CONFIG_TRANSPARENT : 0) |
+@@ -966,6 +977,7 @@ export function computed<T>(
+         _equals: options?.equals ?? isEqual,
+         _disposal: null,
+         _context: context?._context ?? defaultContext,
++        _contextReads: undefined,
+         _childCount: 0,
+         _fn: fn,
+         _value: (loading ? options!.loadingValue : undefined) as T,
+@@ -995,6 +1007,7 @@ export function computed<T>(
+         _devWindows: 0
+       } as Computed<T>)
+     : ({
++        _nodeId: nextNodeId(),
+         id: inheritId(options, transparent, context),
+         _config:
+           (transparent ? CONFIG_TRANSPARENT : 0) |
+@@ -1007,6 +1020,7 @@ export function computed<T>(
+         _equals: options?.equals ?? isEqual,
+         _disposal: null,
+         _context: context?._context ?? defaultContext,
++        _contextReads: undefined,
+         _childCount: 0,
+         _fn: fn,
+         _value: (loading ? options!.loadingValue : undefined) as T,
+@@ -1211,6 +1225,7 @@ export function createEffectNode<T>(
+   // See `computed()` for the observe slots.
+   const self = __OBSERVE__
+     ? ({
++        _nodeId: nextNodeId(),
+         id: inheritId(options, transparent, context),
+         _config:
+           // CONFIG_FRAME for a render effect.
+@@ -1223,6 +1238,7 @@ export function createEffectNode<T>(
+         _equals: false as unknown as Computed<T>["_equals"],
+         _disposal: null,
+         _context: context?._context ?? defaultContext,
++        _contextReads: undefined,
+         _childCount: 0,
+         _fn: fn,
+         _value: undefined as T,
+@@ -1256,6 +1272,7 @@ export function createEffectNode<T>(
+         _devWindows: 0
+       } as any)
+     : ({
++        _nodeId: nextNodeId(),
+         id: inheritId(options, transparent, context),
+         _config:
+           // CONFIG_FRAME for a render effect.
+@@ -1268,6 +1285,7 @@ export function createEffectNode<T>(
+         _equals: false as unknown as Computed<T>["_equals"],
+         _disposal: null,
+         _context: context?._context ?? defaultContext,
++        _contextReads: undefined,
+         _childCount: 0,
+         _fn: fn,
+         _value: undefined as T,
+@@ -1351,6 +1369,7 @@ export function signal<T>(v: T, options?: NodeOptions<T>): Signal<T> {
+   // See `computed()`. Observe adds `_name`, `_loc` and `_owner` (for owner paths).
+   const s = __OBSERVE__
+     ? {
++        _nodeId: nextNodeId(),
+         _equals: options?.equals ?? isEqual,
+         _config:
+           (options?.ownedWrite ? CONFIG_OWNED_WRITE : 0) |
+@@ -1367,6 +1386,7 @@ export function signal<T>(v: T, options?: NodeOptions<T>): Signal<T> {
+         _owner: null as Owner | null
+       }
+     : {
++        _nodeId: nextNodeId(),
+         _equals: options?.equals ?? isEqual,
+         _config:
+           (options?.ownedWrite ? CONFIG_OWNED_WRITE : 0) |
+@@ -1383,6 +1403,7 @@ export function signal<T>(v: T, options?: NodeOptions<T>): Signal<T> {
+       };
+   if (__DEV__) (s as any)._internal = false;
+   if (options?.unobserved) ext(s as any)._unobserved = options.unobserved;
++  if (wiring !== null) wiring._signal(s, context);
+   if (snapshotCaptureActive && !(s._config & CONFIG_NO_SNAPSHOT)) takeSnapshot(s as Signal<T>, v);
+   return s as Signal<T>;
+ }
+diff --git a/signals/src/core/effect.ts b/signals/src/core/effect.ts
+index be0c4c3..4e332c8 100644
+--- a/signals/src/core/effect.ts
++++ b/signals/src/core/effect.ts
+@@ -50,10 +50,37 @@ import {
+   heldRunHook,
+   attachHook,
+   queueEvent,
++  settledHeld,
+   applyStaged
+ } from "./scheduler.js";
+ import type { Computed, NodeOptions, Owner } from "./types.js";
+ 
++export type UnhandledErrorDecision = "halt" | "recover";
++export type UnhandledErrorHandler = (error: unknown, node: Owner | null) => UnhandledErrorDecision;
++
++let unhandledErrorHandler: UnhandledErrorHandler | null = null;
++
++/** null restores upstream halt-and-throw at the unclaimed-error sites. */
++export function setUnhandledErrorHandler(h: UnhandledErrorHandler | null): void {
++  unhandledErrorHandler = h;
++}
++
++/**
++ * Runs the hook (if any), then either returns (`"recover"`) or halts and rethrows `error`
++ * (`"halt"` / no hook). Dev locates the halt at `subject` (default: `node`).
++ */
++export function escalateUnhandled(
++  error: unknown,
++  node: Owner | null,
++  subject?: DiagnosticSubject
++): void {
++  if (unhandledErrorHandler !== null) {
++    if (unhandledErrorHandler(error, node) === "recover") return;
++  }
++  __DEV__ ? haltReactivityAt(error, subject ?? node!) : haltReactivity(error);
++  throw error;
++}
++
+ export interface Effect<T> extends Computed<T>, Owner {
+   _effectFn: (val: T, prev: T | undefined) => void | (() => void);
+   _errorFn?: (err: unknown, cleanup: () => void) => void;
+@@ -177,10 +204,8 @@ function notifyEffectStatus(this: Effect<any>): void {
+  * halted with `cause` and rethrown; dev locates it at `subject` (default:
+  * the effect). */
+ function escalate(node: Effect<any>, cause: unknown, subject?: DiagnosticSubject): void {
+-  if (!globalQueue.notify(node, STATUS_ERROR, STATUS_ERROR)) {
+-    __DEV__ ? haltReactivityAt(cause, subject ?? node) : haltReactivity(cause);
+-    throw cause;
+-  }
++  if (!globalQueue.notify(node, STATUS_ERROR, STATUS_ERROR))
++    escalateUnhandled(cause, node, subject);
+ }
+ 
+ function runEffect(node: Effect<any>, type: number): void {
+@@ -299,7 +324,11 @@ export interface TrackedEffect extends Computed<void> {
+  * Runs as a leaf owner: child primitives and onCleanup are forbidden (__DEV__ throws).
+  * Uses stale reads.
+  */
+-export function trackedEffect(fn: () => void | (() => void), options?: NodeOptions<any>): void {
++export function trackedEffect(
++  fn: () => void | (() => void),
++  options?: NodeOptions<any>,
++  settled = false
++): void {
+   // A run owed at a hold's landing (#4607): `land`, made on first need, is
+   // queued with the hold's stashed runs; `owed` dedups it, and a later run
+   // that reads nothing held clears it.
+@@ -311,6 +340,14 @@ export function trackedEffect(fn: () => void | (() => void), options?: NodeOptio
+     // user queue, and this gate is what collapses them into one run.
+     if (!node._modified || node._flags & REACTIVE_DISPOSED) return;
+     if (heldRunHook?.(node)) return;
++    // onSettled is one-shot: a render callback may have staged its ref after
++    // this runner's heap visit. Wait for the next round's commit when work
++    // was staged before this user queue started (`settledHeld`); ordinary
++    // tracked effects retain their same-pass stale reads.
++    if (settled && settledHeld) {
++      globalQueue.enqueue(EFFECT_USER, run);
++      return;
++    }
+     if (__DEV__) setTrackedQueueCallback(true);
+     const epoch = notifyEpoch;
+     owed = false;
+diff --git a/signals/src/core/graph.ts b/signals/src/core/graph.ts
+index a931587..a442142 100644
+--- a/signals/src/core/graph.ts
++++ b/signals/src/core/graph.ts
+@@ -10,6 +10,7 @@ import {
+ import { deleteFromHeap } from "./heap.js";
+ import { disposeChildren, runCleanup } from "./owner.js";
+ import { bumpNotifyEpoch, dirtyQueue } from "./scheduler.js";
++import { wiring } from "../wiring/slot.js";
+ import type { Computed, Link, Signal } from "./types.js";
+ 
+ /** The store's shared slot-node release handler (store/store.ts installs it
+@@ -23,6 +24,7 @@ export function setSlotUnobserved(fn: (node: Signal<any>) => void): void {
+ 
+ // https://github.com/stackblitz/alien-signals/blob/v2.0.3/src/system.ts#L100
+ export function unlinkSubs(link: Link): Link | null {
++  if (wiring !== null) wiring._edge();
+   const dep = link._dep;
+   const nextDep = link._nextDep;
+   const nextSub = link._nextSub;
+@@ -148,6 +150,8 @@ export function sweepDormant(): void {
+ // https://github.com/stackblitz/alien-signals/blob/v2.0.3/src/system.ts#L52
+ /** Truthy when it reuses the link `sub`'s last pass made: a re-read. */
+ export function link(dep: Signal<any> | Computed<any>, sub: Computed<any>): unknown {
++  const w = wiring;
++  if (w !== null && w._certOn) w._read(dep, sub);
+   const prevDep = sub._depsTail;
+   if (prevDep !== null && prevDep._dep === dep) return;
+ 
+@@ -170,6 +174,7 @@ export function link(dep: Signal<any> | Computed<any>, sub: Computed<any>): unkn
+   if (prevSub !== null && prevSub._sub === sub && (!isRecomputing || prevSub._gen === sub._depGen))
+     return;
+ 
++  if (w !== null) w._edge();
+   const newLink =
+     (sub._depsTail =
+     dep._subsTail =
+diff --git a/signals/src/core/index.ts b/signals/src/core/index.ts
+index 766cbf6..df4b91b 100644
+--- a/signals/src/core/index.ts
++++ b/signals/src/core/index.ts
+@@ -46,7 +46,9 @@ export {
+   createContext,
+   getContext,
+   setContext,
++  setContextHook,
+   type Context,
++  type ContextHook,
+   type ContextRecord
+ } from "./context.js";
+ export { handleAsync } from "./async.js";
+diff --git a/signals/src/core/owner.ts b/signals/src/core/owner.ts
+index 57444f6..1be9bec 100644
+--- a/signals/src/core/owner.ts
++++ b/signals/src/core/owner.ts
+@@ -35,6 +35,7 @@ import { clearDeps, unobserved } from "./graph.js";
+ import { deleteFromHeap } from "./heap.js";
+ import { dirtyQueue, globalQueue, pendingNodes, schedule } from "./scheduler.js";
+ import type { Computed, Disposable, Owner, Root } from "./types.js";
++import { wiring } from "../wiring/slot.js";
+ 
+ // L2 (step 2): the parked frame. A pass parks the previous frame's children
+ // and `_disposal` list on `_x._pendingFirstChild` / `_x._pendingDisposal`
+@@ -95,6 +96,9 @@ export function rethrowCleanupError(drop?: boolean): void {
+ 
+ export function disposeChildren(node: Owner, self: boolean = false, zombie?: boolean): void {
+   const flags = (node as any)._flags;
++  const w = wiring;
++  if (w !== null) w._disposeEnter(node as any, self && !(flags & REACTIVE_DISPOSED));
++  try {
+   if (flags & REACTIVE_DISPOSED) return;
+   // A parked frame dies with its owner (#3024): the commit that would retire
+   // it never comes once the node is DISPOSED, so it drains here or its
+@@ -200,6 +204,9 @@ export function disposeChildren(node: Owner, self: boolean = false, zombie?: boo
+     runCleanup(effectCleanup);
+     if (__DEV__) exitDisposal(was);
+   }
++  } finally {
++    if (w !== null) w._disposeExit();
++  }
+ }
+ 
+ /**
+@@ -253,8 +260,20 @@ function runDisposal(node: Owner, zombie?: boolean): void {
+   if (__DEV__) exitDisposal(was);
+ }
+ 
+-function childId(counter: Owner, consume: boolean): string {
+-  while (counter._config & CONFIG_TRANSPARENT && counter._parent) counter = counter._parent;
++function idCounter(owner: Owner, hydrationParent: boolean): Owner {
++  let counter: Owner = owner;
++  while (counter._config & CONFIG_TRANSPARENT) {
++    const next = (hydrationParent ? counter._idParent : undefined) ?? counter._parent;
++    if (!next) break;
++    counter = next;
++  }
++  return counter;
++}
++
++function childId(owner: Owner, consume: boolean): string {
++  // Karst fork: `_idParent` first; the upstream walk when that reaches no id.
++  let counter = idCounter(owner, true);
++  if (counter.id == null) counter = idCounter(owner, false);
+   if (counter.id != null)
+     return formatId(counter.id, consume ? counter._childCount++ : counter._childCount);
+   throw __DEV__ ? new Error("Cannot get child id from owner without an id") : new Error();
+@@ -440,6 +459,7 @@ export function createOwner(options?: { id?: string; transparent?: boolean }) {
+         _prevSibling: null,
+         _disposal: null,
+         _context: parent?._context || defaultContext,
++        _contextReads: undefined,
+         _childCount: 0,
+         _x: null,
+         _parent: parent,
+@@ -462,6 +482,7 @@ export function createOwner(options?: { id?: string; transparent?: boolean }) {
+         _prevSibling: null,
+         _disposal: null,
+         _context: parent?._context || defaultContext,
++        _contextReads: undefined,
+         _childCount: 0,
+         _x: null,
+         _parent: parent,
+diff --git a/signals/src/core/scheduler.ts b/signals/src/core/scheduler.ts
+index 9c11c3f..14f8fcf 100644
+--- a/signals/src/core/scheduler.ts
++++ b/signals/src/core/scheduler.ts
+@@ -59,6 +59,8 @@ import { deleteFromHeap, enqueueSub, markNode, runHeap, type Heap } from "./heap
+ import { devCheckQuiescent } from "./invariants.js";
+ import { rethrowCleanupError } from "./owner.js";
+ import type { Computed, Owner, Signal } from "./types.js";
++import { isPermanentReactiveHalt, throwPermanentReactiveHalt } from "../wiring/cap.js";
++import { wiring } from "../wiring/slot.js";
+ 
+ // Optional-module hooks: module bindings, not `GlobalQueue` statics, so a
+ // bundle that never imports the installing module never assigns them — its
+@@ -186,6 +188,13 @@ export let swapHook: (() => void) | null = null;
+ export function setSwapHook(fn: () => void): void {
+   swapHook = fn;
+ }
++/** Karst (BUGS #1611): a boundary output committed a value staged in a hold. A swap to the
++ * fallback the hold staged reaches the screen here, where no pass of the output runs to say so
++ * (boundaries.ts `heldSwapCommitted`). */
++export let heldSwapHook: ((output: Computed<any>) => void) | null = null;
++export function installHeldSwapHook(fn: NonNullable<typeof heldSwapHook>): void {
++  heldSwapHook = fn;
++}
+ export function isHidden(node: object): boolean {
+   return !!hiddenHook?.(node as Computed<any>);
+ }
+@@ -407,7 +416,10 @@ export function newTransaction(lane: boolean, parent: Transaction | null = null)
+     _held: false,
+     _marks: null
+   };
+-  if (!lane) transactions.push(t);
++  if (!lane) {
++    transactions.push(t);
++    if (wiring !== null) wiring._transition(0, t);
++  }
+   return t;
+ }
+ 
+@@ -783,6 +795,7 @@ export const dirtyQueue: Heap = {
+ export let clock = 0;
+ let scheduled = false;
+ let halted = false;
++let permanentlyHalted = false;
+ let haltNotified = false;
+ // Dev: where the halt happened (the owner path and source lines of its
+ // diagnostic), repeated on the "Update ignored" notice so a frozen interaction
+@@ -914,6 +927,18 @@ export function setEffectCallback(
+ 
+ export type QueueCallback = (type: number) => void;
+ 
++/** The fire-and-forget drain `schedule()` queues (Karst fork). */
++function microtaskFlush(): void {
++  try {
++    flush();
++  } catch (error) {
++    // The journal emitted KST_SETTLING_ROUND_LIMIT_EXCEEDED and closed the breached transaction before the scheduler
++    // threw this private control value. A host-called flush still receives it; only the
++    // fire-and-forget microtask has no caller to receive it.
++    if (!isPermanentReactiveHalt(error)) throw error;
++  }
++}
++
+ export function schedule() {
+   if (halted) {
+     notifyHalted();
+@@ -922,7 +947,7 @@ export function schedule() {
+   if (scheduled) return;
+   scheduled = true;
+   if (!syncDepth && !globalQueue._running) {
+-    queueMicrotask(flush);
++    queueMicrotask(microtaskFlush);
+   }
+ }
+ 
+@@ -999,7 +1024,9 @@ function notifyHalted(): void {
+   haltNotified = true;
+   console.error(
+     __DEV__
+-      ? "[REACTIVITY_HALTED] Update ignored: the reactive system was halted by an earlier uncaught error." +
++      ? permanentlyHalted
++        ? "[REACTIVITY_HALTED] Update ignored: the document exceeded its reactive settling round limit and requires reload."
++        : "[REACTIVITY_HALTED] Update ignored: the reactive system was halted by an earlier uncaught error." +
+           haltedAt
+       : HALTED
+   );
+@@ -1007,6 +1034,7 @@ function notifyHalted(): void {
+ 
+ /** @internal Test/dev-reload hook. Revives scheduling after a halt. */
+ export function resetErrorHalt(): void {
++  if (permanentlyHalted) return;
+   halted = false;
+   haltNotified = false;
+   if (__DEV__) haltedAt = "";
+@@ -1017,6 +1045,14 @@ export function resetErrorHalt(): void {
+   }
+ }
+ 
++/** A cap breach is document-terminal. Only browser reload creates a fresh module instance. */
++function haltForSettlingCap(): never {
++  permanentlyHalted = true;
++  halted = true;
++  haltNotified = false;
++  throwPermanentReactiveHalt();
++}
++
+ // CARVE 4: the queue tree (boundary CollectionQueues as children of the
+ // global queue, status notifications forwarded up the chain, the commit's
+ // boundary sweep, `on` re-arms) went with the boundaries. One queue remains,
+@@ -1034,6 +1070,7 @@ export class GlobalQueue implements IQueue {
+   declare static _update: (el: Computed<unknown>) => void;
+   declare static _dispose: (el: Computed<unknown>, self: boolean, zombie?: boolean) => void;
+   declare static _runEffect: (el: Computed<unknown>) => void;
++  declare static _latestActive: (() => boolean) | undefined;
+   /** A slot node's truth is in flight (its family's derive — store/store.ts). */
+   declare static _slotFlight: ((n: Signal<any>) => boolean) | undefined;
+   /** A store guess written by a derive re-asking in another hold's lane:
+@@ -1089,6 +1126,7 @@ export class GlobalQueue implements IQueue {
+     passLane = null;
+     passTx = null;
+     try {
++      if (wiring !== null) wiring._round();
+       // Sweep before the heap: unobserved() pulls swept nodes out of it, so
+       // a dormant memo dirtied in the same tick is reclaimed instead of
+       // recomputed; late subscribers (an effect reading a swept memo this
+@@ -1117,6 +1155,10 @@ export class GlobalQueue implements IQueue {
+       // too — the next round commits it.
+       scheduled = dirtyQueue._max >= dirtyQueue._min || pendingNodes.length !== 0;
+       this.run(EFFECT_RENDER);
++      // What an `onSettled` waits for: work staged before the user queue
++      // drains (a render callback's ref write). Writes made in the drain,
++      // a sibling callback's among them, hold no callback of it (#6456).
++      settledHeld = dirtyQueue._max >= dirtyQueue._min || pendingNodes.length !== 0;
+       this.run(EFFECT_USER);
+       if (__OBSERVE__ && holding) {
+         holding = false;
+@@ -1255,7 +1297,7 @@ export class GlobalQueue implements IQueue {
+       // `recompute`'s own gates.
+       for (let i = 0; i < heldTrims.length; i++) {
+         const t = heldTrims[i];
+-        if (t._x?._error == null && !(t as any)._modified) trimStaleDeps(t);
++        if (t._x?._error == null && !(t as any)._modified) trimCommittedDeps(t);
+       }
+     }
+     // The list is the flush's either way. Reset only when there is something
+@@ -1322,6 +1364,7 @@ export class GlobalQueue implements IQueue {
+       attrHooks.holdStart(live!);
+       holding = true;
+     }
++    if (parked && wiring !== null) wiring._transition(1, live!);
+     for (let i = 0; i < 2; i++) {
+       if (parked) append(live!._queues[i], own[i]);
+       // The plain flush — no reveal, no landing, not parked — has nothing to
+@@ -1502,6 +1545,7 @@ function land(u: Transaction): void {
+   // or park with it in the hold its pending opens. The commits stand.
+   if (frame) globalQueue._queues[1].push(() => releaseQueues(u));
+   else releaseQueues(u);
++  if (wiring !== null) wiring._transition(2, u);
+ }
+ 
+ /** The held runs join this flush's effect phase after its own runs (the
+@@ -1522,6 +1566,9 @@ function append<T>(a: T[], b: T[]): void {
+ 
+ /** Nodes staged this flush (`_pendingValue` set), committed at its end. */
+ export const pendingNodes: Signal<any>[] = [];
++/** Work was staged when the running user queue started: its `onSettled`
++ * callbacks wait for the next round (`GlobalQueue.flush`). */
++export let settledHeld = false;
+ /** Held slots rewritten since the last flush, with the verdict engine (D-8: `revertHook`). */
+ export const heldRewrites: Signal<any>[] = [];
+ 
+@@ -1705,6 +1752,7 @@ export function commitPendingNode(n: Signal<any> & Partial<Computed<unknown>>):
+   // and the frame it parked stays the frame until a pass of this node
+   // commits a value.
+   if (!n._fn) {
++    if (wiring !== null && n._pendingValue !== NOT_PENDING) wiring._commit(n);
+     n._config &= ~(CONFIG_STAGED | CONFIG_HELD);
+     applyStaged(n);
+     return;
+@@ -1720,7 +1768,11 @@ export function commitPendingNode(n: Signal<any> & Partial<Computed<unknown>>):
+   const inFlight =
+     (n._statusFlags! & STATUS_PENDING) !== 0 &&
+     (n._pendingValue === NOT_PENDING || superseded(n as Computed<unknown>));
++  // Karst wiring journal: after `superseded`, whose dropped staging commits nothing.
++  if (wiring !== null && n._pendingValue !== NOT_PENDING) wiring._commit(n);
+   const err = n._config & CONFIG_STAGED_ERROR;
++  // Karst (BUGS #1611): a boundary output (CONFIG_REDERIVE) leaving a hold.
++  const heldSwap = n._config & CONFIG_HELD && n._config & CONFIG_REDERIVE;
+   // An answer commits: the error it replaces leaves the display (D-41).
+   if (!inFlight && n._x) n._x._shownError = null;
+   n._config = inFlight
+@@ -1753,6 +1805,7 @@ export function commitPendingNode(n: Signal<any> & Partial<Computed<unknown>>):
+     // An effect with a staged value was born held (L2): its first run is
+     // this commit's, not its creation's (A29) — queue it now.
+     if ((n as any)._type && (n as any)._type !== EFFECT_TRACKED) queueEffectRun(n);
++    if (heldSwap && heldSwapHook) heldSwapHook(n as Computed<unknown>);
+   }
+   // The committed value is the first observable answer for a loading-window
+   // node — the window closes here, not at compute time (#2990). Unconditional
+@@ -1765,7 +1818,7 @@ export function commitPendingNode(n: Signal<any> & Partial<Computed<unknown>>):
+   // pass or by the node's own landing (whose pass was clean), so a set
+   // `_error` means the last pass threw, kept its full list, and `_depsTail`
+   // marks where it stopped.
+-  if (n._x?._error == null) trimStaleDeps(n as Computed<unknown>);
++  if (n._x?._error == null) trimCommittedDeps(n as Computed<unknown>);
+   if (!(n._statusFlags! & STATUS_PENDING)) n._statusFlags! &= ~STATUS_UNINITIALIZED;
+   // L2: the children this commit publishes are the frame's now — the frame
+   // they replace, parked by the pass (`recompute`), goes.
+@@ -1777,6 +1830,15 @@ export function commitPendingNode(n: Signal<any> & Partial<Computed<unknown>>):
+     GlobalQueue._dispose(n as Computed<unknown>, false, true);
+ }
+ 
++/** The pass's stale tail outlived it until this commit. Record its removal once the trim is
++ * the committed frame's (Karst wiring journal). */
++function trimCommittedDeps(node: Computed<any>): void {
++  const tail = node._depsTail;
++  if (tail === null ? node._deps === null : tail._nextDep === null) return;
++  trimStaleDeps(node);
++  if (wiring !== null) wiring._asyncTrimmed(node);
++}
++
+ function commitPendingNodes() {
+   for (let i = 0; i < pendingNodes.length; i++) {
+     const n = pendingNodes[i];
+@@ -1881,18 +1943,34 @@ export function flush<T>(fn?: () => T): T | void {
+   // exactly when `flushEnd` below will. Outside every try (see the rule in
+   // attribution-hooks.ts).
+   if (__OBSERVE__ && attrHooks !== null && scheduled) attrHooks.flushStart();
+-  while (scheduled) {
+-    if (__DEV__ && ++count === 1e5) {
+-      rethrowCleanupError(true);
+-      // Attribution beats a bare guard (#3140): say what kept the loop alive.
+-      throw new Error(
+-        `Potential Infinite Loop Detected. Kept alive by scheduled work${
+-          lastStagedNodeName ? `; last staged node: ${lastStagedNodeName}` : ""
+-        }`
+-      );
++  const w = wiring;
++  if (w !== null) w._drainOpen();
++  try {
++    while (scheduled) {
++      // Settling cap (doc 95 §6): behavioural only at breach — the drain stops, the still-dirty
++      // set is the attribution set, and the transaction closes `breached`. No rollback. The
++      // journal walks the heap itself so the walk is not in the core floor.
++      if (w !== null && w._overCap()) {
++        w._breach(dirtyQueue, scheduled);
++        // Preserve the heap and the scheduled bit exactly as they stood at breach. The branded
++        // terminal exit lets transaction callers rethrow before ordinary error recovery mutates
++        // the document. resetErrorHalt deliberately cannot revive this state.
++        haltForSettlingCap();
++      }
++      if (__DEV__ && ++count === 1e5) {
++        rethrowCleanupError(true);
++        // Attribution beats a bare guard (#3140): say what kept the loop alive.
++        throw new Error(
++          `Potential Infinite Loop Detected. Kept alive by scheduled work${
++            lastStagedNodeName ? `; last staged node: ${lastStagedNodeName}` : ""
++          }`
++        );
++      }
++      globalQueue.flush();
++      if (__OBSERVE__) drained = true;
+     }
+-    globalQueue.flush();
+-    if (__OBSERVE__) drained = true;
++  } finally {
++    if (w !== null) w._drainClose(dirtyQueue, scheduled);
+   }
+   // Outside every try in this function (see the rule in attribution-hooks.ts):
+   // the drain loop above is the one place all scheduled work funnels through,
+diff --git a/signals/src/core/types.ts b/signals/src/core/types.ts
+index e5c1945..5561ffb 100644
+--- a/signals/src/core/types.ts
++++ b/signals/src/core/types.ts
+@@ -140,7 +140,21 @@ export interface Owner {
+   _cleanup?: () => void;
+   _disposal: Disposable | Disposable[] | null;
+   _parent: Owner | null;
++  /**
++   * Karst fork: the hydration parent of an owner whose disposal parent is not where a native
++   * tree would have created it. Two walks follow it before `_parent`: `childId` (through a
++   * TRANSPARENT owner only) and `isClaiming`. Each falls back to the upstream `_parent` walk when
++   * the hydration walk finds nothing, so it can only add a match, never remove one or throw where
++   * upstream would not. Snapshot scope deliberately does NOT follow it: `releaseSnapshotScope`
++   * clears scope flags down `_firstChild`, which never reaches an owner linked only by this
++   * field, so a flagged owner would keep reading stale snapshots forever. Ownership, disposal,
++   * context, error delivery, snapshot scope and every other walk use `_parent`. Unset, both walks
++   * are upstream's.
++   */
++  _idParent?: Owner | null;
+   _context: Record<symbol | string, unknown>;
++  /** Karst: the context ids read under this owner while a context hook is set: one, or several. */
++  _contextReads: symbol | symbol[] | undefined;
+   _childCount: number;
+   _firstChild: Owner | null;
+   _nextSibling: Owner | null;
+diff --git a/signals/src/core/verdict.ts b/signals/src/core/verdict.ts
+index 28cdb5e..3452500 100644
+--- a/signals/src/core/verdict.ts
++++ b/signals/src/core/verdict.ts
+@@ -951,3 +951,6 @@ installVerdictHooks(
+ GlobalQueue._witnessMark = () => {
+   if (probing) probeFound = true;
+ };
++
++/** Karst: `latest(fn)` alone is open (not `isPending`); read by `isLatestReadActive` (instrument.ts). */
++GlobalQueue._latestActive = () => latestActive;
+diff --git a/signals/src/index.ts b/signals/src/index.ts
+index 973c202..81ed409 100644
+--- a/signals/src/index.ts
++++ b/signals/src/index.ts
+@@ -55,6 +55,16 @@ export { forgetThrownRead } from "./core/dev.js";
+ export { setWriteHook, setSignalIdentities, setReadWatch, signalName } from "./core/index.js";
+ /** @internal Boundary swaps and off-screen nodes (F-3): `@solidjs/web`'s head registry withdraws the tags of content behind a fallback (#4873). */
+ export { setSwapHook, isHidden, heldRead, actionDepth } from "./core/index.js";
++/** @internal Karst: a Portal behind a shown fallback takes its region off its mount (`web.js`). */
++export { behindShownFallback } from "./boundaries.js";
++/** @internal Karst: roots detached from every owner, for an error fallback's effect withdraw. */
++export { setDetachedRootsHook } from "./boundaries.js";
++/** @internal Karst: an error boundary collected an error, with the boundary and the node that threw. */
++export { setCaughtErrorHook } from "./boundaries.js";
++/** @internal Karst: context reads and providing records, for a host that keeps a subtree across provider changes. */
++export { setContextHook, type ContextHook } from "./core/index.js";
++/** @internal Karst: hydration read an error from the server's serialized data (caught-error hook `held`). */
++export { markServerError } from "./boundaries.js";
+ /** @internal Store dependency edges: the name a store proxy's writes go by (the server-components client). */
+ export { storeName } from "./store/edges.js";
+ import { DEV as _DEV, OBSERVE as _OBSERVE, type Dev, type Observe } from "./core/index.js";
+@@ -140,3 +150,15 @@ export { from, type FromSource } from "./from.js";
+ export { flatten } from "./flatten.js";
+ export { createLoadingBoundary, createErrorBoundary } from "./boundaries.js";
+ export { createRevealOrder, type RevealOrder } from "./reveal.js";
++export {
++  createSlotNode,
++  swapSlotBody,
++  slotAccessor,
++  NotASlotNodeError,
++  type SlotNode
++} from "./core/slot-node.js";
++export {
++  setUnhandledErrorHandler,
++  type UnhandledErrorHandler,
++  type UnhandledErrorDecision
++} from "./core/effect.js";
+diff --git a/signals/src/reveal.ts b/signals/src/reveal.ts
+index a95974a..6ff8fb3 100644
+--- a/signals/src/reveal.ts
++++ b/signals/src/reveal.ts
+@@ -23,6 +23,7 @@
+  */
+ import { computed, runWithOwner, untrack } from "./core/core.js";
+ import { cleanup, createOwner } from "./core/owner.js";
++import { contextProvided } from "./core/context.js";
+ import { ready, redraw, REVEAL, setRevealHooks, type Boundary } from "./boundaries.js";
+ 
+ export type RevealOrder = "sequential" | "together" | "natural";
+@@ -205,6 +206,7 @@ export function createRevealOrder<T>(
+     options?.collapsed || FALSE_ACCESSOR
+   );
+   owner._context = { ...owner._context, [REVEAL]: controller };
++  contextProvided(owner._context, REVEAL);
+   return runWithOwner(owner, () => {
+     const value = fn();
+     controller._mounting = false;
+diff --git a/signals/src/signals.ts b/signals/src/signals.ts
+index 88ab25c..a1028b9 100644
+--- a/signals/src/signals.ts
++++ b/signals/src/signals.ts
+@@ -30,7 +30,6 @@ import {
+ } from "./core/index.js";
+ import { emitDiagnostic, forgetThrownRead, registerGraph, reportDiagnostic } from "./core/dev.js";
+ import {
+-  dirtyQueue,
+   flush,
+   flushTransaction,
+   globalQueue,
+@@ -39,6 +38,7 @@ import {
+   passTx,
+   resolveTx,
+   schedule,
++  settledHeld,
+   staleReader,
+   type Transaction
+ } from "./core/scheduler.js";
+@@ -1234,16 +1234,19 @@ export function until<T>(fn: () => T, options?: UntilOptions): Promise<Truthy<T>
+ export function onSettled(callback: () => void | (() => void)): void {
+   const owner = getOwner();
+   owner && !(owner._config & CONFIG_CHILDREN_FORBIDDEN)
+-    ? trackedEffect(() => untrack(callback), __OBSERVE__ ? { name: "onSettled" } : undefined)
++    ? trackedEffect(() => untrack(callback), __OBSERVE__ ? { name: "onSettled" } : undefined, true)
+     : globalQueue.enqueue(EFFECT_USER, function fire() {
+         // Settled means derived. A settle that reverts optimism (or replays
+         // gated reads) only enqueues the affected subscribers; the pass after
+         // the commit re-derives them. Fired in the commit pass, the callback
+         // read the optimistic source already reverted beside a sync memo of it
+         // still holding the optimistic value — reads do not pull (#3411). Fall
+-        // to the next pass while the heap has work; `run` swapped the queue,
+-        // so this lands there, and `enqueue` keeps the drain alive.
+-        if (dirtyQueue._max >= dirtyQueue._min) return globalQueue.enqueue(EFFECT_USER, fire);
++        // to the next pass while the heap had work when this user queue
++        // started (`settledHeld`); `run` swapped the queue, so this lands
++        // there, and `enqueue` keeps the drain alive. Render callbacks can
++        // also stage ref writes without any dirty subscriber; wait for those
++        // writes to commit in the continuation too.
++        if (settledHeld) return globalQueue.enqueue(EFFECT_USER, fire);
+         // Unowned, out-of-band fire (no owner, or a children-forbidden one this
+         // one-shot must not bind to): a returned cleanup has no lifecycle to
+         // attach to. Reject it in dev; in production the return is simply
+diff --git a/signals/src/store/thin.ts b/signals/src/store/thin.ts
+index d0f02d1..a2b15b5 100644
+--- a/signals/src/store/thin.ts
++++ b/signals/src/store/thin.ts
+@@ -501,8 +501,8 @@ function noteParent(c: any, t: Target, key: PropertyKey): void {
+ /** A store's declared name and loc (store.ts `nameStore`). */
+ export function thinNameStore(proxy: any, name?: string, loc?: string): void {
+   if (__OBSERVE__ && attrHooks !== null) {
+-    if (name) obsNames!.set(proxy[$THIN], name);
+-    if (loc) obsLocs!.set(proxy[$THIN], loc);
++    if (name) obsNames!.set(proxy[$KERNEL_TARGET], name);
++    if (loc) obsLocs!.set(proxy[$KERNEL_TARGET], loc);
+   }
+ }
+ let internalWrite = false;
+@@ -514,7 +514,7 @@ export function thinObserveStore(proxy: any, options?: { name?: string; loc?: st
+   registerGraph(proxy, owner);
+   internalWrite = false;
+   if (attrHooks !== null) {
+-    const t: Target = proxy[$THIN];
++    const t: Target = proxy[$KERNEL_TARGET];
+     storeOwners!.set(t as any, owner);
+     thinNameStore(proxy, options?.name, options?.loc);
+   }
+@@ -1061,6 +1061,7 @@ const protoNow = (t: Target): any => (t.o ? peek(t.o, t) : protoOf(t.v));
+  * checks cost twice the trap. */
+ function ownKeysOf(t: Target): (string | symbol)[] {
+   if (t.c !== null) return CHAIN.ownKeys!({ [$S]: t } as any) as any;
++  markStoreRead(t);
+   if (verdict !== null && affectsHooks !== null && getObserver() === null)
+     affectsHooks._witness(t as any, undefined);
+   if (t._fam !== null) pullFamily(t);
+@@ -1079,12 +1080,14 @@ const BASE: ProxyHandler<any> = {
+     // Brands are symbols: a string key skips their checks.
+     const sym = typeof key === "symbol";
+     if (sym) {
+-      if (key === $THIN) return t;
++      if (key === $KERNEL_TARGET) return t;
++      if (key === $THIN) return (markStoreRead(t), t);
+       if (key === $PROXY) return receiver;
+       // Brands a store is not: no node (a merge/omit asks for its record).
+       if (key === $TARGET || key === $RECORD) return undefined;
+       if (key === $REFRESH) return t._fam?.node ?? undefined;
+     }
++    markStoreRead(t);
+     if (t._fam !== null) pullFamily(t);
+     if (sym && key === $TRACK) return (track(t), undefined);
+     const tracked = tracking && context !== null && !inDraft(t);
+@@ -1172,6 +1175,7 @@ const BASE: ProxyHandler<any> = {
+     if (verdict !== null && affectsHooks !== null && getObserver() === null)
+       affectsHooks._witness(t as any, key);
+     if (key === $THIN || key === $PROXY || key === $TRACK) return true;
++    markStoreRead(t);
+     if (t._fam !== null) pullFamily(t);
+     if (t.l) {
+       const i = L!.ix(key);
+@@ -1213,6 +1217,7 @@ const BASE: ProxyHandler<any> = {
+   getOwnPropertyDescriptor(_, key) {
+     const t: Target = _[$S];
+     if (t.c !== null) return CHAIN.getOwnPropertyDescriptor!(_, key);
++    markStoreRead(t);
+     if (verdict !== null && affectsHooks !== null && getObserver() === null)
+       affectsHooks._witness(t as any, key);
+     if (t.r && key === "length")
+@@ -1355,7 +1360,7 @@ function chainHas(t: Target, key: PropertyKey): boolean {
+   return v === DELEGATE ? inner(t, () => key in t.c) : v !== ABSENT;
+ }
+ function chainGet(t: Target, key: PropertyKey, receiver: any): any {
+-  if (key === $THIN) return t;
++  if (key === $THIN || key === $KERNEL_TARGET) return t;
+   if (key === $PROXY) return receiver;
+   if (key === $REFRESH) return t._fam?.node ?? undefined;
+   if (t._fam !== null) pullFamily(t);
+@@ -1714,11 +1719,77 @@ export function createThinStore<T extends object>(
+   }
+   const proxy = wrap(raw);
+   // Dependency edges (store/edges.ts): the root is named like a plain signal.
+-  if (signalHook !== null) signalHook(proxy[$THIN]);
+-  if (shallow) proxy[$THIN].s = true;
++  if (signalHook !== null) signalHook(proxy[$KERNEL_TARGET]);
++  if (shallow) proxy[$KERNEL_TARGET].s = true;
+   if (__OBSERVE__) thinObserveStore(proxy, options);
+   return [proxy, fn => thinSetter(proxy, fn)];
+ }
++
++/** Karst: the target behind a store proxy for kernel callers. Reading it does not mark the
++ * store observed, unlike `$THIN`. Never exported from the package. */
++const $KERNEL_TARGET: unique symbol = Symbol(__DEV__ ? "STORE_KERNEL_TARGET" : 0);
++// A root target's first read through its proxy can create no reactive node (an untracked read, a
++// `$THIN` read such as `snapshot`'s or another store taking its raw, a key or descriptor probe).
++// Keep that observation outside the hot target shape; the seed below refuses a store anyone has
++// read. Only a plain root can be seeded, so only a root is marked: a nested proxy is reachable
++// only through a read of its root.
++const readStoreTargets = new WeakSet<Target>();
++function markStoreRead(t: Target): void {
++  if (t.u === null) readStoreTargets.add(t);
++}
++/** `seedUnobservedStore`'s outcome. `observed`: the endpoint is not a fresh, never-read plain root
++ * store, or `value` is already a store's raw. `shape`: the value does not fit the backing (array
++ * against object, or a prototype other than the backing's where either is not plain). */
++export type StoreSeed = "seeded" | "observed" | "shape";
++const isPlainProto = (p: object | null): boolean => p === null || p === Object.prototype;
++/** Karst: replace only a fresh, never-read plain store's raw, as if `createStore` had been given
++ * `value`, without setter or scheduler work. Changes nothing unless it returns `seeded`. A plain
++ * object takes the backing's prototype (null or `Object.prototype`), so `value` must be the
++ * caller's own copy. */
++export function seedUnobservedStore(proxy: unknown, value: unknown): StoreSeed {
++  if (proxy === null || typeof proxy !== "object" || value === null || typeof value !== "object")
++    return "observed";
++  const t: Target | undefined = (proxy as any)[$KERNEL_TARGET];
++  if (
++    t === undefined ||
++    t.p !== proxy ||
++    t.u !== null ||
++    t._fam !== null ||
++    t.c !== null ||
++    t.n !== null ||
++    t.h !== null ||
++    t.k !== null ||
++    t.dv !== null ||
++    t.o !== null ||
++    t.d ||
++    t.w ||
++    t.gone ||
++    readStoreTargets.has(t) ||
++    // The raw is a store's identity: one another store wraps cannot be this one's.
++    targets.has(value) ||
++    (value as any)[$KERNEL_TARGET] !== undefined
++  )
++    return "observed";
++  const backing = Object.getPrototypeOf(t.v);
++  const given = Object.getPrototypeOf(value);
++  if (
++    t.r !== Array.isArray(value) ||
++    (given !== backing && !(isPlainProto(given) && isPlainProto(backing)))
++  )
++    return "shape";
++  if (given !== backing) Object.setPrototypeOf(value, backing);
++  if (t.s) {
++    if (t.r) for (const v of value as any[]) rawThin(v);
++    else for (const k in value) rawThin((value as any)[k]);
++  }
++  targets.delete(t.v);
++  t.v = value;
++  // Both describe a raw; the seeded one is not asked yet.
++  t.pl = undefined;
++  t.mk = null;
++  targets.set(value, t);
++  return "seeded";
++}
+ /** A shallow store's record is raw by contract (types.ts `markRawOne`); a
+  * store placed in it stays a store. */
+ function rawThin(v: any): void {
+diff --git a/signals/tests/onSettled.test.ts b/signals/tests/onSettled.test.ts
+index 748712d..0ed0eb2 100644
+--- a/signals/tests/onSettled.test.ts
++++ b/signals/tests/onSettled.test.ts
+@@ -1,8 +1,10 @@
+ import {
+   createEffect,
+   createMemo,
++  createRenderEffect,
+   createRoot,
+   createSignal,
++  createTrackedEffect,
+   flush,
+   onCleanup,
+   onSettled,
+@@ -27,6 +29,98 @@ it("should run callback after flush", () => {
+   expect(log).toEqual(["sync", "after onSettled call", "settled"]);
+ });
+ 
++it("observes ref writes from the render phase before a dynamically created callback", () => {
++  const seen: (string | undefined)[] = [];
++  const tracked: (string | undefined)[] = [];
++  const cleanup = vi.fn();
++  let open!: (value: boolean) => void;
++  const dispose = createRoot(dispose => {
++    const [opened, setOpened] = createSignal(false);
++    open = setOpened;
++    createMemo(() => {
++      if (!opened()) return;
++      const [ref, setRef] = createSignal<string | undefined>(undefined, { ownedWrite: true });
++      onSettled(() => { seen.push(ref()); return cleanup; });
++      createTrackedEffect(() => { tracked.push(ref()); });
++      createRenderEffect(() => "content", value => { setRef(value); }, { schedule: true });
++    });
++    return dispose;
++  });
++  flush();
++  open(true);
++  flush();
++  expect(seen).toEqual(["content"]);
++  // Stock: a tracked effect re-runs for a same-pass write (#4598); onSettled alone is one-shot.
++  expect(tracked).toEqual([undefined, "content"]);
++  flush();
++  expect(seen).toEqual(["content"]);
++  expect(cleanup).not.toHaveBeenCalled();
++  dispose();
++  expect(cleanup).toHaveBeenCalledTimes(1);
++});
++
++it("waits for render-phase ref writes without an owner", () => {
++  const seen: (string | undefined)[] = [];
++  let ref!: () => string | undefined;
++  const dispose = createRoot(dispose => {
++    const [value, setValue] = createSignal<string | undefined>(undefined, { ownedWrite: true });
++    ref = value;
++    createRenderEffect(() => "content", next => { setValue(next); }, { schedule: true });
++    return dispose;
++  });
++  onSettled(() => { seen.push(ref()); });
++  flush();
++  expect(seen).toEqual(["content"]);
++  dispose();
++});
++
++it("does not fire a deferred callback after its owner is disposed", () => {
++  const setup = vi.fn();
++  const dispose = createRoot(dispose => {
++    const [, setRef] = createSignal<string | undefined>(undefined, { ownedWrite: true });
++    onSettled(setup);
++    createRenderEffect(() => "content", value => { setRef(value); }, { schedule: true });
++    // This user effect follows the first onSettled attempt in the queue.
++    createEffect(() => true, () => { dispose(); });
++    return dispose;
++  });
++  flush();
++  expect(setup).not.toHaveBeenCalled();
++  dispose();
++});
++
++it("does not wait on an unrelated parked async transition", async () => {
++  let land!: (value: string) => void;
++  const flight = new Promise<string>(resolve => { land = resolve; });
++  let change!: (value: boolean) => void;
++  const disposeAsync = createRoot(dispose => {
++    const [loading, setLoading] = createSignal(false);
++    change = setLoading;
++    const value = createMemo(() => loading() ? flight : "ready");
++    createRenderEffect(value, () => {});
++    return dispose;
++  });
++  flush();
++  change(true);
++  flush();
++  const seen: (string | undefined)[] = [];
++  const dispose = createRoot(dispose => {
++    const [ref, setRef] = createSignal<string | undefined>(undefined, { ownedWrite: true });
++    onSettled(() => { seen.push(ref()); });
++    createRenderEffect(() => "content", value => { setRef(value); }, { schedule: true });
++    return dispose;
++  });
++  flush();
++  expect(seen).toEqual(["content"]);
++  land("done");
++  await flight;
++  await Promise.resolve();
++  flush();
++  expect(seen).toEqual(["content"]);
++  dispose();
++  disposeAsync();
++});
++
+ it("should run without owner", () => {
+   const log: string[] = [];
+ 
+diff --git a/signals/tests/treeshake.test.ts b/signals/tests/treeshake.test.ts
+index f728d5f..f190467 100644
+--- a/signals/tests/treeshake.test.ts
++++ b/signals/tests/treeshake.test.ts
+@@ -466,7 +466,13 @@ describe("pay-for-use tree-shaking (#2883)", { timeout: 30_000 }, () => {
+     // `deleteFromHeap` or DIRTY/CHECK clear in the setter (`markManualWrite`
+     // only stages and flags), no mask arm in `markRefresh`. Reverts the #3740
+     // raise.
+-    expect(minifiedBytes).toBeLessThan(26_690);
++    // Karst: the ceiling above is stock. The fork budgets its node-id and
++    // wiring guard sites explicitly:
++    // CORE_FLOOR_MEASURED is the fork's size at the current pin, re-measured
++    // at each re-pin, with the upstream test's ~7% headroom. At the current
++    // pin (2.0.0-rc.21) this harness measures stock at 23,869 and the fork at 24,962.
++    const CORE_FLOOR_MEASURED = 24_962;
++    expect(minifiedBytes).toBeLessThan(Math.round(CORE_FLOOR_MEASURED * 1.07));
+   });
+ 
+   it("plain stores shed the verdict layer, affects, boundaries, and map", async () => {
+diff --git a/solid/src/client/hydration.ts b/solid/src/client/hydration.ts
+index 30540af..b446b85 100644
+--- a/solid/src/client/hydration.ts
++++ b/solid/src/client/hydration.ts
+@@ -45,6 +45,7 @@ import {
+   getContext,
+   setContext,
+   forgetThrownRead,
++  markServerError,
+   type Context
+ } from "@solidjs/signals";
+ import type { Element as SolidElement } from "../types.js";
+@@ -157,6 +158,12 @@ type SharedConfig = {
+   captureBoundaryScope?: (id: string) => void;
+   cleanupFragment?: (id: string) => void;
+   loadModuleAssets?: (mapping: Record<string, string>) => Promise<void> | undefined;
++  /**
++   * Karst fork (stable-library SSR): installed by the host's hydration session. A boundary that
++   * would claim server DOM but whose module preload failed calls it instead of rendering its
++   * content fresh; the server DOM stays and the boundary releases its pending count.
++   */
++  refuseBoundaryAssets?: (id: string, err: unknown) => void;
+   registry?: Map<string, object>;
+   completed?: WeakSet<object> | null;
+   events?: any[] | null;
+@@ -212,6 +219,16 @@ type SharedConfig = {
+    * @internal
+    */
+   isClaiming?: () => boolean;
++  /**
++   * Enroll an explicitly detached retained root in the current native claim's
++   * snapshot window without changing its lifetime or id ancestry. Register
++   * before creating its computations. Returns an idempotent unregister,
++   * also attached to root disposal; undefined outside an active claim.
++   * Assigned by enableHydration(); private renderer wiring.
++   *
++   * @internal
++   */
++  registerSnapshotScope?: (root: Owner) => (() => void) | undefined;
+   /**
+    * Register a hold on hydration-done under the current owner — a pending
+    * boundary in everything but a resume. Hydration-done follows non-SC
+@@ -334,6 +351,13 @@ let _claimRound: number | undefined;
+ // owner chain in the root pass too. `served` (readSerializedOrCompute, a
+ // rerun inside the claim re-serving its answer) asks about the window alone.
+ function isClaiming(served?: 1): boolean {
++  // Karst fork: the `_idParent` walk can add a match, stopping where upstream's walk would answer
++  // for a non-claiming `<Errored>` mark. Upstream's walk then decides as before.
++  if (_claimOwner)
++    for (let o: Owner | null = getOwner(); o; o = o._idParent ?? o._parent) {
++      if (o === _claimOwner) return true;
++      if ((o as any)._nc && !served) break;
++    }
+   for (let owner: Owner | null = getOwner(); owner; owner = owner._parent)
+     if (owner === _claimOwner || ((owner as any)._nc && !served)) return owner === _claimOwner;
+   return !_claimOwner;
+@@ -350,6 +374,43 @@ export function markTopLevelSnapshotScope() {
+   _snapshotRootOwner = owner;
+ }
+ 
++// Detached roots cannot be reached by the native owner's releaseSubtree walk.
++// They join that owner's exact claim window explicitly, while staying detached.
++const registeredSnapshotScopes = new Map<Owner, Map<Owner, () => void>>();
++function registerSnapshotScope(root: Owner): (() => void) | undefined {
++  if (!sharedConfig.hydrating || !isClaiming() || !_snapshotRootOwner) return;
++  let scope: Owner | null = _snapshotRootOwner;
++  let roots = registeredSnapshotScopes.get(scope);
++  const existing = roots?.get(root);
++  if (existing) return existing;
++  if (!roots) registeredSnapshotScopes.set(scope, (roots = new Map()));
++  markSnapshotScope(root);
++  openLiveScope(root);
++  const unregister = () => {
++    if (scope === null) return;
++    const registered = registeredSnapshotScopes.get(scope);
++    registered?.delete(root);
++    if (registered?.size === 0) registeredSnapshotScopes.delete(scope);
++    // Cleanup outlives this claim; do not retain its native owner afterwards.
++    scope = null;
++    runWithOwner(null, () => {
++      releaseSnapshotScope(root);
++      releaseLiveScope(root);
++    });
++  };
++  roots.set(root, unregister);
++  runWithOwner(root, () => onCleanup(unregister));
++  return unregister;
++}
++
++function releaseRegisteredSnapshotScopes(scope: Owner): void {
++  const roots = registeredSnapshotScopes.get(scope);
++  if (!roots) return;
++  registeredSnapshotScopes.delete(scope);
++  for (const unregister of roots.values()) unregister();
++  roots.clear();
++}
++
+ // Whether a hydration pass is still claiming server-rendered DOM. Reached by
+ // the refresh runtime as `sharedConfig.isHydrationInProgress` (#2919) —
+ // deliberately NOT a named export so app code isn't invited to branch on
+@@ -685,6 +746,8 @@ export function readHydratedValue(initP: any, refresh: () => void, options?: any
+         // promise itself, so observe its rejection here or the deserialized
+         // record surfaces as an unhandled rejection (#2997).
+         initP.then?.(undefined, noop);
++        // Karst: the server's error, which the caught-error hook is told is `held`.
++        markServerError(initP.v);
+         throw initP.v;
+       }
+       if (initP.s === 1)
+@@ -695,7 +758,14 @@ export function readHydratedValue(initP: any, refresh: () => void, options?: any
+     // Still in flight (or a loading window's): the runtime lands it, in a
+     // served pass for the node it lands.
+     if (typeof initP.then === "function")
+-      return { then: (a: any, b: any) => initP.then(servedPass(a), servedPass(b)) };
++      return {
++        then: (a: any, b: any) =>
++          initP.then(
++            servedPass(a),
++            // Karst: a later rejection is the server's error too (`markServerError`).
++            servedPass((e: any) => (markServerError(e), b(e)))
++          )
++      };
+   }
+   return initP;
+ }
+@@ -1403,9 +1473,13 @@ function hydratedCreateSignal(fn?: any, second?: any) {
+ 
+ function hydratedCreateErrorBoundary<T, U>(
+   fn: () => T,
+-  fallback: (error: () => unknown, reset: () => void) => U
++  fallback: (error: () => unknown, reset: () => void) => U,
++  options?: {
++    readonly transparent?: boolean;
++    readonly passThrough?: (error: unknown) => boolean;
++  },
+ ): Accessor<T | U> {
+-  if (sharedConfig.hydrating && !noHydrationId()) {
++  if (sharedConfig.hydrating && !options?.transparent && !noHydrationId()) {
+     markTopLevelSnapshotScope();
+     const expectedId = peekNextChildId(getOwner()!);
+     let err: unknown;
+@@ -1419,6 +1493,8 @@ function hydratedCreateErrorBoundary<T, U>(
+     if (sharedConfig.has!(expectedId) && (err = sharedConfig.load!(expectedId)) !== undefined) {
+       // The content's owner, until a fallback is built.
+       let o: any;
++      // Karst: the fallback on screen is the server's error, held below. See `retryHydratedErrors`.
++      let held = false;
+       const read = coreErrorBoundary(
+         // While hydrating, a claim window over no owner (`~clock`): nothing
+         // under it claims. (`hydrateWindow` with no id or scope — 0, the
+@@ -1438,21 +1514,49 @@ function hydratedCreateErrorBoundary<T, U>(
+                 ((o = getOwner()), (o._parent._nc = 1), ~clock as any)
+               )
+             : fn(),
+-        (e, reset) => ((o = 0), fallback(e, reset))
++        (e, reset) => {
++          o = 0;
++          // A fallback re-run cleans up its registration, so every run registers while it holds.
++          if (held) {
++            const retry = () => {
++              held = false;
++              reset();
++            };
++            hydratedErrorResets.add(retry);
++            onCleanup(() => hydratedErrorResets.delete(retry));
++          }
++          return fallback(e, reset);
++        },
++        options
+       );
+       // No fallback yet: the content ran clean. Hold the server's fallback
+       // behind a render effect throwing its error once — until reset()
+-      // re-runs it, or the content re-runs and disposes it.
++      // re-runs it, or the content re-runs and disposes it. Karst: the
++      // effect is marked `_serverHold`, so the caught-error hook is told
++      // the client did not throw it.
+       if (o)
+         runWithOwner(o, () =>
+           coreRenderEffect(() => {
+-            if (o) throw ((o = 0), err);
++            if (o) throw ((o = 0), (held = true), ((getOwner() as any)._serverHold = true), err);
+           }, noop)
+         );
+       return read;
+     }
+   }
+-  return coreErrorBoundary(fn, fallback);
++  return coreErrorBoundary(fn, fallback, options);
++}
++
++const hydratedErrorResets = new Set<() => void>();
++
++/**
++ * Karst: a boundary whose content ran clean here keeps the server's fallback behind a held error,
++ * and no node a landed patch re-runs reaches that hold. This releases each such hold once. From then
++ * on it is ordinary client content: if it throws, the fallback stays and a later landing heals it.
++ */
++export function retryHydratedErrors(): void {
++  const resets = [...hydratedErrorResets];
++  hydratedErrorResets.clear();
++  for (const reset of resets) reset();
+ }
+ 
+ // --- Hydration-aware root ---
+@@ -1613,6 +1717,7 @@ export function enableHydration() {
+   sharedConfig.isHydrationInProgress = isHydrationInProgress;
+   sharedConfig.onHydrationEnd = onHydrationEnd;
+   sharedConfig.isClaiming = isClaiming;
++  sharedConfig.registerSnapshotScope = registerSnapshotScope;
+   // What an integration that owns server markup wholesale needs of this
+   // module — the hold, the claim window, fragment ownership, the ledger's
+   // published answer — installs from `enableServerComponentHydration()`,
+@@ -1626,6 +1731,13 @@ export function enableHydration() {
+   const hy = (globalThis as any)._$HY;
+   if (hy && !hy.f) {
+     hy.f = fragmentPolicy;
++    // Karst fork (S3B R10/R12): the host settles still-pending fragments through the published
++    // ledger (`hold`, `reject`) on every hydrating page, with or without server components;
++    // `enableServerComponentHydration()` keeps the same object.
++    hy.fr = Object.assign(
++      hy.fr || { pending: anyFragmentPending, subscribe: subscribeFragments },
++      { hold: holdFragment, reject: rejectFragment }
++    );
+     // Every $dfr announces its swap through `_$HY.fe`; fanning it out here
+     // gives ledger subscribers one channel for "content just landed".
+     const prevFe = hy.fe;
+@@ -1657,6 +1769,7 @@ export function enableHydration() {
+       } else if (was && !v) {
+         if (_snapshotRootOwner) {
+           releaseSnapshotScope(_snapshotRootOwner);
++          releaseRegisteredSnapshotScopes(_snapshotRootOwner);
+           // the root pass is over: its live nodes take over now, whatever
+           // boundaries are still pending (D8)
+           releaseLiveScope(_snapshotRootOwner);
+@@ -1868,7 +1981,11 @@ export let createSignal: {
+ export const createErrorBoundary = ((...args: any[]) =>
+   (_createErrorBoundary || coreErrorBoundary)(...args)) as <T, U>(
+   fn: () => T,
+-  fallback: (error: Accessor<unknown>, reset: () => void) => U
++  fallback: (error: Accessor<unknown>, reset: () => void) => U,
++  options?: {
++    readonly transparent?: boolean;
++    readonly passThrough?: (error: unknown) => boolean;
++  },
+ ) => Accessor<T | U>;
+ 
+ /**
+@@ -2314,6 +2431,19 @@ function createBoundaryTrigger(): () => void {
+   return set;
+ }
+ 
++// Karst fork (S3B): a boundary resumed fresh never reads the serialized records under it. One
++// still pending at hydrate time that later rejects (a server-failed streamed section) has no other
++// consumer, so it surfaces as an unhandled rejection; `readHydratedValue` covers only records
++// already settled when read (#2997). Observing them changes no consumer's outcome.
++function observeAbandonedRecords(id: string) {
++  const records = (globalThis as any)._$HY?.r;
++  if (!records) return;
++  for (const key of Object.keys(records)) {
++    const record = records[key];
++    if (key.startsWith(id) && record && typeof record.then === "function") record.then(undefined, () => {});
++  }
++}
++
+ /**
+  * The claim window: `fn` runs claiming server-rendered DOM under `o`.
+  *
+@@ -2384,6 +2514,7 @@ function hydrateWindow<T>(
+     if (own) {
+       _snapshotRootOwner = null;
+       releaseSnapshotScope(own);
++      releaseRegisteredSnapshotScopes(own);
+       // this claim's hydration is over: its live nodes take over now,
+       // without waiting for the rest of the page (D8)
+       releaseLiveScope(own);
+@@ -2403,6 +2534,7 @@ function resumeBoundaryHydration(
+   const scope = sharedConfig.boundaryScopes?.get(id);
+   // Disposal already released this boundary's pending count (#2917).
+   if (!release()) return;
++  if (!shouldHydrate) observeAbandonedRecords(id);
+   if (isDisposed(o)) {
+     checkHydrationComplete();
+     return;
+@@ -2556,6 +2688,83 @@ const _fragments = new Map<string, { claimed?: boolean; held?: boolean }>();
+ const _truncated = new Set<string>();
+ const _revealSubs = new Set<(id: string, parent?: ParentNode) => void>();
+ const _truncationRejectors = new Map<string, (err: Error) => void>();
++// Karst fork (S3B R10): streamed boundaries settled as HELD, and the pending-count release of
++// each boundary still waiting on its `<id>_fr` declaration.
++const _held = new Set<string>();
++const _fragmentHolders = new Map<string, () => void>();
++
++/**
++ * Karst fork (S3B R10, plan §7/§7.1): settle a still-pending fragment declaration as HELD. Its
++ * boundary keeps the surface it shows (the fallback) and never renders its content, now or on a
++ * later re-run, yet releases its hydration pending count, so global hydration can end (live
++ * takeover, clientOnly mounts). The truncation sweep and the dangling-ref sweep skip it (`.s` is
++ * set). Returns false for an absent or already settled declaration.
++ */
++function holdFragment(id: string): boolean {
++  const hy = (globalThis as any)._$HY;
++  const ref = hy && hy.r ? hy.r[id + "_fr"] : undefined;
++  if (!ref || typeof ref !== "object" || ref.s) return false;
++  _held.add(id);
++  _truncated.add(id);
++  ref.s = 3;
++  _truncationRejectors.delete(id);
++  const f = _fragments.get(id);
++  if (f) f.claimed = false;
++  const release = _fragmentHolders.get(id);
++  _fragmentHolders.delete(id);
++  if (release) release();
++  return true;
++}
++
++/**
++ * Karst fork (S3B R12): settle a still-pending fragment declaration REJECTED exactly as a
++ * server-failed fragment is: seroval's failure helper on the declaration's resolver (reject, then
++ * stamp `s = 2` / `v`) with the server's redacted "Internal Server Error". Its boundary takes the
++ * ordinary failed-fragment path (R1): a fresh client render at the boundary. For a deadline
++ * witness, whose pending sections the server abandoned. The first decision wins: a held,
++ * rejected or settled declaration is refused, and both truncation sweeps skip this one (`.s`).
++ * Returns false for an absent or already settled declaration.
++ */
++function rejectFragment(id: string): boolean {
++  const hy = (globalThis as any)._$HY;
++  const ref = hy && hy.r ? hy.r[id + "_fr"] : undefined;
++  if (!ref || typeof ref !== "object" || ref.s) return false;
++  const err = new Error("Internal Server Error");
++  _truncated.add(id);
++  const waiting = _truncationRejectors.get(id);
++  _truncationRejectors.delete(id);
++  const resolver = fragmentResolver(ref);
++  // A declaration outside seroval's scope has no resolver: its waiting boundary is released
++  // through the same abort race a truncation uses.
++  if (resolver) resolver.f(err);
++  else if (waiting) waiting(err);
++  ref.s = 2;
++  ref.v = err;
++  // Nothing else observes the declaration once its boundary took the rejected path.
++  if (typeof ref.then === "function") ref.then(undefined, () => {});
++  return true;
++}
++
++/** The seroval resolver (`{p, s, f}` in the cross-reference scope `self.$R`) of a pending ref. */
++function fragmentResolver(ref: unknown): { f: (err: Error) => void } | undefined {
++  const R = (globalThis as any).$R;
++  if (!R || typeof R !== "object") return undefined;
++  const match = (entry: any) =>
++    entry && typeof entry === "object" && entry.p === ref && typeof entry.f === "function" ? entry : undefined;
++  for (const key in R) {
++    const value = R[key];
++    if (Array.isArray(value)) {
++      for (const entry of value) {
++        const found = match(entry);
++        if (found) return found;
++      }
++    } else {
++      const found = match(value);
++      if (found) return found;
++    }
++  }
++  return undefined;
++}
+ 
+ function fragmentState(id: string) {
+   let f = _fragments.get(id);
+@@ -2849,7 +3058,8 @@ function waitAndResume(
+   resume: (shouldHydrate?: boolean | 0) => void,
+   assetPromise?: Promise<void>,
+   hydrateRejected: boolean | 0 = true,
+-  abort?: Promise<never>
++  abort?: Promise<never>,
++  refuse?: (err: unknown) => boolean
+ ) {
+   // Settle data and assets independently: an asset error must not be written
+   // into the data ref's rejected state, and a data rejection must still keep
+@@ -2875,18 +3085,23 @@ function waitAndResume(
+     data.then(shouldHydrate => resume(shouldHydrate));
+     return;
+   }
++  let assetError: unknown;
+   const assets = assetPromise.then(
+     () => true,
+     (err: any) => {
+-      reportAssetFailure(err);
++      assetError = err;
+       return false;
+     }
+   );
+-  Promise.all([data, assets]).then(([dataHydrate, assetsOk]) =>
++  Promise.all([data, assets]).then(([dataHydrate, assetsOk]) => {
++    if (assetsOk) return resume(dataHydrate);
++    // Karst fork: a boundary that would have claimed server DOM refuses under the host hook.
++    if (dataHydrate && refuse?.(assetError)) return;
+     // Without its preloaded module the boundary can't claim server DOM —
+     // render fresh so lazy's own import() retries through normal channels.
+-    resume(assetsOk ? dataHydrate : false)
+-  );
++    reportAssetFailure(assetError);
++    resume(false);
++  });
+ }
+ 
+ // A rejected module preload means the boundary's code can't hydrate the
+@@ -2897,15 +3112,55 @@ function reportAssetFailure(err: any) {
+   console.error("Hydration module preload failed; rendering boundary content on the client:", err);
+ }
+ 
++// Karst fork (stable-library SSR): a boundary that would claim server DOM cannot without its
++// preloaded module. Under the host's `refuseBoundaryAssets` hook it keeps that DOM: it releases its
++// pending count without resuming (no fresh client render) and hands the failure to the host, which
++// refuses the hydration. False without the hook: upstream's fresh render follows.
++function refuseBoundaryAssets(id: string, err: unknown, release: () => boolean): boolean {
++  const refuse = sharedConfig.refuseBoundaryAssets;
++  if (!refuse) return false;
++  // Disposal already released this boundary and cancelled its claim.
++  if (release()) {
++    observeAbandonedRecords(id);
++    refuse(id, err);
++    checkHydrationComplete();
++  }
++  return true;
++}
++
++// A fragment can be the first to carry the boundary's module map (its content rendered after the
++// shell flushed): load what it brought before claiming the revealed content. Resuming first renders
++// nothing while the module loads, and that empty render clears the parent (#4087). Karst fork
++// (stable-library SSR): a failed preload goes through the host's refusal hook.
++function resumeAfterFragmentAssets(
++  id: string,
++  resume: (shouldHydrate?: boolean | 0) => void,
++  resumeFresh: () => void,
++  release: () => boolean
++): void {
++  const assets = boundaryAssets(id);
++  if (!assets) return resume(true);
++  assets.then(
++    () => resume(true),
++    err => {
++      if (refuseBoundaryAssets(id, err, release)) return;
++      reportAssetFailure(err);
++      resumeFresh();
++    }
++  );
++}
++
+ function scheduleResumeAfterAssets(
+   id: string,
+   resume: (shouldHydrate?: boolean | 0) => void,
+-  assetPromise?: Promise<void>
++  assetPromise: Promise<void> | undefined,
++  release: () => boolean
+ ): boolean {
+   sharedConfig.gather?.(id);
+   const doResume = () => queueMicrotask(resume);
+   if (assetPromise) {
+     assetPromise.then(doResume, err => {
++      if (refuseBoundaryAssets(id, err, release)) return;
+       reportAssetFailure(err);
+       queueMicrotask(() => resume(false));
+     });
+@@ -2956,6 +3211,8 @@ function hydratedCreateLoadingBoundary<T, U>(
+   return coreMemo(() => {
+     const o = getOwner()!;
+     const id = o.id!;
++    // Karst fork (S3B R10): a held boundary shows its fallback for good.
++    if (_held.has(id)) return fallback();
+ 
+     const assetPromise = sharedConfig.hydrating ? boundaryAssets(id) : undefined;
+ 
+@@ -2977,8 +3234,8 @@ function hydratedCreateLoadingBoundary<T, U>(
+       ) {
+         if (assetPromise) {
+           settledSerializationResumeQueued = true;
+-          const [, resume] = initBoundaryResume(o, id);
+-          scheduleResumeAfterAssets(id, resume, assetPromise);
++          const [, resume, release] = initBoundaryResume(o, id);
++          scheduleResumeAfterAssets(id, resume, assetPromise, release);
+           return undefined;
+         }
+         // Already settled: the server rendered content and it is in the DOM.
+@@ -2990,7 +3247,9 @@ function hydratedCreateLoadingBoundary<T, U>(
+       if (p) {
+         const [, resume, release] = initBoundaryResume(o, id);
+         if (p !== "$$f") {
+-          waitAndResume(p, resume, assetPromise);
++          waitAndResume(p, resume, assetPromise, true, undefined, err =>
++            refuseBoundaryAssets(id, err, release)
++          );
+         } else {
+           // One boundary from the start (#4286): its content waits on `open`
+           // and its fallback hydrates the served one (built at the boundary's
+@@ -3058,7 +3317,7 @@ function hydratedCreateLoadingBoundary<T, U>(
+       }
+ 
+       settledSerializationResumeQueued = true;
+-      const [, resume] = initBoundaryResume(o, id);
++      const [, resume, releaseBoundary] = initBoundaryResume(o, id);
+       // Observe: the clock for a recovery record, read only when someone
+       // will hear it (a listener on "recovery"). Prod: a dead constant.
+       const registeredAt =
+@@ -3093,7 +3352,7 @@ function hydratedCreateLoadingBoundary<T, U>(
+           );
+           return undefined;
+         }
+-        scheduleResumeAfterAssets(id, resume, assetPromise);
++        scheduleResumeAfterAssets(id, resume, assetPromise, releaseBoundary);
+         return undefined;
+       }
+ 
+@@ -3105,49 +3364,50 @@ function hydratedCreateLoadingBoundary<T, U>(
+       // for this resume to claim instead of holding it; if the swap already
+       // arrived and was held awaiting a claimant, replay it now.
+       claimFragment(id);
++      // Karst fork (S3B R10): `hold(id)` releases this wait without resuming it.
++      _fragmentHolders.set(id, () => {
++        if (releaseBoundary()) checkHydrationComplete();
++      });
+       const hy = (globalThis as any)._$HY;
+       // Revealed ahead of its `_fr` settlement (two scripts on the wire; an
+       // async entry can run between them, #4074): the fallback is gone and
+       // the content is in the DOM, so render nothing until the resume
+       // adopts it.
+       const revealed = hy.v?.[id];
++      // Rendered fresh. A rejected fragment swapped in over the claimed
++      // fallback left its nodes — the server's outcome for the failure, which
++      // `$dfr` lists in the reveal record (#4287) — beside the range the fresh
++      // render takes: clear them first.
++      const resumeFresh = (shouldHydrate?: boolean | 0) => (
++        revealed || hy.v?.[id]?.forEach?.((n: ChildNode) => n.remove()),
++        IS_OBSERVE
++          ? recover(id, registeredAt, () => resume(shouldHydrate))
++          : resume(shouldHydrate)
++      );
+       waitAndResume(
+         fr,
+         shouldHydrate =>
+           shouldHydrate
+-            ? whenRevealed(id, () => {
+-                // A fragment can be the first to carry the boundary's
+-                // module map (its content rendered after the shell
+-                // flushed): load what it brought before claiming the
+-                // revealed content. Resuming first renders nothing while
+-                // the module loads, and that empty render clears the
+-                // parent (#4087).
+-                const assets = boundaryAssets(id);
+-                assets ? waitAndResume(true, resume, assets) : resume(true);
+-              })
+-            : // Rendered fresh. A rejected fragment swapped in over the
+-              // claimed fallback left its nodes — the server's outcome for
+-              // the failure, which `$dfr` lists in the reveal record
+-              // (#4287) — beside the range the fresh render takes: clear
+-              // them first.
+-              (revealed || hy.v?.[id]?.forEach?.((n: ChildNode) => n.remove()),
+-              IS_OBSERVE
+-                ? recover(id, registeredAt, () => resume(shouldHydrate))
+-                : resume(shouldHydrate)),
++            ? whenRevealed(id, () =>
++                resumeAfterFragmentAssets(id, resume, () => resumeFresh(false), releaseBoundary)
++              )
++            : resumeFresh(shouldHydrate),
+         assetPromise,
+         // A rejection (the server's, or the stream cut short) resumes with 0:
+         // the fresh render adopts what the server sent (resumeBoundaryHydration).
+         0,
+-        fragmentAbort(id)
++        fragmentAbort(id),
++        err => refuseBoundaryAssets(id, err, releaseBoundary)
+       );
+       return revealed ? undefined : fallback();
+     }
+ 
+     if (assetPromise && !sharedConfig.has!(id)) {
+-      const [, resume] = initBoundaryResume(o, id);
++      const [, resume, release] = initBoundaryResume(o, id);
+       assetPromise.then(
+         () => resume(),
+         err => {
++          if (refuseBoundaryAssets(id, err, release)) return;
+           reportAssetFailure(err);
+           resume(false);
+         }
+diff --git a/solid/src/index.ts b/solid/src/index.ts
+index 0ae19e2..ef1782e 100644
+--- a/solid/src/index.ts
++++ b/solid/src/index.ts
+@@ -35,6 +35,10 @@ export {
+   runWithOwner,
+   enableExternalSource,
+   enforceLoadingBoundary,
++  setUnhandledErrorHandler,
++  createSlotNode,
++  swapSlotBody,
++  slotAccessor,
+   snapshot,
+   untrack,
+   configureClientErrors
+@@ -79,6 +83,9 @@ export type {
+   SignalOptions,
+   SourceAccessor,
+   Setter,
++  SlotNode,
++  UnhandledErrorHandler,
++  UnhandledErrorDecision,
+   Store,
+   Truthy,
+   UntilOptions,
+@@ -141,7 +148,7 @@ export { sharedConfig } from "./client/hydration.js";
+ // client, through `solid-js/internal`), so a page without one carries none
+ // of it. Runtime export so that entry shares this module's state.
+ /** @internal */
+-export { enableServerComponentHydration } from "./client/hydration.js";
++export { enableServerComponentHydration, retryHydratedErrors } from "./client/hydration.js";
+ // The container-trace materializer's seams (`solid-js/internal/container-trace`,
+ // a separate dist entry so the store engine it builds on stays in a lazy
+ // chunk): the projection patch protocol, and the hydration helpers the store
+@@ -198,6 +205,14 @@ export function creationStamp(): number {
+ }
+ /** @internal Boundary swaps and off-screen nodes (F-3): the head registry withdraws the tags of content behind a fallback (#4873). */
+ export { setSwapHook, isHidden, heldRead } from "@solidjs/signals";
++/** @internal Karst: a Portal behind a shown fallback takes its region off its mount. */
++export { behindShownFallback } from "@solidjs/signals";
++/** @internal Karst: roots detached from every owner, for an error fallback's effect withdraw. */
++export { setDetachedRootsHook } from "@solidjs/signals";
++/** @internal Karst: an error boundary collected an error, with the boundary and the node that threw. */
++export { setCaughtErrorHook } from "@solidjs/signals";
++/** @internal Karst: context reads and providing records, for a host that keeps a subtree across provider changes. */
++export { setContextHook, type ContextHook } from "@solidjs/signals";
+ /** @internal A callback run before every signal or store write lands (deferred hydration). */
+ export { setWriteHook } from "@solidjs/signals";
+ /** @internal Dependency edges: name plain signals so a write reports which one; dev read watch. */
+diff --git a/solid/src/internal.ts b/solid/src/internal.ts
+index 443a2f6..d7436c2 100644
+--- a/solid/src/internal.ts
++++ b/solid/src/internal.ts
+@@ -203,7 +203,11 @@ export const createOwner: (options?: {
+ /** The primitive behind `<Errored>`: `fn()`, or `fallback(error, reset)` once something under it throws. */
+ export const createErrorBoundary: <T, U>(
+   fn: () => T,
+-  fallback: (error: Accessor<unknown>, reset: () => void) => U
++  fallback: (error: Accessor<unknown>, reset: () => void) => U,
++  options?: {
++    readonly transparent?: boolean;
++    readonly passThrough?: (error: unknown) => boolean;
++  }
+ ) => Accessor<T | U> = core.createErrorBoundary;
+ 
+ /** The primitive behind `<Loading>`: `fallback()` while async reads under `fn` are pending, else `fn()`. */
+@@ -275,6 +279,11 @@ interface SharedConfig {
+   captureBoundaryScope?: (id: string) => void;
+   cleanupFragment?: (id: string) => void;
+   loadModuleAssets?: (mapping: Record<string, string>) => Promise<void> | undefined;
++  /**
++   * Client, Karst fork: installed by the host's hydration session. A boundary that would claim
++   * server DOM but whose module preload failed calls it instead of rendering fresh.
++   */
++  refuseBoundaryAssets?: (id: string, err: unknown) => void;
+   completed?: WeakSet<object> | null;
+   events?: any[] | null;
+   verifyHydration?: () => void;
+@@ -284,6 +293,8 @@ interface SharedConfig {
+   onHydrationEnd?: (callback: () => void) => void;
+   /** Client: whether a render under the current owner is part of the claim in progress — absent means "claiming". */
+   isClaiming?: () => boolean;
++  /** Client: joins a detached retained root to the current native claim's snapshot window. */
++  registerSnapshotScope?: (root: Owner) => (() => void) | undefined;
+ }
+ 
+ /**
+diff --git a/solid/src/server/hydration.ts b/solid/src/server/hydration.ts
+index 22590a1..c78e33a 100644
+--- a/solid/src/server/hydration.ts
++++ b/solid/src/server/hydration.ts
+@@ -41,6 +41,24 @@ import type { Element as SolidElement } from "../types.js";
+ export { sharedConfig, NoHydrateContext } from "./shared.js";
+ export type { HydrationContext, SSRTemplateObject } from "./shared.js";
+ 
++// Direct child boundaries discovered under a Loading pass's buffered context.
++// A retry can omit a previously registered child, or replace it at the same
++// hydration id. Reconcile before completing the enclosing fragment: native
++// done() then settles the orphan into its pending parent without emitting a
++// removed child's template. The context key keeps different renders separate.
++type LoadingFragment = {
++  children: Map<string, LoadingFragment>;
++  scopes: readonly object[];
++  pending(): boolean;
++  retainShellHolds(holds: (() => void)[]): void;
++  releaseShellHolds(): void;
++  retire(successor?: LoadingFragment): void;
++};
++const loadingChildren = new WeakMap<HydrationContext, {
++  fragments: Map<string, LoadingFragment>;
++  scopes: object[];
++}>();
++
+ /**
+  * Handles errors during SSR rendering.
+  * Returns the promise source for NotReadyError (for async handling),
+@@ -160,6 +178,8 @@ function ssrLoadingBoundary(
+   (o as any).id = contentId;
+ 
+   let done: ReturnType<HydrationContext["registerFragment"]> | undefined;
++  let settled = false;
++  let abandoned = false;
+   // This boundary's fragment as the boundaries rendered into it see it
+   // (`FragmentContainer`): open from registration until it settles, and
+   // the descendant `<Errored>` fallbacks to draw in place of their markup
+@@ -175,6 +195,11 @@ function ssrLoadingBoundary(
+     err: any;
+   }[] = [];
+   let discarded = false;
++  const closeAbandoned = () => {
++    abandoned = true;
++    container.open = false;
++    setFragmentContainer(o, null);
++  };
+   let handledRenderError: any;
+   let retryPromise: Promise<any> | undefined;
+ 
+@@ -342,6 +367,11 @@ function ssrLoadingBoundary(
+     );
+   };
+   let serializeBuffer: [string, any, boolean?, boolean?][] = [];
++  let shellHolds: (() => void)[] = [];
++  const releaseShellHolds = () => {
++    for (const release of shellHolds) release();
++    shellHolds = [];
++  };
+   // Once this boundary has flushed, it never buffers again (resets only happen
+   // during retry discovery, before the first flush). A chained async source can
+   // resolve *after* the boundary commits — e.g. `b` depends on `a`, so `b`
+@@ -350,6 +380,74 @@ function ssrLoadingBoundary(
+   // in a buffer that will never flush again (which would orphan the fragment).
+   let flushed = false;
+   const bufferedCtx = Object.create(ctx) as typeof ctx;
++  const children = new Map<string, LoadingFragment>();
++  const scopes: object[] = [];
++  const parentFragments = loadingChildren.get(ctx);
++  let fragment: LoadingFragment | undefined;
++  const releaseSubtreeShellHolds = () => {
++    releaseShellHolds();
++    for (const child of children.values()) child.releaseShellHolds();
++  };
++  const trackScope = <T>(scope: object, run: () => T, resumed = false): T => {
++    const previous = new Map<string, LoadingFragment>();
++    for (const [childId, child] of children) {
++      if (child.scopes.includes(scope)) {
++        previous.set(childId, child);
++        children.delete(childId);
++      }
++    }
++    scopes.push(scope);
++    let completed = false;
++    try {
++      const result = run();
++      completed = true;
++      return result;
++    } finally {
++      scopes.pop();
++      for (const [childId, child] of previous) {
++        if (completed && !resumed) child.retire(children.get(childId));
++        else if (!children.has(childId)) children.set(childId, child);
++      }
++    }
++  };
++  if (ctx.async) {
++    loadingChildren.set(bufferedCtx, { fragments: children, scopes });
++    bufferedCtx._loadingScope = trackScope;
++    fragment = {
++      children,
++      scopes: [...(parentFragments?.scopes ?? [])],
++      pending: () => done !== undefined && !settled,
++      retainShellHolds: (holds) => { shellHolds.push(...holds); },
++      releaseShellHolds: releaseSubtreeShellHolds,
++      retire(successor) {
++        if (successor === fragment) return;
++        for (const [childId, child] of children) child.retire(successor?.children.get(childId));
++        if (successor?.pending()) {
++          successor.retainShellHolds(shellHolds);
++          shellHolds = [];
++        } else releaseShellHolds();
++        if (!abandoned) disposeOwner(o);
++        closeAbandoned();
++        if (done !== undefined && !settled && !successor?.pending()) {
++          done!("");
++          revealGroup?.onResolved(id);
++        }
++      }
++    };
++    parentFragments?.fragments.set(id, fragment);
++    // The creation owner can disappear before this boundary registers, or
++    // while a retry still waits. Whole-render disposal releases descendant
++    // shell holds at once (the retry loop's `abandon` follows when it wakes);
++    // a live parent reconciles after registering any same-id successor, which
++    // may adopt the serialized slot.
++    if (parent)
++      runWithOwner(parent, () =>
++        onCleanup(() => {
++          closeAbandoned();
++          if (!parentFragments) releaseSubtreeShellHolds();
++        })
++      );
++  }
+   bufferedCtx.serialize = (
+     id: string,
+     value: any,
+@@ -357,7 +455,18 @@ function ssrLoadingBoundary(
+     errorRecord?: boolean
+   ) => {
+     if (flushed) ctx.serialize(id, value, deferStream, errorRecord);
+-    else serializeBuffer.push([id, value, deferStream, errorRecord]);
++    else {
++      serializeBuffer.push([id, value, deferStream, errorRecord]);
++      // Keep deferStream's pre-shell hold while state stays private until the
++      // fragment commits. A retired fragment releases only its hold; the actual
++      // serialized channel and the source's value/error remain unchanged.
++      if (ctx.async && deferStream && value && typeof value.then === "function") {
++        ctx.block(new Promise<void>((release) => {
++          shellHolds.push(release);
++          Promise.resolve(value).then(() => release(), () => release());
++        }));
++      }
++    }
+   };
+   // Asset attribution (`_currentBoundaryId`) is NOT set here. The property is
+   // an accessor inherited from the root context over a single shared tracking
+@@ -374,15 +483,21 @@ function ssrLoadingBoundary(
+     flushed = true;
+   }
+ 
++  // Karst fork: the commit runs under the boundary's owner. The async resume
++  // loop calls it with no owner on the stack, and the renderer's `serialize`
++  // reads `sharedConfig.context`, which a host may scope by owner (the
++  // Karst SSR render adapter).
+   function commitBoundaryState() {
+-    flushSerializeBuffer();
+-    const modules = ctx.getBoundaryModules?.(id);
+-    // Serialize a snapshot, never the live map: it keeps mutating after this
+-    // first write (nested lazy modules register post-flush), and the streaming
+-    // serializer dedupes repeated object references — re-serializing the same
+-    // mutated object emits a back-reference to the stale first snapshot,
+-    // dropping the later entries and halting lazy hydration on the client.
+-    if (modules) ctx.serialize(id + "_assets", { ...modules });
++    runWithOwner(o, () => {
++      flushSerializeBuffer();
++      const modules = ctx.getBoundaryModules?.(id);
++      // Serialize a snapshot, never the live map: it keeps mutating after this
++      // first write (nested lazy modules register post-flush), and the streaming
++      // serializer dedupes repeated object references — re-serializing the same
++      // mutated object emits a back-reference to the stale first snapshot,
++      // dropping the later entries and halting lazy hydration on the client.
++      if (modules) ctx.serialize(id + "_assets", { ...modules });
++    });
+   }
+ 
+   // What the fragment carries for a failure once it is registered (its
+@@ -663,18 +778,27 @@ function ssrLoadingBoundary(
+   }
+ 
+   function runDiscovery(): SSRTemplateObject | undefined {
++    const previousChildren = new Map(children);
++    children.clear();
+     disposeOwner(o, false);
+     serializeBuffer = serializeBuffer.filter(entry => hasAsyncSlot(bufferedCtx, entry[0]));
+     regions = [];
+     retryPromise = undefined;
+     resolveCount = 0;
+     passes++;
+-    return runLoadingPhase(() => {
++    const result = runLoadingPhase(() => {
+       try {
+         // The boundary is an insertion root: its content never passes a
+         // compiled `escape` hole, so escape here — same as the fallback path.
+-        const value = fn();
+-        return resolveIn(() => ctx.resolve(ctx.escape(value)));
++        const value: unknown = ctx.escape(fn());
++        const tracked = typeof value === "function"
++          ? Object.assign(() => trackScope(value, () => {
++              let output = value();
++              while (typeof output === "function") output = output();
++              return output;
++            }), value)
++          : value;
++        return resolveIn(() => ctx.resolve(tracked));
+       } catch (err) {
+         if (err instanceof NotReadyError) {
+           retryPromise = (err as any).source as Promise<any>;
+@@ -700,6 +824,11 @@ function ssrLoadingBoundary(
+         return undefined;
+       }
+     }) as any;
++    for (const [childId, child] of previousChildren) {
++      if (!retryPromise) child.retire(children.get(childId));
++      else if (!children.has(childId)) children.set(childId, child);
++    }
++    return result;
+   }
+ 
+   // Boundary output accessors are live-hole opt-outs (`$lhSkip`): the
+@@ -707,7 +836,15 @@ function ssrLoadingBoundary(
+   // live binding over its output would at best sweep a constant forever and
+   // at worst wrap the placeholder in markers that outlive the swap. Same
+   // tag, same reason as slot getters — a position some other machinery owns.
+-  const skipLive = (f: () => unknown) => Object.assign(f, { $lhSkip: true });
++  const skipLive = (f: () => unknown) => Object.assign(() => {
++    // A hole can reuse an existing boundary accessor instead of constructing a
++    // same-id successor. Reading that exact instance visits it in this pass.
++    if (fragment && !abandoned && parentFragments) {
++      fragment.scopes = [...parentFragments.scopes];
++      parentFragments.fragments.set(id, fragment);
++    }
++    return f();
++  }, { $lhSkip: true });
+ 
+   // A client hole (bare `ssrSource: "client"`) is FINAL: the server can never
+   // fill it, so the moment one participates in this boundary's pending set the
+@@ -778,27 +915,29 @@ function ssrLoadingBoundary(
+   if (ctx.async) {
+     const regOpts = revealGroup ? { revealGroup: revealGroup.id } : undefined;
+     const settle = ctx.registerFragment(id, regOpts);
+-    done = (value, error, escaped) => ((container.open = false), settle(value, error, escaped));
++    done = (value, error, escaped) => {
++      settled = true;
++      container.open = false;
++      releaseShellHolds();
++      return settle(value, error, escaped);
++    };
+     container.open = true;
+     setFragmentContainer(o, container);
+     let owners = fragmentOwners.get(ctx.registerFragment);
+     if (!owners) fragmentOwners.set(ctx.registerFragment, (owners = {}));
+     owners[id] = done;
+-    // Armed on the creation owner: `o` is reset on every discovery pass.
+-    // Once the creating pass is disposed this instance stops retrying; with
+-    // no successor at its id it releases the entry (its placeholder left the
+-    // document with the pass), so the response can end. A successor
+-    // registered in the same re-run owns the entry and its reveal slot.
+-    let disposed = false;
++    // Disposal of the creating pass (`abandoned`, armed above on the creation
++    // owner) stops this instance's retries. With no successor at its id it
++    // releases the entry (its placeholder left the document with the pass),
++    // so the response can end. A successor registered in the same re-run owns
++    // the entry and its reveal slot. Karst fork (#969): an enclosing
++    // Loading's retirement already settled this fragment and released its
++    // reveal slot, or handed both to a pending successor.
+     let superseded = false;
+-    onCleanup(() => {
+-      disposed = true;
+-      container.open = false;
+-      setFragmentContainer(o, null);
+-    });
+     const abandon = () => {
+       if (owners![id] !== done) return (superseded = true);
+       delete owners![id];
++      if (settled) return (superseded = true);
+       done!();
+     };
+     // A final hole surfacing only now: an earlier real async read masked it
+@@ -850,29 +989,28 @@ function ssrLoadingBoundary(
+           checkBudget();
+           if (IS_DEV) waits!.start([retryPromise]);
+           await retryPromise.catch(() => {});
+-          if (disposed) return abandon();
++          if (abandoned) return abandon();
+           if (discarded) return;
+           if (IS_DEV) waits!.landed();
+           ret = runDiscovery();
+         }
+-        commitBoundaryState();
+         while (ret && ret.p && ret.p.length) {
+           const pending = ret as { t: string[]; h: Function[]; p: Promise<any>[] };
+           if (hasFinalHole()) return clientHandoff();
+           checkBudget();
+           if (IS_DEV) waits!.start(pending.p);
+           await Promise.all(pending.p).catch(() => {});
+-          if (disposed) return abandon();
++          if (abandoned) return abandon();
+           if (discarded) return;
+           if (IS_DEV) waits!.landed();
+           passes++;
+           ret = runLoadingPhase(() => resolveIn(() => ctx.ssr(pending.t, ...pending.h))) as any;
+         }
+-        flushSerializeBuffer();
++        commitBoundaryState();
+         let value = ret && Array.isArray(ret.t) ? ret.t[0] : ((ret && ret.t) as any);
+         if (regions.length) {
+           value = await drawRegions(value);
+-          if (disposed) return abandon();
++          if (abandoned) return abandon();
+           if (discarded) return;
+         }
+         const streamed = done!(value);
+diff --git a/solid/src/server/index.ts b/solid/src/server/index.ts
+index 5dd2397..2e6bfbe 100644
+--- a/solid/src/server/index.ts
++++ b/solid/src/server/index.ts
+@@ -57,6 +57,12 @@ export {
+   configureClientErrors,
+   ROOT_ERROR_HOOK
+ } from "./signals.js";
++export {
++  setUnhandledErrorHandler,
++  createSlotNode,
++  swapSlotBody,
++  slotAccessor
++} from "@solidjs/signals";
+ /** @internal */
+ export { runRefCallback } from "./signals.js";
+ /** @internal */
+@@ -183,6 +189,20 @@ export function setSwapHook(_fn: () => void): void {}
+ export function isHidden(_node: object): boolean {
+   return false;
+ }
++/** @internal Karst: the server renders no Portal content. */
++export function behindShownFallback(_node: object): boolean {
++  return false;
++}
++/** @internal Karst: the server runs no effects to withdraw. */
++export function setDetachedRootsHook(_hook: (() => Iterable<object>) | null): void {}
++/** @internal Karst: the server keeps no subtree across provider changes. */
++export function setContextHook(_hook: object | null): void {}
++/** @internal Karst: the server's boundaries report through `reportServerError`. */
++export function setCaughtErrorHook(
++  _hook:
++    | ((boundary: object, error: unknown, thrower: object, held: boolean, reader: object) => void)
++    | null,
++): void {}
+ /** @internal Compiler output (#4872): the server holds nothing. */
+ export function heldRead(): number {
+   return 0;
+@@ -276,6 +296,8 @@ export const UNASKED: PromiseLike<never> = { then() {} } as any;
+ /** @internal */
+ export function enableServerComponentHydration(): void {}
+ /** @internal */
++export function retryHydratedErrors(): void {}
++/** @internal */
+ export function forwardIteratorReturn(it: any, value?: any): any {
+   return Promise.resolve(it.return ? it.return(value) : { done: true, value });
+ }
+diff --git a/solid/src/server/shared.ts b/solid/src/server/shared.ts
+index 4167ffb..c7d9883 100644
+--- a/solid/src/server/shared.ts
++++ b/solid/src/server/shared.ts
+@@ -161,6 +161,12 @@ export type HydrationContext = {
+    * boundary suspension instead of a flush-time warn-and-drop.
+    */
+   _loadingPhase?: boolean;
++  /**
++   * @internal Loading's per-hole fragment reconciliation; no scheduler or id allocation. A
++   * `resumed` evaluation continues a suspended accessor without re-running the hole, so the
++   * children it does not revisit stay live.
++   */
++  _loadingScope?: <T>(scope: object, run: () => T, resumed?: boolean) => T;
+   /** True only in renderToStream — enables async data serialization and streaming. */
+   async?: boolean;
+   /**
+diff --git a/solid/src/server/signals.ts b/solid/src/server/signals.ts
+index 8120f4d..935381a 100644
+--- a/solid/src/server/signals.ts
++++ b/solid/src/server/signals.ts
+@@ -729,21 +729,22 @@ export function ssrScope<T>(fn: () => T): () => unknown {
+   // inner effect.
+   let resume: (() => unknown) | undefined;
+   let resumeCount = 0;
+-  return () => {
++  const scoped = () => {
+     const prevId = parent.id;
+     const prevSlot = parent._scopeSlot;
+     const prevCount = parent._childCount;
++    const resumed = resume !== undefined;
+     parent.id = prefix;
+     parent._scopeSlot = slot;
+-    parent._childCount = resume ? resumeCount : 0;
+-    const prevSig = edgeHooks !== null ? edgeHooks.enter(fn, parent, resume !== undefined) : 0;
++    parent._childCount = resumed ? resumeCount : 0;
++    const prevSig = edgeHooks !== null ? edgeHooks.enter(fn, parent, resumed) : 0;
+     // The unwrap step in flight, so the one catch below can record the
+     // resume point: a single handler frame on the NotReady unwind (see
+     // `runWithOwner`) instead of an inner catch and an outer finally.
+     let next: (() => unknown) | undefined;
+     let count = 0;
+     let v: unknown;
+-    try {
++    const evaluate = () => {
+       v = resume || fn();
+       resume = undefined;
+       // Unwrap accessor chains in-scope: reading a memo / component thunk can
+@@ -756,6 +757,13 @@ export function ssrScope<T>(fn: () => T): () => unknown {
+         if (edgeHooks !== null) edgeHooks.mark(fn, parent);
+         v = next();
+       }
++      return v;
++    };
++    try {
++      // Karst fork (#969): an enclosing streamed Loading reconciles the
++      // child fragments this exact hole evaluation visits.
++      const track = sharedConfig.context?._loadingScope;
++      v = track ? track(scoped, evaluate, resumed) : evaluate();
+     } catch (err) {
+       parent.id = prevId;
+       parent._scopeSlot = prevSlot;
+@@ -774,6 +782,7 @@ export function ssrScope<T>(fn: () => T): () => unknown {
+     if (edgeHooks !== null) edgeHooks.leave(fn, parent, prevSig, 0);
+     return v;
+   };
++  return scoped;
+ }
+ 
+ // === Observer tracking (for async memo) ===
+@@ -3903,6 +3912,16 @@ export function runWithBoundaryErrorContext<T>(
+   context?: NonNullable<typeof sharedConfig.context>,
+   boundaryId?: string
+ ): T {
++  // Karst fork: the context swap and its restore run under `owner`, so a
++  // host that scopes `sharedConfig.context` by owner (the Karst SSR render
++  // adapter) reads and writes both sides in the
++  // boundary's render, also from a resume with no owner on the stack.
++  // The owner swap `runWithOwner` would do, inlined: one handler frame for
++  // the owner, the context and the boundary slot together (see
++  // `runWithOwner` on why a `finally` is one raise too many on the NotReady
++  // unwind), and no closure for the render.
++  const prevOwner = currentOwner;
++  currentOwner = owner as unknown as SSROwner;
+   const prevCtx = sharedConfig.context;
+   const prevBoundary = context?._currentBoundaryId;
+   const prevLoadingPhase = context?._loadingPhase;
+@@ -3922,19 +3941,12 @@ export function runWithBoundaryErrorContext<T>(
+       context._loadingPhase = true;
+     }
+   }
+-  // The owner swap `runWithOwner` would do, inlined: one handler frame for
+-  // the owner, the context and the boundary slot together (see
+-  // `runWithOwner` on why a `finally` is one raise too many on the NotReady
+-  // unwind), and no closure for the render.
+-  const prevOwner = currentOwner;
+-  currentOwner = owner as unknown as SSROwner;
+   const parentHandler = getContext(ErrorContext);
+   setContext(ErrorContext, (err, outcome) => onError(err, parentHandler, outcome));
+   let result: T;
+   try {
+     result = render();
+   } catch (error) {
+-    currentOwner = prevOwner;
+     if (context) {
+       if (boundaryId !== undefined) {
+         context._currentBoundaryId = prevBoundary;
+@@ -3942,10 +3954,10 @@ export function runWithBoundaryErrorContext<T>(
+       }
+       sharedConfig.context = prevCtx;
+     }
++    currentOwner = prevOwner;
+     stampThrower(error, owner);
+     throw error;
+   }
+-  currentOwner = prevOwner;
+   if (context) {
+     if (boundaryId !== undefined) {
+       context._currentBoundaryId = prevBoundary;
+@@ -3953,6 +3965,7 @@ export function runWithBoundaryErrorContext<T>(
+     }
+     sharedConfig.context = prevCtx;
+   }
++  currentOwner = prevOwner;
+   return result;
+ }
+ 
+@@ -4118,10 +4131,17 @@ export function reportServerError(
+   const event = site.event || currentRequestEvent();
+   const verdict = verdictOf(value, scope || event);
+   const heard = verdict.heard || (verdict.heard = {});
+-  if (site.kind === "request" ? Object.keys(heard).length : heard[site.kind]) {
++  // Karst fork: one error that fails several `<Loading>` boundaries is heard at each of them. A
++  // render's hook counts failed sections (`failedFragments`), which a shared read's error does not
++  // collapse into one.
++  const sight =
++    site.kind === "render" && site.boundary !== undefined
++      ? `render:${site.boundary}`
++      : site.kind;
++  if (site.kind === "request" ? Object.keys(heard).length : heard[sight]) {
+     return verdict.decided ? { mapped: true, value: verdict.wire } : { mapped: false };
+   }
+-  heard[site.kind] = true;
++  heard[sight] = true;
+   // A new kind's sight: the wire is a hook's earlier answer, when it gave one.
+   const answer = () => (verdict.mapped ? { mapped: true, value: verdict.wire } : { mapped: false });
+   const target = hook ?? ambientServerErrorHook();
+@@ -4230,9 +4250,17 @@ function record(
+   return wire;
+ }
+ 
++/**
++ * Karst fork: with `passEscalations`, the boundary meets only errors of its
++ * own pull. An escalated failure (`ESCALATE`) or an outcome question is the
++ * boundary above's, as if this one were absent, so a `<Loading>` failing
++ * before the shell ends as it would without it. The generated Helm root's
++ * server boundary sets it.
++ */
+ export function createErrorBoundary<T, U>(
+   fn: () => T,
+-  fallback: (error: Accessor<unknown>, reset: () => void) => U
++  fallback: (error: Accessor<unknown>, reset: () => void) => U,
++  options?: { readonly passEscalations?: boolean }
+ ): Accessor<T | U> {
+   const ctx = sharedConfig.context;
+   const parent = getOwner();
+@@ -4695,6 +4723,8 @@ export function createErrorBoundary<T, U>(
+         result = ctx
+           ? runWithBoundaryErrorContext(owner, resolve, (err, _parent, outcome) => {
+               if (err instanceof NotReadyError) throw err;
++              if (outcome !== undefined && options?.passEscalations)
++                return _parent ? _parent(err, outcome) : undefined;
+               if (outcome === ESCALATE) return escalated(err, _parent);
+               if (outcome !== undefined) return renderOutcome(err, outcome, _parent);
+               handled = true;
+diff --git a/solid/test/client-hydration.test.ts b/solid/test/client-hydration.test.ts
+index de3eab7..b6024d0 100644
+--- a/solid/test/client-hydration.test.ts
++++ b/solid/test/client-hydration.test.ts
+@@ -8,6 +8,7 @@ import {
+   getOwner,
+   isPending,
+   NotReadyError,
++  onCleanup,
+   createSignal as coreSignal,
+   createMemo as coreMemo
+ } from "@solidjs/signals";
+@@ -343,6 +344,119 @@ describe("Error Boundary Hydration", () => {
+     expect(result).toBe("fallback: runtime error");
+   });
+ 
++  test("transparent error boundary does not consume a hydration child id", () => {
++    // A transparent boundary is client-only structure. Its following sibling
++    // must still claim the first server value at the root's next id (t0).
++    startHydration({ t0: "serialized sibling" });
++
++    let sibling: any;
++    createRoot(
++      () => {
++        const read = createErrorBoundary(
++          () => "transparent content",
++          () => "transparent fallback",
++          { transparent: true }
++        );
++        expect(read()).toBe("transparent content");
++
++        sibling = createMemo(() => "client sibling");
++      },
++      { id: "t" }
++    );
++    flush();
++
++    expect(sibling()).toBe("serialized sibling");
++  });
++
++  test("default error boundary keeps consuming its hydration child id", () => {
++    // The default boundary remains a server/client boundary. Its internal
++    // owner and boundary accessor claim t0 and t1, so the following sibling
++    // must claim t2 as before.
++    startHydration({ t2: "serialized sibling" });
++
++    let sibling: any;
++    createRoot(
++      () => {
++        const read = createErrorBoundary(
++          () => "default content",
++          () => "default fallback"
++        );
++        expect(read()).toBe("default content");
++
++        sibling = createMemo(() => "client sibling");
++      },
++      { id: "t" }
++    );
++    flush();
++
++    expect(sibling()).toBe("serialized sibling");
++  });
++
++  test("transparent error boundary catches and resets runtime errors", () => {
++    startHydration({});
++
++    const error = new Error("transparent runtime error");
++    let shouldThrow = true;
++    let read!: () => unknown;
++    let reset!: () => void;
++
++    createRoot(
++      () => {
++        read = createErrorBoundary(
++          () => {
++            if (shouldThrow) throw error;
++            return "recovered content";
++          },
++          (err, resetBoundary) => {
++            reset = resetBoundary;
++            return `fallback: ${(err() as Error).message}`;
++          },
++          { transparent: true }
++        );
++      },
++      { id: "t" }
++    );
++    flush();
++
++    expect(read()).toBe("fallback: transparent runtime error");
++    expect(reset).toBeTypeOf("function");
++
++    // Reset follows the same normal boundary path once hydration ends.
++    stopHydration();
++    shouldThrow = false;
++    reset();
++    flush();
++
++    expect(read()).toBe("recovered content");
++  });
++
++  test("transparent error boundary disposes its owned computation", () => {
++    startHydration({});
++
++    let dispose!: () => void;
++    let cleaned = 0;
++    createRoot(
++      rootDispose => {
++        dispose = rootDispose;
++        const read = createErrorBoundary(
++          () => {
++            onCleanup(() => cleaned++);
++            return "content";
++          },
++          () => "fallback",
++          { transparent: true }
++        );
++        expect(read()).toBe("content");
++      },
++      { id: "t" }
++    );
++    flush();
++
++    expect(cleaned).toBe(0);
++    dispose();
++    expect(cleaned).toBe(1);
++  });
++
+   test("nested error boundaries with serialized errors", () => {
+     // Outer boundary error at t0, inner would be at t00 (child of outer's owner)
+     // Only outer has a serialized error — it should render its fallback.
+@@ -3781,6 +3895,74 @@ describe("lazy() hydration-aware rendering", () => {
+   });
+ });
+ 
++// Karst fork (stable-library SSR): with the host's `refuseBoundaryAssets` hook installed, a
++// boundary that would claim server DOM but whose module preload rejects refuses once: it never
++// resumes (its content is never read and its value never changes, so the renderer leaves the server
++// DOM alone), releases its pending count, and global hydration completes.
++async function refusedPreload(records: Record<string, any>, settle: () => void) {
++  (globalThis as any)._$HY = { modules: {}, loading: (globalThis as any)._$HY_loading, r: records, events: [], completed: new WeakSet() };
++  startHydration(records);
++  const refused: [string, unknown][] = [];
++  (sharedConfig as any).refuseBoundaryAssets = (id: string, err: unknown) => refused.push([id, err]);
++  const error = vi.spyOn(console, "error").mockImplementation(() => {});
++  let contentReads = 0;
++  let result: any;
++  createRoot(
++    () => {
++      result = Loading({
++        fallback: "loading...",
++        get children() {
++          contentReads++;
++          return "content";
++        }
++      });
++    },
++    { id: "t" }
++  );
++  flush();
++  const claimed = result();
++  // The root pass ends; only this boundary keeps hydration open.
++  sharedConfig.hydrating = false;
++  const pendingBefore = sharedConfig.isHydrationInProgress!();
++  let ended = false;
++  sharedConfig.onHydrationEnd!(() => (ended = true));
++  settle();
++  await new Promise(r => setTimeout(r, 0));
++  flush();
++  await new Promise(r => setTimeout(r, 0));
++  flush();
++  const observed = {
++    refused,
++    contentReads,
++    unchanged: result() === claimed,
++    pendingBefore,
++    ended,
++    inProgress: sharedConfig.isHydrationInProgress!(),
++    logged: error.mock.calls.length
++  };
++  error.mockRestore();
++  (sharedConfig as any).refuseBoundaryAssets = undefined;
++  delete (globalThis as any)._$HY_loading;
++  return observed;
++}
++
++function rejectingAssets(): [Promise<void>, (e: Error) => void] {
++  let reject!: (e: Error) => void;
++  const assets = new Promise<void>((_, rej) => (reject = rej));
++  (globalThis as any)._$HY_loading = { "./Comp": assets };
++  return [assets, reject];
++}
++
++const REFUSED = (error: Error) => ({
++  refused: [["t0", error]],
++  contentReads: 0,
++  unchanged: true,
++  pendingBefore: true,
++  ended: true,
++  inProgress: false,
++  logged: 0
++});
++
+ describe("Loading + asset waiting during hydration", () => {
+   afterEach(() => {
+     stopHydration();
+@@ -4054,6 +4236,38 @@ describe("Loading + asset waiting during hydration", () => {
+     expect(error).toHaveBeenCalled();
+     error.mockRestore();
+   });
++
++  test("refusal hook: rejected preload of a settled boundary refuses instead of rendering fresh", async () => {
++    const [, rejectAssets] = rejectingAssets();
++    const error = new Error("chunk 404");
++    expect(
++      await refusedPreload(
++        { t0: { s: 1, v: true }, t0_assets: { "./Comp": "/assets/comp.js" } },
++        () => rejectAssets(error)
++      )
++    ).toEqual(REFUSED(error));
++  });
++
++  test("refusal hook: rejected preload with pending server data refuses once the data settles", async () => {
++    let resolveData!: () => void;
++    const dataPromise = new Promise<boolean>(r => (resolveData = () => r(true)));
++    const [, rejectAssets] = rejectingAssets();
++    const error = new Error("network");
++    expect(
++      await refusedPreload({ t0: dataPromise, t0_assets: { "./Comp": "/assets/comp.js" } }, () => {
++        rejectAssets(error);
++        resolveData();
++      })
++    ).toEqual(REFUSED(error));
++  });
++
++  test("refusal hook: rejected preload of an assets-only boundary refuses", async () => {
++    const [, rejectAssets] = rejectingAssets();
++    const error = new Error("chunk 404");
++    expect(
++      await refusedPreload({ t0_assets: { "./Comp": "/assets/comp.js" } }, () => rejectAssets(error))
++    ).toEqual(REFUSED(error));
++  });
+ });
+ 
+ describe("Loading boundary: already-serialized settled ref", () => {
+@@ -4885,8 +5099,10 @@ describe("Loading boundary: fragment registration channel (_fr)", () => {
+     });
+ 
+     let result: any;
++    let dispose!: () => void;
+     createRoot(
+-      () => {
++      d => {
++        dispose = d;
+         result = Loading({
+           fallback: "loading...",
+           get children() {
+@@ -4901,6 +5117,26 @@ describe("Loading boundary: fragment registration channel (_fr)", () => {
+     expect(typeof result).toBe("function");
+     const initial = result();
+     expect(initial).toBeUndefined();
++
++    // The assets never settle here; dispose so the pending count does not hold global hydration
++    // open for later tests (#2917 semantics).
++    dispose();
++    flush();
++  });
++
++  test("refusal hook: a pending _fr whose registration-time assets reject refuses once it resolves", async () => {
++    let resolveFr!: (v: boolean) => void;
++    const frPromise: any = new Promise<boolean>(r => (resolveFr = r));
++    frPromise.s = 0;
++    const [, rejectAssets] = rejectingAssets();
++    const error = new Error("chunk 404");
++    expect(
++      await refusedPreload({ t0_fr: frPromise, t0_assets: { "./Comp": "/assets/comp.js" } }, () => {
++        rejectAssets(error);
++        frPromise.s = 1;
++        resolveFr(true);
++      })
++    ).toEqual(REFUSED(error));
+   });
+ 
+   test("plain id check takes precedence over _fr when both exist", () => {
+diff --git a/solid/test/hydration-root-snapshot-scope-3504.test.ts b/solid/test/hydration-root-snapshot-scope-3504.test.ts
+index ad0da1e..eccf4f7 100644
+--- a/solid/test/hydration-root-snapshot-scope-3504.test.ts
++++ b/solid/test/hydration-root-snapshot-scope-3504.test.ts
+@@ -10,7 +10,8 @@
+  * held until hydration ends, then replays.
+  */
+ import { describe, expect, test, afterEach } from "vitest";
+-import { flush, onSettled, createMemo as coreMemo } from "@solidjs/signals";
++import { flush, getOwner, onSettled, peekNextChildId, runWithOwner, createMemo as coreMemo } from "@solidjs/signals";
++import { Loading } from "../src/client/flow.js";
+ import {
+   enableHydration,
+   sharedConfig,
+@@ -103,3 +104,125 @@ describe("#3504 hydrating root marks the snapshot scope before its first child",
+     expect(seen).toEqual([0, 1]);
+   });
+ });
++
++describe("retained roots join their native hydration snapshot window", () => {
++  afterEach(() => stopHydration());
++
++  function detached(seen: number[], nested?: () => void) {
++    const claimant = getOwner()!;
++    return runWithOwner(null, () => createRoot(dispose => {
++      const root = getOwner()!;
++      root._idParent = claimant;
++      const nextId = peekNextChildId(root);
++      const unregister = sharedConfig.registerSnapshotScope?.(root);
++      expect(unregister).toBeTypeOf("function");
++      expect(peekNextChildId(root)).toBe(nextId);
++      expect(root._parent).toBeNull();
++      const [value, setValue] = createSignal(0, { ownedWrite: true });
++      const cond = coreMemo(() => value());
++      createRenderEffect(() => cond(), value => { seen.push(value); });
++      createEffect(() => 1, () => { setValue(1); });
++      nested?.();
++      return { dispose, root, unregister };
++    }, { id: claimant.id, transparent: true }))!;
++  }
++
++  test("nested detached roots hold writes and release without changing lifetime ancestry", () => {
++    startHydration();
++    const outerSeen: number[] = [], innerSeen: number[] = [];
++    const retained: ReturnType<typeof detached>[] = [];
++    const dispose = createRoot(dispose => {
++      retained.push(detached(outerSeen, () => { retained.push(detached(innerSeen)); }));
++      return dispose;
++    }, { id: "retained" });
++    try {
++      flush();
++      expect([outerSeen, innerSeen]).toEqual([[0], [0]]);
++      stopHydration();
++      flush();
++      expect([outerSeen, innerSeen]).toEqual([[0, 1], [0, 1]]);
++      expect(retained.every(({ root }) => root._parent === null && !root._snapshotScope)).toBe(true);
++    } finally {
++      for (const entry of retained) entry.dispose();
++      dispose();
++    }
++  });
++
++  test("disposal unregisters before claim release and later unregister is inert", () => {
++    startHydration();
++    const seen: number[] = [];
++    let retained: ReturnType<typeof detached> | undefined;
++    const dispose = createRoot(dispose => {
++      retained = detached(seen);
++      return dispose;
++    }, { id: "disposed-retained" });
++    try {
++      expect(retained!.root._snapshotScope).toBe(true);
++      expect(runWithOwner(retained!.root, () =>
++        sharedConfig.registerSnapshotScope?.(retained!.root))).toBe(retained!.unregister);
++      retained!.dispose();
++      expect(retained!.root._snapshotScope).toBe(false);
++      retained!.unregister?.();
++      stopHydration();
++      flush();
++      expect(seen).toEqual([0]);
++      expect(sharedConfig.registerSnapshotScope?.(retained!.root)).toBeUndefined();
++    } finally {
++      retained?.dispose();
++      dispose();
++    }
++  });
++
++  test("root and resumed boundary release their retained roots while another boundary stays pending", async () => {
++    let resolveFirst!: () => void, resolveSecond!: () => void;
++    const records: Record<string, unknown> = {
++      isolation0: new Promise<void>(resolve => { resolveFirst = resolve; }),
++      isolation1: new Promise<void>(resolve => { resolveSecond = resolve; }),
++    };
++    startHydration();
++    sharedConfig.has = id => id in records;
++    sharedConfig.load = id => records[id];
++    const shell: number[] = [], first: number[] = [], second: number[] = [];
++    const retained: ReturnType<typeof detached>[] = [];
++    const dispose = createRoot(dispose => {
++      for (const seen of [first, second]) {
++        Loading({ fallback: "loading", get children() {
++          retained.push(detached(seen));
++          return "content";
++        } });
++      }
++      retained.push(detached(shell));
++      return dispose;
++    }, { id: "isolation" });
++    try {
++      flush();
++      expect(shell).toEqual([0]);
++      // Native hydrate ends this pass but retains the page's record readers
++      // while streamed boundaries are still pending.
++      sharedConfig.hydrating = false;
++      flush();
++      expect(shell).toEqual([0, 1]);
++      expect([first, second]).toEqual([[], []]);
++      expect(sharedConfig.done).toBe(false);
++
++      resolveFirst();
++      await Promise.resolve();
++      await Promise.resolve();
++      flush();
++      expect(first).toEqual([0, 1]);
++      expect(second).toEqual([]);
++      expect(sharedConfig.done).toBe(false);
++
++      resolveSecond();
++      await Promise.resolve();
++      await Promise.resolve();
++      flush();
++      expect(second).toEqual([0, 1]);
++      expect(first).toEqual([0, 1]);
++      expect(sharedConfig.done).toBe(true);
++    } finally {
++      for (const entry of retained) entry.dispose();
++      dispose();
++    }
++  });
++});
+diff --git a/solid/test/server/ssr-async.test.ts b/solid/test/server/ssr-async.test.ts
+index 21f2b85..041fd65 100644
+--- a/solid/test/server/ssr-async.test.ts
++++ b/solid/test/server/ssr-async.test.ts
+@@ -1522,7 +1522,8 @@ describe("Loading SSR Async", () => {
+ // structurally by @solidjs/web's server renderer:
+ //   - Root-level async: res.p added to blockingPromises in root render
+ //   - deferStream: serialize() auto-blocks when deferStream=true
+-//   - Loading: never interacts with blockingPromises (no block/unblock)
++//   - Loading: buffered deferStream channels hold the shell until source settlement
++//     or exact pass retirement; their state is serialized before fragment completion
+ //   - lazy: still calls ctx.block() directly for code-split components
+ 
+ describe("Stream Blocking / deferStream", () => {
+@@ -1619,7 +1620,7 @@ describe("Stream Blocking / deferStream", () => {
+   });
+ 
+   // --------------------------------------------------------------------------
+-  // 2. Loading does not interact with blockingPromises at all
++  // 2. Loading only holds the shell for explicit deferStream channels
+   // --------------------------------------------------------------------------
+ 
+   test("Loading does not call block or unblock for async children", () => {
+@@ -1645,7 +1646,7 @@ describe("Stream Blocking / deferStream", () => {
+     expect(blocked.size).toBe(0);
+   });
+ 
+-  test("Loading with deferStream: true does not call block (serialize handles it)", () => {
++  test("Loading holds buffered deferStream state until the fragment commits", async () => {
+     const { context, blocked, serializeLog } = createBlockTrackingContext();
+     sharedConfig.context = context;
+ 
+@@ -1664,10 +1665,14 @@ describe("Stream Blocking / deferStream", () => {
+       { id: "t" }
+     );
+ 
+-    // processResult does not block — deferStream blocking happens in @solidjs/web's serialize
+-    expect(blocked.size).toBe(0);
+-    // But deferStream IS passed through to serialize for @solidjs/web to handle
+-    expect(serializeLog.some(e => e.deferStream === true)).toBe(true);
++    expect(blocked.size).toBe(1);
++    expect(serializeLog).toEqual([]);
++    d.resolve("ready");
++    await tick();
++    await expect([...blocked][0]).resolves.toBeUndefined();
++    expect(serializeLog).toHaveLength(1);
++    expect(serializeLog[0].deferStream).toBe(true);
++    await expect(serializeLog[0].value).resolves.toBe("ready");
+   });
+ 
+   // --------------------------------------------------------------------------
+@@ -1744,7 +1749,7 @@ describe("Stream Blocking / deferStream", () => {
+   // 5. createSignal(fn) — deferStream forwarded to processResult
+   // --------------------------------------------------------------------------
+ 
+-  test("createSignal(fn) with deferStream: true does not block (deferStream forwarded to processResult)", () => {
++  test("createSignal(fn) preserves deferStream and its value after the buffered fragment commits", async () => {
+     const { context, blocked, serializeLog } = createBlockTrackingContext();
+     sharedConfig.context = context;
+ 
+@@ -1763,9 +1768,14 @@ describe("Stream Blocking / deferStream", () => {
+       { id: "t" }
+     );
+ 
+-    expect(blocked.size).toBe(0);
++    expect(blocked.size).toBe(1);
++    expect(serializeLog).toEqual([]);
++    d.resolve("ready");
++    await tick();
++    await expect([...blocked][0]).resolves.toBeUndefined();
+     expect(serializeLog.length).toBe(1);
+     expect(serializeLog[0].deferStream).toBe(true);
++    await expect(serializeLog[0].value).resolves.toBe("ready");
+   });
+ 
+   // --------------------------------------------------------------------------

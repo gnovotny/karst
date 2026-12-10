@@ -1,0 +1,28 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "sol medium default at main ae508b5d39967f7003578725e4ea589ac47fa9a9 after the instance update merge (an update or field add over a hand-edited template instance keeps the hand edits it does not touch): hand edits per trial (handEdits, handEditFiles, editedScaffold), instance.detach, structural operations, refusals by code and ok, against the default arm of the 2026-11-26 sol variant run at 530578c1f (9 hand edits, 8 scaffold edits, one detach). Descriptive, no thresholds. Invalid trials are not counted.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6.1-sol",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "ae508b5d39967f7003578725e4ea589ac47fa9a9"
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo",
+    "tracker"
+  ],
+  "repetitions": 2,
+  "orderSeed": 1126,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds, the follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

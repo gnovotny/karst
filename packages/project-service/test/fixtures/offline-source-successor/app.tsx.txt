@@ -1,0 +1,68 @@
+import "./App.css";
+import { createMemo, createOptimistic, createSignal, For, Loading, Show } from "solid-js";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { withLiveRefresh } from "karst/reactive-data";
+import { addTask, listTasks, removeTask, toggleTask } from "./operations";
+
+const tasks = withLiveRefresh(query(listTasks, "tasks"));
+const add = action(addTask);
+const toggle = action(toggleTask);
+const remove = action(removeTask);
+
+export function Tasks() {
+  const rows = createMemo(() => tasks());
+  const addTaskAction = useAction(add);
+  const toggleTaskAction = useAction(toggle);
+  const removeTaskAction = useAction(remove);
+  const [title, setTitle] = createSignal("");
+  const [busy, setBusy] = createOptimistic(false);
+
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    const value = title().trim();
+    if (!value || busy()) return;
+    setBusy(true);
+    try {
+      await addTaskAction(value);
+      setTitle("");
+    } catch {
+      // Keep the draft available for retry.
+    }
+  }
+
+  return (
+    <main class="mx-auto min-h-screen max-w-xl px-6 py-12">
+      <header class="mb-8">
+        <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-muted-foreground">Daily focus</p>
+        <h1 class="text-4xl font-bold tracking-tight">My tasks</h1>
+        <p class="mt-2 text-muted-foreground">A little progress, every day.</p>
+      </header>
+      <form class="mb-6 flex gap-2" onSubmit={submit}>
+        <input class="min-w-0 flex-1 rounded-lg border border-input bg-background px-4 py-3" aria-label="New task" placeholder="What needs doing?" value={title()} disabled={busy()} onInput={event => setTitle(event.currentTarget.value)} />
+        <button class="rounded-lg bg-primary px-5 py-3 font-medium text-primary-foreground disabled:opacity-50" disabled={busy() || !title().trim()}>{busy() ? "Adding…" : "Add task"}</button>
+      </form>
+      <section class="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <Loading fallback={<p class="py-8 text-center text-muted-foreground">Loading tasks…</p>}>
+          <Show when={rows().length > 0} fallback={<p class="py-8 text-center text-muted-foreground">No tasks yet. Add one above.</p>}>
+            <ul class="divide-y divide-border">
+              <For each={rows()} keyed={row => row.id}>
+                {row => <li class="flex items-center gap-3 py-3">
+                  <input class="size-5 accent-primary" type="checkbox" aria-label={`Complete ${row().title ?? "task"}`} checked={row().done === true} disabled={busy()} onChange={async event => { setBusy(true); try { await toggleTaskAction(row().id, event.currentTarget.checked); } catch { /* Keep server state visible for retry. */ } }} />
+                  <span class={row().done ? "flex-1 text-muted-foreground line-through" : "flex-1"}>{row().title ?? "Untitled task"}</span>
+                  <button class="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted" aria-label={`Remove ${row().title ?? "task"}`} disabled={busy()} onClick={async () => { setBusy(true); try { await removeTaskAction(row().id); } catch { /* Keep server state visible for retry. */ } }}>Remove</button>
+                </li>}
+              </For>
+            </ul>
+          </Show>
+        </Loading>
+      </section>
+      <p class="mt-4 text-center text-xs text-muted-foreground">Your tasks are saved securely on the server.</p>
+    </main>
+  );
+}
+
+export const routes = defineRoutes([{ path: "/", component: Tasks }]);
+
+export default function App() {
+  return <Tasks />;
+}

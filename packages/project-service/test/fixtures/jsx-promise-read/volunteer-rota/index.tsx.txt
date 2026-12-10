@@ -1,0 +1,5 @@
+import {query} from "@solidjs/router";
+import {For,Show} from "solid-js";
+import {listShifts} from "../operations";
+const shifts=query(listShifts,"upcoming-shifts");
+export default function Home(){const rows=shifts(); return <main class="mx-auto max-w-3xl p-8"><h1 class="text-3xl font-bold">Upcoming shifts</h1><p class="mt-2 text-muted-foreground">Community food bank rota</p><div class="mt-6 grid gap-3"><For each={rows()}>{s=><article class="rounded-xl border border-border bg-card p-5"><div class="font-semibold">{s.role} · {s.startTime}</div><div>{s.date?.toLocaleDateString()}</div><p class="mt-2 text-muted-foreground">{s.volunteer?.name ?? "Unassigned"}</p></article>}</For><Show when={rows().length===0}><p>No upcoming shifts scheduled.</p></Show></div><a class="mt-6 inline-block text-primary underline" href="/volunteers">Manage volunteers</a></main>}

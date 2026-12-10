@@ -1,0 +1,91 @@
+{
+ "trial": "ef10bb hand-written.tracker.1 frame 3166",
+ "request": {
+  "files": [
+   {
+    "kind": "replace",
+    "path": "src/server/equipment.ts",
+    "replacements": [
+     {
+      "oldText": "  dailyRate: {type: \"number\", required: true},",
+      "newText": "  dailyRate: {type: \"number\", required: true},\n  insuranceValue: {type: \"number\", default: 0},"
+     }
+    ]
+   },
+   {
+    "kind": "replace",
+    "path": "src/operations.ts",
+    "replacements": [
+     {
+      "oldText": "dailyRate: true, status: true",
+      "newText": "dailyRate: true, insuranceValue: true, status: true"
+     },
+     {
+      "oldText": "dailyRate: number, status: string",
+      "newText": "dailyRate: number, insuranceValue: number, status: string"
+     },
+     {
+      "oldText": "dailyRate)",
+      "newText": "dailyRate) || !Number.isFinite(insuranceValue)"
+     },
+     {
+      "oldText": "dailyRate, status}});",
+      "newText": "dailyRate, insuranceValue, status}});"
+     }
+    ]
+   },
+   {
+    "kind": "replace",
+    "path": "src/routes/index.tsx",
+    "replacements": [
+     {
+      "oldText": "[rate, setRate] = createSignal(\"\"), [status",
+      "newText": "[rate, setRate] = createSignal(\"\"), [insurance, setInsurance] = createSignal(\"\"), [status"
+     },
+     {
+      "oldText": "!date() || !rate()) return",
+      "newText": "!date() || !rate() || !insurance()) return"
+     },
+     {
+      "oldText": "Number(rate()), status())",
+      "newText": "Number(rate()), Number(insurance()), status())"
+     },
+     {
+      "oldText": "setRate(\"\"); }",
+      "newText": "setRate(\"\"); setInsurance(\"\"); }"
+     },
+     {
+      "oldText": "const st = prompt(\"Status: available, rented, in repair\", row.status ?? \"available\");",
+      "newText": "const iv = prompt(\"Insurance value\", String(row.insuranceValue ?? 0)); if (iv === null) return; const st = prompt(\"Status: available, rented, in repair\", row.status ?? \"available\");"
+     },
+     {
+      "oldText": "Number(r), st);",
+      "newText": "Number(r), Number(iv), st);"
+     },
+     {
+      "oldText": "[\"Name\",\"Serial number\",\"Category\",\"Purchase date\",\"Daily rate\",\"Status\",\"Actions\"]",
+      "newText": "[\"Name\",\"Serial number\",\"Category\",\"Purchase date\",\"Daily rate\",\"Insurance value\",\"Status\",\"Actions\"]"
+     },
+     {
+      "oldText": "<td class=\"p-3\">${Number(row.dailyRate ?? 0).toFixed(2)}</td><td class=\"p-3\">{row.status}",
+      "newText": "<td class=\"p-3\">${Number(row.dailyRate ?? 0).toFixed(2)}</td><td class=\"p-3\">${Number(row.insuranceValue ?? 0).toFixed(2)}</td><td class=\"p-3\">{row.status}"
+     }
+    ]
+   }
+  ]
+ },
+ "draft": [
+  {
+   "path": "src/operations.ts",
+   "source": "import {GET} from \"@solidjs/web/server-functions\";\nimport {create, find, remove, update} from \"karst/db\";\nconst categories = [\"camera\", \"lens\", \"audio\", \"lighting\"] as const;\ntype Category = typeof categories[number];\nconst statuses = [\"available\", \"rented\", \"in repair\"] as const;\ntype Status = typeof statuses[number];\nconst isCategory = (v: string): v is Category => (categories as readonly string[]).includes(v);\nconst isStatus = (v: string): v is Status => (statuses as readonly string[]).includes(v);\nexport const listEquipment = GET(async () => {\n  \"use server\";\n  return find({collection: \"equipment\", select: {id: true, name: true, serialNumber: true, category: true, purchaseDate: true, dailyRate: true, status: true}, limit: null, sort: [{name: \"asc\"}]});\n});\nexport async function addEquipment(name: string, serialNumber: string, category: string, purchaseDate: string, dailyRate: number, status: string): Promise<boolean> {\n  \"use server\";\n  if (!isCategory(category) || !isStatus(status) || !name.trim() || !serialNumber.trim() || !Number.isFinite(dailyRate)) return false;\n  await create({collection: \"equipment\", data: {name: name.trim(), serialNumber: serialNumber.trim(), category, purchaseDate: new Date(`${purchaseDate}T00:00:00.000Z`), dailyRate, status}});\n  return true;\n}\nexport async function editEquipment(id: string, name: string, serialNumber: string, category: string, purchaseDate: string, dailyRate: number, status: string): Promise<boolean> {\n  \"use server\";\n  if (!isCategory(category) || !isStatus(status) || !name.trim() || !serialNumber.trim() || !Number.isFinite(dailyRate)) return false;\n  await update({collection: \"equipment\", id, data: {name: name.trim(), serialNumber: serialNumber.trim(), category, purchaseDate: new Date(`${purchaseDate}T00:00:00.000Z`), dailyRate, status}});\n  return true;\n}\nexport async function deleteEquipment(id: string): Promise<boolean> {\n  \"use server\";\n  await remove({collection: \"equipment\", id});\n  return true;\n}\n"
+  },
+  {
+   "path": "src/routes/index.tsx",
+   "source": "import {createMemo, createOptimistic, createSignal, Errored, For, Loading} from \"solid-js\";\nimport {action, query, useAction} from \"@solidjs/router\";\nimport {Button, TextField, TextFieldInput, TextFieldLabel} from \"karst/catalog\";\nimport {addEquipment, deleteEquipment, editEquipment, listEquipment} from \"../operations\";\nconst equipment = query(listEquipment, \"equipment\");\nconst add = action(addEquipment);\nconst edit = action(editEquipment);\nconst remove = action(deleteEquipment);\nconst categories = [\"camera\", \"lens\", \"audio\", \"lighting\"];\nconst statuses = [\"available\", \"rented\", \"in repair\"];\nconst dateValue = (d: Date | null) => d ? d.toISOString().slice(0, 10) : \"\";\nexport default function Home() {\n  const rows = createMemo(() => equipment());\n  const runAdd = useAction(add), runEdit = useAction(edit), runRemove = useAction(remove);\n  const [saving, setSaving] = createOptimistic(false);\n  const [name, setName] = createSignal(\"\"), [serial, setSerial] = createSignal(\"\"), [category, setCategory] = createSignal(\"camera\"), [date, setDate] = createSignal(\"\"), [rate, setRate] = createSignal(\"\"), [status, setStatus] = createSignal(\"available\");\n  async function save() { if (saving() || !date() || !rate()) return; setSaving(true); if (await runAdd(name(), serial(), category(), date(), Number(rate()), status())) { setName(\"\"); setSerial(\"\"); setDate(\"\"); setRate(\"\"); } }\n  async function updateRow(row: any) { const n = prompt(\"Name\", row.name ?? \"\"); if (n === null) return; const s = prompt(\"Serial number\", row.serialNumber ?? \"\"); if (s === null) return; const c = prompt(\"Category: camera, lens, audio, lighting\", row.category ?? \"camera\"); if (c === null) return; const d = prompt(\"Purchase date (YYYY-MM-DD)\", dateValue(row.purchaseDate)); if (d === null) return; const r = prompt(\"Daily rate\", String(row.dailyRate ?? 0)); if (r === null) return; const st = prompt(\"Status: available, rented, in repair\", row.status ?? \"available\"); if (st === null) return; setSaving(true); await runEdit(row.id, n, s, c, d, Number(r), st); }\n  return <main class=\"mx-auto max-w-screen-2xl p-6\"><h1 class=\"mb-2 text-3xl font-bold\">Equipment tracker</h1><p class=\"mb-6 text-muted-foreground\">Manage rental-house inventory and daily rates.</p>\n    <section class=\"mb-8 rounded-xl border border-border bg-card p-4\"><h2 class=\"mb-4 text-xl font-semibold\">Add equipment</h2><div class=\"grid gap-3 sm:grid-cols-2 lg:grid-cols-6\">\n      <TextField value={name()} onChange={setName}><TextFieldLabel>Name</TextFieldLabel><TextFieldInput placeholder=\"Item name\" /></TextField><TextField value={serial()} onChange={setSerial}><TextFieldLabel>Serial number</TextFieldLabel><TextFieldInput /></TextField>\n      <label class=\"grid gap-1 text-sm\">Category<select class=\"rounded-md border border-border bg-background p-2\" value={category()} onChange={e=>setCategory(e.currentTarget.value)}>{categories.map(x=><option>{x}</option>)}</select></label><label class=\"grid gap-1 text-sm\">Purchase date<input class=\"rounded-md border border-border bg-background p-2\" type=\"date\" value={date()} onInput={e=>setDate(e.currentTarget.value)}/></label><label class=\"grid gap-1 text-sm\">Daily rate<input class=\"rounded-md border border-border bg-background p-2\" type=\"number\" min=\"0\" step=\"0.01\" value={rate()} onInput={e=>setRate(e.currentTarget.value)}/></label><label class=\"grid gap-1 text-sm\">Status<select class=\"rounded-md border border-border bg-background p-2\" value={status()} onChange={e=>setStatus(e.currentTarget.value)}>{statuses.map(x=><option>{x}</option>)}</select></label>\n    </div><Button class=\"mt-4\" disabled={saving() || !name().trim() || !serial().trim() || !date() || !rate()} onClick={save}>Add item</Button></section>\n    <Errored fallback={<p role=\"alert\">Equipment could not be loaded.</p>}><Loading fallback={<p>Loading equipment…</p>}><div class=\"overflow-x-auto rounded-xl border border-border\"><table class=\"w-full text-left text-sm\"><thead class=\"bg-muted\"><tr>{[\"Name\",\"Serial number\",\"Category\",\"Purchase date\",\"Daily rate\",\"Status\",\"Actions\"].map(x=><th class=\"p-3\">{x}</th>)}</tr></thead><tbody><For each={rows()}>{row=><tr class=\"border-t border-border\"><td class=\"p-3 font-medium\">{row.name}</td><td class=\"p-3\">{row.serialNumber}</td><td class=\"p-3\">{row.category}</td><td class=\"p-3\">{dateValue(row.purchaseDate)}</td><td class=\"p-3\">${Number(row.dailyRate ?? 0).toFixed(2)}</td><td class=\"p-3\">{row.status}</td><td class=\"p-3\"><div class=\"flex gap-2\"><Button variant=\"outline\" onClick={()=>updateRow(row)}>Edit</Button><Button variant=\"destructive\" onClick={async()=>{setSaving(true); await runRemove(row.id)}}>Delete</Button></div></td></tr>}</For></tbody></table></div></Loading></Errored>\n  </main>;\n}\n"
+  },
+  {
+   "path": "src/server/equipment.ts",
+   "source": "import {collection} from \"karst/db\";\nexport const Equipment = collection(\"equipment\", {\n  name: {type: \"text\", required: true},\n  serialNumber: {type: \"text\", required: true},\n  category: {type: \"enum\", values: [\"camera\", \"lens\", \"audio\", \"lighting\"], required: true},\n  purchaseDate: {type: \"date\", required: true},\n  dailyRate: {type: \"number\", required: true},\n  status: {type: \"enum\", values: [\"available\", \"rented\", \"in repair\"], required: true}\n}, {title: \"name\"});\n"
+  }
+ ]
+}

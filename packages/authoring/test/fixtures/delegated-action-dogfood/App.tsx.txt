@@ -1,0 +1,103 @@
+import "./App.css";
+import { createMemo, createOptimistic, createSignal, Errored, For, Loading, Show } from "solid-js";
+import { action, defineRoutes, query, revalidate, useAction } from "@solidjs/router";
+import { addTask, completeTask, listTasks, removeTask } from "./operations";
+
+const tasks = query(listTasks, "tasks");
+const add = action(addTask);
+const complete = action(completeTask);
+const remove = action(removeTask);
+
+export default function App() {
+  const rows = createMemo(() => tasks());
+  const remaining = createMemo(() => rows().filter(row => !row.done).length);
+  const runAdd = useAction(add);
+  const finish = useAction(complete);
+  const discard = useAction(remove);
+  const [title, setTitle] = createSignal("");
+  const [saving, setSaving] = createOptimistic(false);
+  const [message, setMessage] = createSignal("");
+  const [attempt, setAttempt] = createSignal(1);
+
+  async function addTodo() {
+    const value = title().trim();
+    if (!value) {
+      setMessage("Enter a task title.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await runAdd(value);
+      setTitle("");
+      setMessage("Task added.");
+    } catch {
+      setMessage("Could not add task.");
+    }
+  }
+
+  async function changeTask(id: string, operation: (id: string) => Promise<boolean>, success: string) {
+    setSaving(true);
+    try {
+      await operation(id);
+      setMessage(success);
+    } catch {
+      setMessage("Could not update task.");
+    }
+  }
+
+  return (
+    <main class="mx-auto min-h-screen max-w-2xl px-6 py-16">
+      <header class="mb-8">
+        <p class="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">Everyday</p>
+        <h1 class="text-4xl font-bold tracking-tight">Your to-dos</h1>
+        <p class="mt-2 text-muted-foreground">A little progress, one task at a time.</p>
+      </header>
+      <form class="mb-8 flex gap-3" onSubmit={event => { event.preventDefault(); void addTodo(); }}>
+        <input
+          class="min-w-0 flex-1 rounded-lg border border-input bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-ring"
+          aria-label="Task title"
+          placeholder="What needs doing?"
+          value={title()}
+          disabled={saving()}
+          onInput={event => setTitle(event.currentTarget.value)}
+        />
+        <button class="rounded-lg bg-primary px-5 py-3 font-medium text-primary-foreground disabled:opacity-50" disabled={saving()}>
+          {saving() ? "Saving…" : "Add task"}
+        </button>
+      </form>
+      <p class="mb-5 min-h-6 text-sm text-muted-foreground" role="status">{saving() ? "Saving your change…" : message()}</p>
+      <Show when={attempt()} keyed>{_attempt =>
+        <Errored fallback={<div role="alert" class="rounded-lg border border-error bg-error p-4 text-error-foreground">
+          <p>Tasks could not be loaded.</p>
+          <button class="mt-2 underline" onClick={() => { revalidate(tasks.key); setAttempt(value => value + 1); }}>Try again</button>
+        </div>}>
+          <Loading fallback={<p class="py-8 text-center text-muted-foreground">Loading your tasks…</p>}>
+            <div class="mb-3 flex items-center justify-between">
+              <h2 class="text-lg font-semibold">Today</h2>
+              <span class="rounded-full bg-secondary px-3 py-1 text-sm text-secondary-foreground">{remaining()} left</span>
+            </div>
+            <Show when={rows().length === 0} fallback={
+              <ul class="divide-y divide-border rounded-xl border border-border bg-card">
+                <For each={rows()} keyed={row => row.id}>
+                  {row => <li class="flex items-center gap-3 px-4 py-4">
+                    <input type="checkbox" aria-label={`Complete ${row().title ?? "task"}`} checked={row().done === true}
+                      onChange={() => void changeTask(row().id, finish, row().done ? "Task reopened." : "Task completed.")} />
+                    <span class={row().done ? "flex-1 text-muted-foreground line-through" : "flex-1"}>{row().title ?? "Untitled task"}</span>
+                    <button class="text-sm text-muted-foreground hover:text-destructive" onClick={() => void changeTask(row().id, discard, "Task removed.")}>Remove</button>
+                  </li>}
+                </For>
+              </ul>
+            }>
+              <div class="rounded-xl border border-dashed border-border py-12 text-center">
+                <p class="font-medium">Nothing on your list yet</p>
+                <p class="mt-1 text-sm text-muted-foreground">Add a task above to get started.</p>
+              </div>
+            </Show>
+          </Loading>
+        </Errored>
+      }</Show>
+    </main>
+  );
+}
+
+export const routes = defineRoutes([{ path: "/", component: App }]);

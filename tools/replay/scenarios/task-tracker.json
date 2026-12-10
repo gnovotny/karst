@@ -1,0 +1,687 @@
+{
+  "start": {
+    "starter": "empty"
+  },
+  "turns": [
+    {
+      "prompt": "build a simple task tracker app",
+      "messages": [
+        {
+          "calls": [
+            {
+              "id": "plan-1",
+              "tool": "update_plan",
+              "fixedBytes": 26,
+              "group": "other"
+            },
+            {
+              "id": "guidance-1",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "templates"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              },
+              "group": "guidance"
+            },
+            {
+              "id": "guidance-2",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "design"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              },
+              "group": "guidance"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "template-search",
+              "tool": "template_search",
+              "arguments": {},
+              "recorded": {
+                "status": "listed",
+                "codes": []
+              },
+              "group": "template-search"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "template-read-1",
+              "tool": "template_read",
+              "arguments": {
+                "template": {
+                  "recipe": "TaskArea"
+                }
+              },
+              "recorded": {
+                "status": "read",
+                "codes": []
+              },
+              "group": "template-read"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "template-read-2",
+              "tool": "template_read",
+              "arguments": {
+                "template": {
+                  "recipe": "TaskArea"
+                },
+                "params": {
+                  "area": "tasks",
+                  "collection": "task",
+                  "withDueDate": false,
+                  "withNotes": false
+                }
+              },
+              "recorded": {
+                "status": "read",
+                "codes": []
+              },
+              "group": "template-read"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "guidance-3",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "application",
+                "section": "Recipes and contributions"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              },
+              "group": "guidance"
+            },
+            {
+              "id": "guidance-4",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "solid",
+                "section": "What changed from 1.x (the AI footgun list)"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              },
+              "group": "guidance"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "guidance-5",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "design"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              },
+              "group": "guidance"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "guidance-6",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "gaps-and-restrictions"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              },
+              "group": "guidance"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "write-recipe",
+              "tool": "application_write",
+              "arguments": {
+                "target": {
+                  "kind": "project"
+                },
+                "operations": [
+                  {
+                    "kind": "recipe.expand",
+                    "recipe": "TaskArea",
+                    "params": {
+                      "area": "tasks",
+                      "collection": "task",
+                      "withDueDate": false,
+                      "withNotes": false
+                    }
+                  }
+                ],
+                "metadata": {
+                  "title": "Build a task tracker",
+                  "description": "Create a simple task tracker with persistent task management."
+                }
+              },
+              "recorded": {
+                "status": "saved",
+                "codes": []
+              },
+              "group": "module-text"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "plan-2",
+              "tool": "update_plan",
+              "fixedBytes": 26,
+              "group": "other"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "guidance-7",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "templates"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              },
+              "group": "guidance"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "source-read-1",
+              "tool": "source_read",
+              "arguments": {
+                "selections": [
+                  {
+                    "path": "src/routes/tasks/index.tsx"
+                  },
+                  {
+                    "path": "src/routes/tasks/[id].tsx"
+                  },
+                  {
+                    "path": "src/routes/index.tsx"
+                  },
+                  {
+                    "path": "src/app.tsx"
+                  },
+                  {
+                    "path": "src/server/tasks/tasks.ts"
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "read",
+                "codes": []
+              },
+              "group": "source-read"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "read-home",
+              "tool": "application_read",
+              "arguments": {
+                "node": "decl:routes/index#Home",
+                "elements": true
+              },
+              "recorded": {
+                "status": "read",
+                "codes": []
+              },
+              "group": "other"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "write-home",
+              "tool": "application_write",
+              "arguments": {
+                "operations": [
+                  {
+                    "kind": "jsx.content.set",
+                    "target": {
+                      "$result": "read-home",
+                      "pointer": "/elements/0/address"
+                    },
+                    "content": {
+                      "kind": "text",
+                      "text": "Plan your work, track every task and see what is done."
+                    }
+                  },
+                  {
+                    "kind": "jsx.property.set",
+                    "target": {
+                      "$result": "read-home",
+                      "pointer": "/elements/0/address"
+                    },
+                    "name": "class",
+                    "valueExpression": "\"grid min-h-screen place-items-center px-6 text-center text-4xl font-semibold tracking-tight\""
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "saved",
+                "codes": []
+              },
+              "group": "other"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "source-read-2",
+              "tool": "source_read",
+              "arguments": {
+                "selections": [
+                  {
+                    "path": "src/routes/tasks/index.tsx",
+                    "startLine": 40
+                  },
+                  {
+                    "path": "src/routes/tasks/[id].tsx"
+                  },
+                  {
+                    "path": "src/routes/index.tsx"
+                  },
+                  {
+                    "path": "src/components/app-shell.tsx"
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "read",
+                "codes": []
+              },
+              "group": "source-read"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "plan-3",
+              "tool": "update_plan",
+              "fixedBytes": 26,
+              "group": "other"
+            }
+          ]
+        },
+        {}
+      ]
+    },
+    {
+      "prompt": "add some sample data",
+      "messages": [
+        {
+          "calls": [
+            {
+              "id": "plan-4",
+              "tool": "update_plan",
+              "fixedBytes": 26,
+              "group": "other"
+            },
+            {
+              "id": "guidance-8",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "data",
+                "section": "Collections and durable operations"
+              },
+              "recorded": {
+                "status": "refused",
+                "codes": [
+                  "KST_GUIDANCE_TOPIC_NOT_FOUND"
+                ]
+              },
+              "group": "guidance"
+            },
+            {
+              "id": "refused-data-count",
+              "tool": "data_count",
+              "fixedBytes": 140,
+              "group": "other"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "load-tools",
+              "tool": "load_tools",
+              "fixedBytes": 177,
+              "group": "other"
+            },
+            {
+              "id": "guidance-9",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "data",
+                "section": "starting data"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              },
+              "group": "guidance"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "data-count",
+              "tool": "data_count",
+              "arguments": {
+                "collection": "task"
+              },
+              "recorded": {
+                "status": "fetched",
+                "codes": []
+              },
+              "group": "other"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "data-create",
+              "tool": "data_create",
+              "arguments": {
+                "collection": "task",
+                "data": [
+                  {
+                    "title": "Draft the project brief",
+                    "status": "done",
+                    "priority": "high"
+                  },
+                  {
+                    "title": "Review the budget",
+                    "status": "doing",
+                    "priority": "high"
+                  },
+                  {
+                    "title": "Book the team meeting",
+                    "status": "todo",
+                    "priority": "normal"
+                  },
+                  {
+                    "title": "Update the onboarding guide",
+                    "status": "todo",
+                    "priority": "low"
+                  },
+                  {
+                    "title": "Send the weekly report",
+                    "status": "doing",
+                    "priority": "normal"
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "created",
+                "codes": []
+              },
+              "group": "other"
+            }
+          ]
+        },
+        {}
+      ]
+    },
+    {
+      "prompt": "add kanban board",
+      "messages": [
+        {
+          "calls": [
+            {
+              "id": "plan-5",
+              "tool": "update_plan",
+              "fixedBytes": 26,
+              "group": "other"
+            },
+            {
+              "id": "template-read-3",
+              "tool": "template_read",
+              "arguments": {
+                "template": {
+                  "library": "RecordKanban"
+                }
+              },
+              "recorded": {
+                "status": "read",
+                "codes": []
+              },
+              "group": "template-read"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "template-read-4",
+              "tool": "template_read",
+              "arguments": {
+                "template": {
+                  "library": "RecordKanban"
+                },
+                "fills": {
+                  "collection": {
+                    "kind": "literal",
+                    "value": "task"
+                  },
+                  "statusField": {
+                    "kind": "field-path",
+                    "path": [
+                      "status"
+                    ]
+                  }
+                }
+              },
+              "recorded": {
+                "status": "read",
+                "codes": []
+              },
+              "group": "template-read"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "read-list-page",
+              "tool": "application_read",
+              "arguments": {
+                "node": "decl:routes/tasks/index#TaskCollectionPage"
+              },
+              "recorded": {
+                "status": "read",
+                "codes": []
+              },
+              "group": "node-read"
+            },
+            {
+              "id": "refused-attachments-read",
+              "tool": "application_read",
+              "fixedBytes": 495,
+              "group": "other"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "refused-write-kanban",
+              "tool": "application_write",
+              "fixedBytes": 344,
+              "group": "other"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "write-kanban",
+              "tool": "application_write",
+              "arguments": {
+                "operations": [
+                  {
+                    "kind": "instance.create",
+                    "template": {
+                      "library": "RecordKanban"
+                    },
+                    "fills": {
+                      "collection": {
+                        "kind": "literal",
+                        "value": "task"
+                      },
+                      "titleField": {
+                        "kind": "field-path",
+                        "path": [
+                          "title"
+                        ]
+                      },
+                      "statusField": {
+                        "kind": "field-path",
+                        "path": [
+                          "status"
+                        ]
+                      },
+                      "colors": {
+                        "kind": "literal",
+                        "value": [
+                          {
+                            "key": "todo",
+                            "value": "todo",
+                            "color": "blue"
+                          },
+                          {
+                            "key": "doing",
+                            "value": "doing",
+                            "color": "amber"
+                          },
+                          {
+                            "key": "done",
+                            "value": "done",
+                            "color": "green"
+                          }
+                        ]
+                      }
+                    },
+                    "placement": {
+                      "kind": "jsx",
+                      "parent": {
+                        "kind": "component",
+                        "path": "src/routes/tasks/index.tsx",
+                        "name": "TaskCollectionPage"
+                      },
+                      "placement": {
+                        "kind": "last"
+                      }
+                    }
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "saved",
+                "codes": []
+              },
+              "group": "module-text"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "source-read-3",
+              "tool": "source_read",
+              "arguments": {
+                "selections": [
+                  {
+                    "path": "src/components/task-record-kanban.tsx"
+                  },
+                  {
+                    "path": "src/routes/tasks/index.tsx",
+                    "lineCount": 65
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "read",
+                "codes": []
+              },
+              "group": "source-read"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "read-overview",
+              "tool": "application_read",
+              "arguments": {},
+              "recorded": {
+                "status": "overview",
+                "codes": []
+              },
+              "group": "other"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "id": "plan-6",
+              "tool": "update_plan",
+              "fixedBytes": 26,
+              "group": "other"
+            }
+          ]
+        },
+        {}
+      ]
+    }
+  ],
+  "nodes": [
+    "decl:routes/tasks/index#TaskCollectionPage",
+    "decl:routes/tasks/[id]#TaskRecordPage",
+    "decl:components/task-record-kanban#TaskRecordKanban"
+  ]
+}

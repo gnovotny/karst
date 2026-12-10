@@ -1,0 +1,47 @@
+{
+  "name": "@karst/helm",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    "./accounts-protocol": "./src/accounts-protocol.ts",
+    "./configuration-protocol": "./src/configuration-protocol.ts",
+    "./secrets-protocol": "./src/secrets-protocol.ts",
+    "./project-protocol": "./src/project-protocol.ts",
+    "./project-export-protocol": "./src/project-export-protocol.ts",
+    "./project-deploy-protocol": "./src/project-deploy-protocol.ts",
+    "./project-logs-protocol": "./src/project-logs-protocol.ts",
+    "./project-resources-protocol": "./src/project-resources-protocol.ts",
+    "./workspace-protocol": "./src/workspace-protocol.ts",
+    "./projection-protocol": "./src/projection-protocol.ts",
+    "./app-stylesheet-protocol": "./src/app-stylesheet-protocol.ts",
+    "./held-start": "./src/held-start.ts",
+    "./karst-keys": "./src/karst-keys.ts",
+    "./panel": "./src/panel/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/atlas": "workspace:*",
+    "@karst/authoring-surface": "workspace:*",
+    "@karst/catalog": "workspace:*",
+    "@karst/chat": "workspace:*",
+    "@karst/client-runtime": "workspace:*",
+    "@karst/nf-core": "workspace:*",
+    "@karst/os": "workspace:*",
+    "@solidjs/web": "catalog:solid",
+    "solid-js": "workspace:@karst/solid-kernel@*"
+  },
+  "devDependencies": {
+    "@antv/g6": "5.1.1",
+    "@babel/core": "7.29.7",
+    "@babel/preset-typescript": "7.29.7",
+    "@solidjs/babel-plugin": "catalog:solid",
+    "@types/babel__core": "7.20.5",
+    "@types/node": "24.13.2",
+    "jsdom": "29.1.1"
+  }
+}

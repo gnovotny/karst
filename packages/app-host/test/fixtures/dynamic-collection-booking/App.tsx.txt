@@ -1,0 +1,62 @@
+import "./App.css";
+import { createMemo, createSignal, For, Loading, Show } from "solid-js";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { withLiveRefresh } from "karst/reactive-data";
+import { addRecord, capacityByLocation, changeBooking, invalidCapacity, loadWorkspace, roomLocations, saveBooking } from "./operations";
+
+const workspace = withLiveRefresh(query(loadWorkspace, "workspace"));
+const capacity = withLiveRefresh(query(capacityByLocation, "capacity"));
+const locationIds = query(roomLocations, "room-locations");
+const refusedCapacity = query(invalidCapacity, "refused-capacity");
+const createRecord = action(addRecord);
+const createReservation = action(saveBooking);
+const setBookingState = action(changeBooking);
+
+export default function App() {
+  const data = createMemo(() => workspace());
+  const capacityRows = createMemo(() => capacity());
+  const locationRows = createMemo(() => locationIds());
+  const refusedRows = createMemo(() => refusedCapacity());
+  const add = useAction(createRecord);
+  const save = useAction(createReservation);
+  const change = useAction(setBookingState);
+  const [section, setSection] = createSignal("calendar");
+  const [search, setSearch] = createSignal("");
+  const [location, setLocation] = createSignal("all");
+  const [status, setStatus] = createSignal("all");
+  const [timezone, setTimezone] = createSignal("America/New_York");
+  const [message, setMessage] = createSignal("");
+  const [title, setTitle] = createSignal("");
+  const [member, setMember] = createSignal("");
+  const [room, setRoom] = createSignal("");
+  const [start, setStart] = createSignal("");
+  const [end, setEnd] = createSignal("");
+  const [recurrence, setRecurrence] = createSignal("");
+  const [resourceName, setResourceName] = createSignal("");
+
+  async function submitBooking() {
+    try { await save(member(), room(), title(), start(), end(), "", "confirmed", timezone(), recurrence()); setMessage("Booking saved."); setTitle(""); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not save booking."); }
+  }
+
+  function exportCsv(rows: readonly { title?: string | null; status?: string | null; start?: Date | string | null; end?: Date | string | null; id: string }[]) {
+    const quote = (value: unknown) => '"' + String(value ?? "").replaceAll('"', '""') + '"';
+    const text = [["Title", "Status", "Start", "End"], ...rows.map(row => [row.title, row.status, row.start, row.end])].map(row => row.map(quote).join(",")).join("\\n");
+    const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = "workspace-bookings.csv"; anchor.click(); URL.revokeObjectURL(url);
+  }
+
+  return <main class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="border-b bg-white"><div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5"><div><p class="text-xs font-bold uppercase tracking-[.22em] text-teal-700">COMMONPLACE · WORKSPACE</p><h1 class="text-2xl font-semibold">Booking desk</h1></div><div class="flex items-center gap-3"><label class="text-sm">Timezone <select class="rounded-lg border p-2" value={timezone()} onChange={event => setTimezone(event.currentTarget.value)}><option>America/New_York</option><option>Europe/London</option><option>Europe/Paris</option><option>Asia/Tokyo</option><option>Australia/Sydney</option><option>UTC</option></select></label><button class="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white" onClick={() => document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth" })}>+ New booking</button></div></div></header>
+    <div class="mx-auto max-w-7xl px-6 py-7"><section class="grid gap-4 md:grid-cols-4"><div class="rounded-2xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Bookings</p><strong class="text-3xl">{data().bookings.length}</strong><p class="mt-2 text-xs text-teal-700">Across your workspace</p></div><div class="rounded-2xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Rooms</p><strong class="text-3xl">{data().rooms.length}</strong><p class="mt-2 text-xs text-slate-500">Ready to reserve</p></div><div class="rounded-2xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Equipment pools</p><strong class="text-3xl">{data().equipment.length}</strong><p class="mt-2 text-xs text-slate-500">Shared resources</p></div><div class="rounded-2xl bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Members</p><strong class="text-3xl">{data().members.length}</strong><p class="mt-2 text-xs text-slate-500">In the directory</p></div></section>
+    <nav class="mt-7 flex gap-2 border-b">{[["calendar", "Calendar"], ["resources", "Resources & members"], ["history", "Change history"], ["utilization", "Utilization"]].map(item => <button class={section() === item[0] ? "border-b-2 border-teal-700 px-4 py-3 font-semibold text-teal-800" : "px-4 py-3 text-slate-500"} onClick={() => setSection(item[0])}>{item[1]}</button>)}</nav>
+    <Show when={section() === "calendar"}><div class="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]"><section class="rounded-2xl bg-white p-5 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-semibold">This week</h2><p class="text-sm text-slate-500">A live view of your shared spaces</p></div><button class="rounded-lg border px-3 py-2 text-sm" onClick={() => exportCsv(data().bookings.filter(row => status() === "all" || row.status === status()))}>Export filtered CSV</button></div><div class="mt-5 grid grid-cols-7 gap-2">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, index) => <div class="min-h-72 rounded-xl bg-slate-50 p-2"><p class="mb-3 text-xs font-semibold text-slate-500">{day} · {index + 9}</p><For each={data().bookings.filter(row => { const date = new Date(row.start ?? 0); return date.getDay() === (index + 1) % 7 && (status() === "all" || row.status === status()) && (search() === "" || String(row.title).toLowerCase().includes(search().toLowerCase())); })}>{row => <article class="mb-2 rounded-lg border-l-4 border-teal-600 bg-white p-2 shadow-sm"><p class="text-xs font-semibold">{row.title}</p><p class="text-[11px] text-slate-500">{new Date(row.start ?? 0).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", timeZone: timezone() })}</p><span class="text-[10px] uppercase text-teal-800">{row.status}</span><button class="ml-2 text-[10px] text-rose-700" onClick={async () => { try { await change(row.id, "cancelled"); setMessage("Booking cancelled."); } catch (error) { setMessage(error instanceof Error ? error.message : "Could not cancel."); } }}>Cancel</button></article>}</For></div>)}</div><p role="status" class="mt-3 text-sm text-teal-800">{message()}</p></section>
+    <section id="booking-form" class="rounded-2xl bg-white p-5 shadow-sm"><h2 class="text-lg font-semibold">Create booking</h2><p class="mb-4 text-sm text-slate-500">Reserve a room for your team.</p><div class="space-y-3"><label class="block text-sm">Booking name<input class="mt-1 w-full rounded-lg border p-2" value={title()} onInput={event => setTitle(event.currentTarget.value)} placeholder="e.g. Product planning" /></label><label class="block text-sm">Member<select class="mt-1 w-full rounded-lg border p-2" value={member()} onChange={event => setMember(event.currentTarget.value)}><option value="">Select member</option><For each={data().members}>{row => <option value={row.id}>{row.name}</option>}</For></select></label><label class="block text-sm">Room<select class="mt-1 w-full rounded-lg border p-2" value={room()} onChange={event => setRoom(event.currentTarget.value)}><option value="">Select room</option><For each={data().rooms}>{row => <option value={row.id}>{row.name}</option>}</For></select></label><div class="grid grid-cols-2 gap-3"><label class="text-sm">Starts<input type="datetime-local" class="mt-1 w-full rounded-lg border p-2" value={start()} onInput={event => setStart(event.currentTarget.value)} /></label><label class="text-sm">Ends<input type="datetime-local" class="mt-1 w-full rounded-lg border p-2" value={end()} onInput={event => setEnd(event.currentTarget.value)} /></label></div><label class="block text-sm">Repeat weekly until<input type="date" class="mt-1 w-full rounded-lg border p-2" value={recurrence()} onInput={event => setRecurrence(event.currentTarget.value)} /></label><button class="w-full rounded-lg bg-teal-700 px-4 py-3 font-semibold text-white" onClick={submitBooking}>Save booking</button></div></section></div></Show>
+    <Show when={section() === "resources"}><div class="mt-6 grid gap-5 md:grid-cols-3"><section class="rounded-2xl bg-white p-5"><h2 class="font-semibold">Locations</h2><For each={data().locations}>{row => <p class="mt-3 rounded-lg bg-slate-50 p-3">{row.name}</p>}</For><div class="mt-4 flex gap-2"><input class="min-w-0 rounded-lg border p-2" placeholder="New location" value={resourceName()} onInput={event => setResourceName(event.currentTarget.value)} /><button class="rounded-lg bg-teal-700 px-3 text-white" onClick={async () => { try { await add("location", resourceName(), ""); setResourceName(""); } catch (error) { setMessage(String(error)); } }}>Add</button></div></section><section class="rounded-2xl bg-white p-5"><h2 class="font-semibold">Rooms</h2><For each={data().rooms}>{row => <p class="mt-3 rounded-lg bg-slate-50 p-3">{row.name} <span class="text-xs text-slate-500">· capacity {row.capacity}</span></p>}</For><button class="mt-4 rounded-lg border px-3 py-2" onClick={async () => { const loc = data().locations[0]; if (loc) await add("room", "Focus room " + (data().rooms.length + 1), loc.id); }}>+ Add room</button></section><section class="rounded-2xl bg-white p-5"><h2 class="font-semibold">Equipment pools</h2><For each={data().equipment}>{row => <p class="mt-3 rounded-lg bg-slate-50 p-3">{row.name}<span class="float-right text-sm text-slate-500">{row.available} available</span></p>}</For><button class="mt-4 rounded-lg border px-3 py-2" onClick={async () => { const loc = data().locations[0]; if (loc) await add("equipment", "Video kit " + (data().equipment.length + 1), loc.id); }}>+ Add equipment</button></section><section class="rounded-2xl bg-white p-5 md:col-span-3"><h2 class="font-semibold">Members</h2><div class="mt-3 flex flex-wrap gap-3"><For each={data().members}>{row => <span class="rounded-full bg-slate-100 px-4 py-2 text-sm">{row.name}{row.email ? " · " + row.email : ""}</span>}</For><input class="rounded-lg border p-2" placeholder="Search members / resources" value={search()} onInput={event => setSearch(event.currentTarget.value)} /><button class="rounded-lg border px-3" onClick={async () => { await add("member", resourceName() || "New member", ""); }}>Add member</button></div></section></div></Show>
+    <Show when={section() === "history"}><section class="mt-6 rounded-2xl bg-white p-5"><h2 class="text-lg font-semibold">Saved change history</h2><For each={data().history}>{row => <div class="flex justify-between border-b py-3"><span>{row.detail}</span><span class="text-sm text-slate-500">{new Date(row.createdAt ?? 0).toLocaleString([], { timeZone: timezone() })}</span></div>}</For></section></Show>
+    <Show when={section() === "utilization"}><section class="mt-6 rounded-2xl bg-white p-5"><h2 class="text-lg font-semibold">Utilization dashboard</h2><p class="text-sm text-slate-500">Confirmed reservations by shared resource</p><div class="mt-4 grid gap-3 md:grid-cols-3"><For each={data().rooms}>{resource => <div class="rounded-xl bg-slate-50 p-4"><p class="font-semibold">{resource.name}</p><p class="mt-2 text-sm text-teal-800">{data().bookings.filter(row => row.roomId === resource.id && row.status === "confirmed").length} confirmed bookings</p></div>}</For><For each={data().equipment}>{resource => <div class="rounded-xl bg-slate-50 p-4"><p class="font-semibold">{resource.name}</p><p class="mt-2 text-sm text-teal-800">Pool capacity {resource.available}</p></div>}</For></div></section></Show>
+    </div>
+  </main>;
+}
+
+export const routes = defineRoutes([{ path: "/", component: App }]);

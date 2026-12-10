@@ -1,0 +1,23 @@
+diff --git a/lib/punycode.js b/lib/punycode.js
+index 6121923f2..dec99e1ac 100644
+--- a/lib/punycode.js
++++ b/lib/punycode.js
+@@ -1,16 +1,6 @@
+ 'use strict';
+-const {
+-  isInsideNodeModules,
+-} = internalBinding('util');
+-
+-if (!isInsideNodeModules()) {
+-	process.emitWarning(
+-		'The `punycode` module is deprecated. Please use a userland ' +
+-		'alternative instead.',
+-		'DeprecationWarning',
+-		'DEP0040',
+-	);
+-}
++// node-worker: DEP0040 is emitted when a program requires the module (src/node/guest/builtins/index.ts),
++// not when the worker bundle evaluates this file.
+ 
+ /** Highest positive signed 32-bit float value */
+ const maxInt = 2147483647; // aka. 0x7FFFFFFF or 2^31-1

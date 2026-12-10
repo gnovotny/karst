@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // `paths` replaces the parent map. Restate the ecosystem names the src
+    // program already carries; the fork specifier is test-only.
+    "paths": {
+      "solid-js": ["../solid-kernel/types/solid/src/index.d.ts"],
+      "solid-js/internal": ["../solid-kernel/types/solid/src/internal.d.ts"],
+      "@solidjs/signals": ["../solid-kernel/types/signals/src/index.d.ts"],
+      "@karst/solid-kernel/signals": ["../solid-kernel/types/signals/src/index.d.ts"],
+      // Template tests import library templates, which keep the public `karst/*` specifiers.
+      "karst/catalog": ["../karst/src/exports/catalog.ts"],
+      "karst/catalog/logic": ["../karst/src/exports/catalog/logic.ts"],
+      "karst/db": ["../karst/src/exports/db.ts"],
+      "karst/auth": ["../karst/src/exports/auth.ts"],
+      "karst/reactive-data": ["../karst/src/exports/reactive-data/index.ts"],
+      "karst/templates": ["../karst/src/exports/templates.ts"]
+    }
+  },
+  "include": ["test"],
+  // A fixture starter imports the package it declares, which only a project installs.
+  "exclude": ["test/fixtures/starters"]
+}

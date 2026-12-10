@@ -1,0 +1,109 @@
+import { create, find, findById, findOne, update, drizzle } from "karst/db";
+import { orders, products, customers, stockAdjustments } from "karst/db/schema";
+import { eq, sql } from "drizzle-orm";
+
+export async function listProducts(): Promise<readonly { id: string; sku: string | null; name: string | null; category: string | null; unitPrice: number | null; stock: number | null }[]> {
+  "use server";
+  return find({ collection: "products", select: { id: true, sku: true, name: true, category: true, unitPrice: true, stock: true }, sort: [{ name: "asc" }], limit: null });
+}
+
+export async function listCustomers(): Promise<readonly { id: string; name: string | null; email: string | null }[]> {
+  "use server";
+  return find({ collection: "customers", select: { id: true, name: true, email: true }, sort: [{ name: "asc" }], limit: null });
+}
+
+export async function listOrders(): Promise<readonly { id: string; customerId: string | null; status: string | null; total: number | null; lines: unknown }[]> {
+  "use server";
+  return find({ collection: "orders", select: { id: true, customerId: true, status: true, total: true, lines: true }, sort: [{ id: "desc" }], limit: null });
+}
+
+export async function listAdjustments(): Promise<readonly { id: string; productId: string | null; delta: number | null; reason: string | null; createdAt: Date | null }[]> {
+  "use server";
+  return find({ collection: "stock_adjustments", select: { id: true, productId: true, delta: true, reason: true, createdAt: true }, sort: [{ createdAt: "desc" }], limit: null });
+}
+
+export async function saveProduct(input: { id?: string; sku: string; name: string; category: string; unitPrice: number; stock?: number }): Promise<boolean> {
+  "use server";
+  const sku = input.sku.trim();
+  if (!sku || !input.name.trim() || !input.category.trim() || !Number.isFinite(input.unitPrice) || input.unitPrice < 0) throw new Error("Enter a valid product and non-negative price.");
+  if (input.id) await update({ collection: "products", id: input.id, data: { sku, name: input.name.trim(), category: input.category.trim(), unitPrice: input.unitPrice } });
+  else await create({ collection: "products", data: { sku, name: input.name.trim(), category: input.category.trim(), unitPrice: input.unitPrice, stock: input.stock ?? 0 } });
+  return true;
+}
+
+export async function saveCustomer(input: { name: string; email: string }): Promise<boolean> {
+  "use server";
+  if (!input.name.trim() || !input.email.includes("@")) throw new Error("Enter a customer name and valid email.");
+  await create({ collection: "customers", data: { name: input.name.trim(), email: input.email.trim().toLowerCase() } });
+  return true;
+}
+
+export async function adjustStock(productId: string, delta: number, reason: string): Promise<boolean> {
+  "use server";
+  if (!Number.isInteger(delta) || delta === 0 || !reason.trim()) throw new Error("Enter a non-zero whole-unit adjustment and reason.");
+  const product = await findById({ collection: "products", id: productId });
+  if (!product) throw new Error("Product not found.");
+  const next = (product.stock ?? 0) + delta;
+  if (next < 0) throw new Error("Adjustment would make stock negative.");
+  await update({ collection: "products", id: productId, data: { stock: next } });
+  await create({ collection: "stock_adjustments", data: { productId, delta, reason: reason.trim(), createdAt: new Date() } });
+  return true;
+}
+
+export async function saveDraft(input: { id?: string; customerId: string; lines: { productId: string; quantity: number }[] }): Promise<boolean> {
+  "use server";
+  if (!input.customerId || input.lines.length === 0) throw new Error("Choose a customer and at least one line item.");
+  const customer = await findById({ collection: "customers", id: input.customerId });
+  if (!customer) throw new Error("Customer not found.");
+  const lines = [] as { productId: string; name: string; quantity: number; unitPrice: number; lineTotal: number }[];
+  for (const line of input.lines) {
+    if (!Number.isInteger(line.quantity) || line.quantity < 1) throw new Error("Quantities must be positive whole numbers.");
+    const product = await findById({ collection: "products", id: line.productId });
+    if (!product) throw new Error("A selected product no longer exists.");
+    lines.push({ productId: product.id, name: product.name ?? "Product", quantity: line.quantity, unitPrice: product.unitPrice ?? 0, lineTotal: (product.unitPrice ?? 0) * line.quantity });
+  }
+  const total = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+  if (input.id) {
+    const prior = await findById({ collection: "orders", id: input.id });
+    if (!prior || prior.status !== "draft") throw new Error("Only draft orders can be edited.");
+    await update({ collection: "orders", id: input.id, data: { customerId: input.customerId, lines, total } });
+  } else await create({ collection: "orders", data: { customerId: input.customerId, status: "draft", lines, total } });
+  return true;
+}
+
+export async function changeOrderStatus(id: string, nextStatus: string): Promise<boolean> {
+  "use server";
+  const order = await findById({ collection: "orders", id });
+  if (!order) throw new Error("Order not found.");
+  const lines = order.lines as { productId: string; quantity: number }[];
+  if (nextStatus === "confirmed") {
+    if (order.status !== "draft") throw new Error("Only draft orders can be confirmed.");
+    for (const line of lines) {
+      const product = await findById({ collection: "products", id: line.productId });
+      if (!product || (product.stock ?? 0) < line.quantity) throw new Error("Insufficient stock; no inventory was changed.");
+    }
+    for (const line of lines) {
+      const product = await findById({ collection: "products", id: line.productId });
+      await update({ collection: "products", id: line.productId, data: { stock: (product?.stock ?? 0) - line.quantity } });
+    }
+    await update({ collection: "orders", id, data: { status: "confirmed" } });
+  } else if (nextStatus === "fulfilled") {
+    if (order.status !== "confirmed") throw new Error("Only confirmed orders can be fulfilled.");
+    await update({ collection: "orders", id, data: { status: "fulfilled" } });
+  } else if (nextStatus === "cancelled") {
+    if (order.status === "cancelled" || order.status === "fulfilled") throw new Error("This order cannot be cancelled.");
+    if (order.status === "confirmed") {
+      for (const line of lines) {
+        const product = await findById({ collection: "products", id: line.productId });
+        if (product) await update({ collection: "products", id: line.productId, data: { stock: (product.stock ?? 0) + line.quantity } });
+      }
+    }
+    await update({ collection: "orders", id, data: { status: "cancelled" } });
+  } else throw new Error("Unsupported order status.");
+  return true;
+}
+
+export async function dashboard(): Promise<{ byStatus: readonly { status: string | null; total: number }[] }> {
+  "use server";
+  return drizzle.select({ status: orders.status, total: sql<number>`sum(${orders.total})` }).from(orders).groupBy(orders.status);
+}

@@ -1,0 +1,46 @@
+{
+  "name": "@karst/style-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cold-style-provider": "./src/cold-style-provider.ts",
+    "./cold-style-runtime": "./src/cold-style-runtime.ts",
+    "./final-style-codecs": "./src/final-style-codecs.ts",
+    "./stylesheet-nf": "./src/stylesheet-nf.ts",
+    "./stylesheet-identity": "./src/stylesheet-identity.ts",
+    "./asset-mime": "./src/asset-mime.ts",
+    "./identity": "./src/identity.ts",
+    "./project-authority": "./src/project-authority.ts",
+    "./session-core": "./src/session-core.ts",
+    "./project-candidates": "./src/project-candidates.ts",
+    "./oxide-scanner": "./src/oxide-scanner.ts",
+    "./internal/cold-style-authority": "./src/cold-style-runtime-internal.ts",
+    "./style-rule-key": "./src/style-rule-key.ts",
+    "./stylesheet-rules": "./src/stylesheet-rules.ts",
+    "./class-roles": "./src/class-roles.ts",
+    "./tailwind-palette": "./src/tailwind-palette.ts",
+    "./program-style-compiler": "./src/program-style-compiler.ts",
+    "./catalog-style-contract": "./src/catalog-style-contract-session.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/catalog": "workspace:*",
+    "@karst/crypto": "workspace:*",
+    "@karst/nf-transform": "workspace:*",
+    "@tailwindcss/oxide": "4.3.2",
+    "lightningcss": "1.32.0",
+    "postcss": "8.5.33",
+    "tailwindcss": "4.3.2"
+  },
+  "devDependencies": {
+    "@karst/nf-core": "workspace:*",
+    "playwright": "1.61.1"
+  }
+}

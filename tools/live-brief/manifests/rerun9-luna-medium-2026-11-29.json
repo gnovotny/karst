@@ -1,0 +1,33 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-29",
+  "question": "Sweep9 rerun, luna medium at main 31bd87a252866ce5294ce31136a51c03429da58a, the two briefs whose sweep9 failures had Karst causes (reading-list, customers-orders) after their fixes: a page's labels no longer overwrite an explicit list header, and the facts rule lets an asked-for sample record fill a missing required field with an example value. Both luna arms, one repetition. Read each trial's status and whether the header and the seed rows held. Descriptive, no thresholds.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "31bd87a252866ce5294ce31136a51c03429da58a"
+    },
+    {
+      "id": "hand-written",
+      "ref": "31bd87a252866ce5294ce31136a51c03429da58a",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    }
+  ],
+  "briefs": [
+    "reading-list",
+    "customers-orders"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1193,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

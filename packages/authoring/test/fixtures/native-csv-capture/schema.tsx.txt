@@ -1,0 +1,33 @@
+import { collection } from "karst/db";
+
+export const Location = collection("locations", {
+  name: { type: "text", required: true },
+  address: { type: "text" },
+});
+export const Resource = collection("resources", {
+  name: { type: "text", required: true },
+  kind: { type: "enum", values: ["room", "equipment"], required: true },
+  locationId: { type: "text", required: true },
+  capacity: { type: "number", required: true, default: 1 },
+});
+export const Member = collection("members", {
+  name: { type: "text", required: true },
+  email: { type: "text", required: true },
+});
+export const Booking = collection("bookings", {
+  memberId: { type: "text", required: true },
+  roomId: { type: "text", required: true },
+  equipment: { type: "text", required: true, default: "{}" },
+  startsAt: { type: "date", required: true },
+  endsAt: { type: "date", required: true },
+  timezone: { type: "text", required: true },
+  status: { type: "enum", values: ["draft", "confirmed", "cancelled", "waitlisted"], required: true },
+  seriesId: { type: "text" },
+  occurrenceKey: { type: "text" },
+  cancelledAt: { type: "date" },
+});
+export const BookingChange = collection("booking_changes", {
+  bookingId: { type: "text", required: true },
+  changedAt: { type: "date", required: true },
+  summary: { type: "text", required: true },
+});

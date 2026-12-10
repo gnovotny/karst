@@ -1,0 +1,26 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "Rerun of customers-orders on luna medium at main dc5f72f7e9f182114583e291508c4ed9aa28bb5a after the relatedTitle type fix (9911c5ab5) and the field-add line in slot notices: ok, refusals by code before the saved write, hand edits and seed rows, against the 2026-11-26 settings run (2 of 4, both misses the relatedTitle bug). Descriptive, no thresholds. Invalid trials are not counted.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "dc5f72f7e9f182114583e291508c4ed9aa28bb5a"
+    }
+  ],
+  "briefs": [
+    "customers-orders"
+  ],
+  "repetitions": 4,
+  "orderSeed": 1126,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds, the follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-28",
+  "question": "Full sweep, luna medium at main 72dd6f5912c3c12f0b5daccc76b986e91ad387dc, four instruction sets (default, hand-written, templates-first, ask-first), all 18 briefs, one repetition, after the 11-27/28 refusal work (source_edit match, element addresses, template-fill rewrites, batch order, ManyToMany, CRUD where/sort, source-write gate, router-link rewrite) and the prompt prune. [HUMAN 2026-11-27] chose this run: read ok next to the refused-write rate (refused or error write results over all write results) per arm and per brief, refusals by code and whether the next write recovered, KST_APPLICATION_WRITE_REWRITTEN and KST_REPLACEMENT_SKIPPED notices and whether the model followed them, questions asked (ask-first should ask on the vague briefs). The harness answers each ask_questions question with its recommended option, else the first. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Descriptive, no thresholds.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "72dd6f5912c3c12f0b5daccc76b986e91ad387dc"
+    },
+    {
+      "id": "hand-written",
+      "ref": "72dd6f5912c3c12f0b5daccc76b986e91ad387dc",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    },
+    {
+      "id": "templates-first",
+      "ref": "72dd6f5912c3c12f0b5daccc76b986e91ad387dc",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    },
+    {
+      "id": "ask-first",
+      "ref": "72dd6f5912c3c12f0b5daccc76b986e91ad387dc",
+      "instructionSet": ["probing"],
+      "promptMarker": "Ask about open choices first, then build."
+    }
+  ],
+  "briefs": [
+    "stargazing",
+    "bakery",
+    "editorial",
+    "todo",
+    "tracker",
+    "customers-orders",
+    "reading-list",
+    "reading-list-not-found",
+    "support-dashboard",
+    "class-booking",
+    "kanban",
+    "cafe-menu",
+    "volunteer-rota",
+    "plant-stock",
+    "recipe-box",
+    "tool-library",
+    "dog-walker",
+    "plant-watering"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1134,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

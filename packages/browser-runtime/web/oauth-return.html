@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Karst sign-in</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5257'/%3E%3Cg id='hills'%3E%3Cpath fill='%238aabac' d='M17 20c1.5-2.5 3-4.5 4-6 1.2-2 1.8-5 4.5-5 2 0 2.5 2.5 3 4.5.3 1.5.5 3.5.5 6.5z'/%3E%3Cpath fill='%23bdd0cf' d='M8.5 20c1.5-2 2.5-4.5 3.2-7C12.8 9 14 6 17 6s4 6.5 5 6.5c1.5 0 2.5 3.5 3 7.5z'/%3E%3Cpath fill='%23eef4f1' d='M3 20C3 15 5 10 8 10c2.5 0 2.5 4 3.5 4 1.5 0 3 3 4.5 6z'/%3E%3C/g%3E%3Cuse href='%23hills' transform='matrix(1 0 0 -.4 0 30)' opacity='.35'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/host/page.css" />
+  </head>
+  <body>
+    <!-- The launcher's layout and message text (`page.css` `.screen`). -->
+    <main class="screen">
+      <div class="stage">
+        <section class="content">
+          <div class="message-text">
+            <h1 class="card-title">Sign-in</h1>
+            <p id="status" class="card-description" role="status">Signing in…</p>
+            <div id="fallback" class="card-description" hidden>
+              <p>Paste the address:</p>
+              <p><code id="address"></code></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./oauth-return.js"></script>
+  </body>
+</html>

@@ -1,0 +1,902 @@
+[
+  {
+    "path": "app/main.tsx",
+    "source": "// first\nconst a = 1; // after a\n// second\nconst b = 1; /* after b */\n",
+    "text": "// first\nconst a = 1; // after a\n// second\nconst b = 1; /* after b */\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "// first\nconst a = 1; // after a\n// second\nconst b = 1; /* after b */\nexport {};\n",
+    "text": "// first\nconst a = 1; // after a\n// second\nconst b = 1; /* after b */\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "const a = 1 /* note */ + 2;\n",
+    "text": "const a = 1 /* note */ + 2;\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const o = { /* none */ };\n",
+    "text": "export const o = { /* none */ };\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function noop() {\n  // noop\n}\n",
+    "text": "export function noop() {\n  // noop\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function A() {\n  const f = () => {\n    /* dispose */\n  };\n  return f;\n}\n",
+    "text": "export function A() {\n  function f() {\n    /* dispose */\n  }\n  return f;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function A() {\n  function f() {\n    /* dispose */\n  }\n  return f;\n}\n",
+    "text": "export function A() {\n  function f() {\n    /* dispose */\n  }\n  return f;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function g() {\n  try {\n    JSON.parse(\"x\");\n  } catch { /* ignore */ }\n}\n",
+    "text": "export function g() {\n  try {\n    JSON.parse(\"x\");\n  } catch { /* ignore */ }\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function g() {\n  try {\n    JSON.parse(\"x\");\n  } catch {\n    // ignore\n  }\n}\n",
+    "text": "export function g() {\n  try {\n    JSON.parse(\"x\");\n  } catch {\n    // ignore\n  }\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function g(x: number) {\n  if (x) {\n    // first\n    // second\n  }\n  return x;\n}\n",
+    "text": "export function g(x: number) {\n  if (x) {\n    // first\n    // second\n  }\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "const a = 1;\n\n// whole module note\n\nconst b = 2;\n",
+    "text": "const a = 1;\n\n// whole module note\n\nconst b = 2;\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function App() { return <div>{/* use active table */}</div>; }",
+    "text": "function App() {\n  return (\n    <div>{/* use active table */}</div>\n  );\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function App() { return <div>{/* note */}<span>ok</span></div>; }",
+    "text": "function App() {\n  return (\n    <div>{/* note */}\n      <span>\n        ok\n      </span>\n    </div>\n  );\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "// first\n// second\nconst a = 1;\n",
+    "text": "// first\n// second\nconst a = 1;\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "// @ts-nocheck\nconst a = 1;\n// @ts-ignore\nconst b = a + 1;\n",
+    "text": "// @ts-nocheck\nconst a = 1;\n// @ts-ignore\nconst b = a + 1;\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function f() { // @ts-ignore\nreturn 1; }",
+    "text": "function f() {\n  // @ts-ignore\n  return 1;\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { x } from \"./x\";\n\n// between imports\n\nimport { y } from \"./y\";\n\n// after imports\n",
+    "text": "import { type x } from \"./x\";\n\n// between imports\n\nimport { type y } from \"./y\";\n\n// after imports\n\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { x } from \"./x\"; // @ts-ignore\nconst b: string = x;\n",
+    "text": "import { x } from \"./x\"; // @ts-ignore\nconst b: string = x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "const a = 1;\n\n// note\n\nimport { x } from \"./x\";\nconst b = x;\n",
+    "text": "import { x } from \"./x\";\n\nconst a = 1;\n\n// note\n\nconst b = x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { x } from \"./x\";\n\nconst a = 1;\n\n// note\n\nconst b = x;\n",
+    "text": "import { x } from \"./x\";\n\nconst a = 1;\n\n// note\n\nconst b = x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "const a = 1;\n\nimport { x } from \"./x\";\n\n// note\n\nconst b = x;\n",
+    "text": "import { x } from \"./x\";\n\nconst a = 1;\n\n// note\n\nconst b = x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "const a = 1; // first\nimport { x } from \"./x\";\nconst b = x;\n",
+    "text": "import { x } from \"./x\";\n\nconst a = 1; // first\nconst b = x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { x } from \"./x\";\n\nconst a = 1; // first\nconst b = x;\n",
+    "text": "import { x } from \"./x\";\n\nconst a = 1; // first\nconst b = x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function App() {\n  return <div\n    // why title\n    title=\"hi\"\n    className=\"a\" // why class\n    onClick={() => 1}\n  />;\n}\n",
+    "text": "export function App() {\n  return (\n    <div\n      // why title\n      title=\"hi\"\n      class=\"a\" // why class\n      onClick={() => 1}\n    />\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function App() {\n  return (\n    <div\n      // why title\n      title=\"hi\"\n      class=\"a\" // why class\n      onClick={() => 1}\n    />\n  );\n}\n",
+    "text": "export function App() {\n  return (\n    <div\n      // why title\n      title=\"hi\"\n      class=\"a\" // why class\n      onClick={() => 1}\n    />\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function App(props: { t: string }) {\n  return <div title={/* note */ \"hi\"} aria-label={props.t /* label */} />;\n}\n",
+    "text": "export function App(props: {\n    t: string;\n}) {\n  return (\n    <div\n      title={/* note */ \"hi\"}\n      aria-label={props.t /* label */}\n    />\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function App(props: {\n    t: string;\n}) {\n  return (\n    <div\n      title={/* note */ \"hi\"}\n      aria-label={props.t /* label */}\n    />\n  );\n}\n",
+    "text": "export function App(props: {\n    t: string;\n}) {\n  return (\n    <div\n      title={/* note */ \"hi\"}\n      aria-label={props.t /* label */}\n    />\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function App() {\n  return <label for=\"x\" /* the input */>hi</label>;\n}\n",
+    "text": "export function App() {\n  return (\n    <label\n      for=\"x\" /* the input */\n    >\n      hi\n    </label>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function App() {\n  return (\n    <label\n      for=\"x\" /* the input */\n    >\n      hi\n    </label>\n  );\n}\n",
+    "text": "export function App() {\n  return (\n    <label\n      for=\"x\" /* the input */\n    >\n      hi\n    </label>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function App() { return <div title=/* note */\"hello\" />; }",
+    "text": "function App() {\n  return (\n    <div\n      title={/* note */ \"hello\"}\n    />\n  );\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function App() {\n  return (\n    <div\n      title={/* note */ \"hello\"}\n    />\n  );\n}\nexport {};\n",
+    "text": "function App() {\n  return (\n    <div\n      title={/* note */ \"hello\"}\n    />\n  );\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function App() { return <div title= /* note */ 'hello' />; }",
+    "text": "function App() {\n  return (\n    <div\n      title={/* note */ \"hello\"}\n    />\n  );\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function App() { return <div title=/* first */ /* second */\"hello\" />; }",
+    "text": "function App() {\n  return (\n    <div\n      title={/* first */ /* second */ \"hello\"}\n    />\n  );\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function App() {\n  return (\n    <div\n      title={/* first */ /* second */ \"hello\"}\n    />\n  );\n}\nexport {};\n",
+    "text": "function App() {\n  return (\n    <div\n      title={/* first */ /* second */ \"hello\"}\n    />\n  );\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function App() { return <div title=// note\n\"hello\" />; }",
+    "text": "function App() {\n  return (\n    <div\n      title={// note\n        \"hello\"}\n    />\n  );\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function App() {\n  return (\n    <div\n      title={// note\n        \"hello\"}\n    />\n  );\n}\nexport {};\n",
+    "text": "function App() {\n  return (\n    <div\n      title={// note\n        \"hello\"}\n    />\n  );\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function App() { return <div className=/* note */\"hello\" />; }",
+    "text": "function App() {\n  return (\n    <div\n      class={/* note */ \"hello\"}\n    />\n  );\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function App() {\n  return (\n    <div\n      class={/* note */ \"hello\"}\n    />\n  );\n}\nexport {};\n",
+    "text": "function App() {\n  return (\n    <div\n      class={/* note */ \"hello\"}\n    />\n  );\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export type P = {\n  id: string; // the id\n};\n",
+    "text": "export type P = {\n    id: string; // the id\n\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export type P = {\n    id: string; // the id\n\n};\n",
+    "text": "export type P = {\n    id: string; // the id\n\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export interface P {\n  id: string; // the id\n}\n",
+    "text": "export interface P {\n    id: string; // the id\n\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export interface P {\n    id: string; // the id\n\n}\n",
+    "text": "export interface P {\n    id: string; // the id\n\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export type P = {\n  id: string; // the id\n  name: string;\n};\n",
+    "text": "export type P = {\n    id: string; // the id\n\n    name: string;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export type P = {\n    id: string; // the id\n\n    name: string;\n};\n",
+    "text": "export type P = {\n    id: string; // the id\n\n    name: string;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export type P = { id: string; // the id\n};\nexport type Q = { id: string; // second id\n};\n",
+    "text": "export type P = {\n    id: string; // the id\n\n};\nexport type Q = {\n    id: string; // second id\n\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export type P = {\n    id: string; // the id\n\n};\nexport type Q = {\n    id: string; // second id\n\n};\n",
+    "text": "export type P = {\n    id: string; // the id\n\n};\nexport type Q = {\n    id: string; // second id\n\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "/* retained source note */\n",
+    "text": "/* retained source note */\n\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "// @ts-nocheck\n// imported value note\nimport { value } from \"./value\"; // import tail\nconst result = value;\n",
+    "text": "// @ts-nocheck\n// imported value note\nimport { value } from \"./value\"; // import tail\n\nconst result = value;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "// component note\nimport { Widget } from \"./widget\";\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = <Widget />;\n",
+    "text": "// component note\nimport { Widget } from \"./widget\";\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  const doubled = count() * 2;\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "// component note\nimport { Widget } from \"./widget\";\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n",
+    "text": "// component note\nimport { Widget } from \"./widget\";\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { Widget } from \"./widget\";\n// marker note\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = <Widget />;\n",
+    "text": "import { Widget } from \"./widget\";\n// marker note\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { Widget } from \"./widget\";\n// marker note\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n",
+    "text": "import { Widget } from \"./widget\";\n// marker note\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { Widget } from \"./widget\";\n// scoped note\n\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = <Widget />;\n",
+    "text": "import { Widget } from \"./widget\";\n\n// scoped note\n\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { Widget } from \"./widget\";\n\n// scoped note\n\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n",
+    "text": "import { Widget } from \"./widget\";\n\n// scoped note\n\nimport { collection } from \"karst/db\";\nexport const Task = collection(\"task\", { title: { type: \"text\" } });\nconst root = (\n  <Widget />\n);\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { collection, drizzle } from \"karst/db\"; // schema and database note\nconst Task = collection(\"task\", { title: { type: \"text\" } });\nfunction rows(): any { \"use server\"; return drizzle.select(); }\n",
+    "text": "import { collection, drizzle } from \"karst/db\"; // schema and database note\nconst Task = collection(\"task\", { title: { type: \"text\" } });\nfunction rows(): any {\n  \"use server\";\n  return drizzle.select();\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { collection, drizzle } from \"karst/db\"; // schema and database note\nconst Task = collection(\"task\", { title: { type: \"text\" } });\nfunction rows(): any {\n  \"use server\";\n  return drizzle.select();\n}\nexport {};\n",
+    "text": "import { collection, drizzle } from \"karst/db\"; // schema and database note\nconst Task = collection(\"task\", { title: { type: \"text\" } });\nfunction rows(): any {\n  \"use server\";\n  return drizzle.select();\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal, type Accessor } from \"solid-js\"; // signal note\nconst [n] = createSignal(1);\nexport const g: Accessor<number> = n;\n",
+    "text": "import { type Accessor, createSignal } from \"solid-js\"; // signal note\nconst [n] = createSignal(1);\nexport const g: Accessor<number> = n;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { type Accessor, createSignal } from \"solid-js\"; // signal note\nconst [n] = createSignal(1);\nexport const g: Accessor<number> = n;\n",
+    "text": "import { type Accessor, createSignal } from \"solid-js\"; // signal note\nconst [n] = createSignal(1);\nexport const g: Accessor<number> = n;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { value } from \"./value\";\nconst result = /* use site */ value;\n",
+    "text": "import { value } from \"./value\";\n\nconst result = /* use site */\nvalue;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "function f(x: number /* parameter note */) { return x; }",
+    "text": "function f(x: number /* parameter note */ ) {\n  return x;\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\nimport { Badge } from \"@acme/ui\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Badge tone=\"info\">\n        {label}\n      </Badge>\n      <hr />\n      <br />\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { type Item, helper } from \"./util\";\nconst first: Item = { id: \"1\" };\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/util.ts",
+    "source": "// Formats a count.\nexport function helper(n: number): string {\n  // inner note\n  return String(n);\n}\n",
+    "text": "// Formats a count.\nexport function helper(n: number): string {\n  return `#${n}`;\n}\n\n// inner note\n\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = `n=${count()}`; // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { Card } from \"./card\";\nimport { helper } from \"./util\";\nimport { createSignal } from \"solid-js\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <em>\n        {label}\n      </em>\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <section>\n      <Card title={label} />\n    </section>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() * 10}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n      <footer>\n        {label}\n      </footer>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const tag = \"x\";\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <hr />\n      <Card title={label} />\n      <strong>\n        {count()}\n      </strong>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  const total = count() * 2;\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n      <footer>\n        {total}\n      </footer>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <hr />\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <hr />\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const tag = \"x\";\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <hr />\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\nimport { Badge } from \"@acme/ui\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Badge />\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n      <b>\n        {nowhere}\n      </b>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n      <hr />\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <br />\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n      <hr />\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\nimport { Badge } from \"@acme/ui\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n      <Badge />\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n      <b>\n        {label}\n        {undefined}\n      </b>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  const C = Card;\n  return (\n    <div class=\"x\">\n      <C title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  const C = Card;\n  return (\n    <div class=\"x\">\n      <C title={label} />\n      <span>\n        {count() + 1}\n      </span>\n      <Card title=\"x\" />\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import { createSignal } from \"solid-js\";\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\nimport type { Item } from \"./util\";\n\nconst first: Item = { id: \"1\" };\n\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>{count() + 1}</span>\n    </div>\n  );\n}\n",
+    "text": "import { createSignal } from \"solid-js\";\n\nimport { Card } from \"./card\";\nimport { helper } from \"./util\";\nimport {} from \"./util\";\nconst first = { id: \"1\" };\n// Leading note on App.\nexport default function App() {\n  const [count, setCount] = createSignal(0);\n  const label = helper(count()); // trailing note\n  return (\n    <div class=\"x\">\n      <Card title={label} />\n      <span>\n        {count() + 1}\n      </span>\n    </div>\n  );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function f() { return Math.random(/* empty */); }",
+    "text": "export function f() {\n  return Math.random( /* empty */ );\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function f(/* first */x:number) { return x; }",
+    "text": "export function f( /* first */ x: number) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function f(): /* type */ number { return 1; }",
+    "text": "export function f(): /* type */ number {\n  return 1;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const f = (x:number) /* colon */ : number => x;",
+    "text": "export function f(x: number) /* colon */ : number {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const x=1; export const a=x /* question */ ? 1 /* colon */ : 2;",
+    "text": "export const x = 1;\nexport const a = x /* question */ ? 1 /* colon */ : 2;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const a = [1,2][0 /* index */];",
+    "text": "export const a = [1, 2][0 /* index */ ];\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const a = { [1 /* computed */]:2 };",
+    "text": "export const a = { [1 /* computed */ ]: 2 };\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const a /* colon */ : number = 1;",
+    "text": "export const a /* colon */ : number = 1;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const a = [1 /* comma */, 2];",
+    "text": "export const a = [1 /* comma */ , 2];\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function f() { return Math.max(1 /* comma */, 2); }",
+    "text": "export function f() {\n  return Math.max(1 /* comma */ , 2);\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const a = { x /* colon */: 1 };",
+    "text": "export const a = { x /* colon */ : 1 };\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function f(x: number | /* type */ null) { return x; }",
+    "text": "export function f(x: number | /* type */ null) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function f(x: number) { return - /* unary */ x; }",
+    "text": "export function f(x: number) {\n  return -/* unary */\nx;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const o = {a:1}; export const n=o /* dot */ .a;",
+    "text": "export const o = { a: 1 };\nexport const n = o /* dot */.a;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const a = { /* inside */ x:1 };",
+    "text": "export const a = { /* inside */ x: 1 };\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export interface T extends Foo</* note */ Bar> { x: string; }",
+    "text": "export interface T extends Foo< /* note */ Bar> {\n    x: string;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "type T = number /* note */;",
+    "text": "type T = number /* note */ ;\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "type T = Foo<Bar> /* note */;",
+    "text": "type T = Foo<Bar> /* note */ ;\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "interface T extends Foo<Bar> /* note */ { x: string; }",
+    "text": "interface T extends Foo<Bar> /* note */ {\n    x: string;\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "interface T extends Foo<Bar>, Baz<Qux> /* note */ { x: string; }",
+    "text": "interface T extends Foo<Bar>, Baz<Qux> /* note */ {\n    x: string;\n}\nexport {};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export // c\nconst x = 1;",
+    "text": "export // c\nconst x = 1;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const // c\nx = 1;",
+    "text": "export const // c\nx = 1;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const x // c\n= 1;",
+    "text": "export const x // c\n= 1;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export // c\nlet x: number = 1;",
+    "text": "export // c\nlet x: number = 1;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export let // c\nx: number = 1;",
+    "text": "export let // c\nx: number = 1;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export let x: number // c\n= 1;",
+    "text": "export let x: number // c\n= 1;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export // c\nfunction f(x: number): number { return x; }",
+    "text": "export // c\nfunction f(x: number): number {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function // c\nf(x: number): number { return x; }",
+    "text": "export function // c\nf(x: number): number {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export // c\ntype T = number;",
+    "text": "export // c\ntype T = number;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export type T // c\n= number;",
+    "text": "export type T // c\n= number;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export // c\ninterface T { x: number; }",
+    "text": "export // c\ninterface T {\n    x: number;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export interface T // c\n{ x: number; }",
+    "text": "export interface T // c\n{\n    x: number;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import {a} from \"./m\"; // @ts-ignore\nconst x = a;",
+    "text": "import { a } from \"./m\"; // @ts-ignore\nconst x = a;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import {a} from \"./m\"; // @ts-ignore\n\nconst x = a;",
+    "text": "import { a } from \"./m\"; // @ts-ignore\n\nconst x = a;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "import {a} from \"./m\"; // @ts-ignore\nimport {b} from \"./m\";\n\nconst x = a + b;",
+    "text": "import { a } from \"./m\"; // @ts-ignore\nimport { b } from \"./m\";\n\nconst x = a + b;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export default /* c */ function f() { return 1; }",
+    "text": "export default /* c */ function f() {\n  return 1;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export async /* c */ function f() { return 1; }",
+    "text": "export async /* c */ function f() {\n  return 1;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function /* c */ *f() { yield 1; }",
+    "text": "export function /* c */ * f() {\n  yield 1;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function* /* c */ f() { yield 1; }",
+    "text": "export function* /* c */ f() {\n  yield 1;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export function f /* c */ (x: number): number { return x; }",
+    "text": "export function f /* c */ (x: number): number {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: number /* t */) => x;",
+    "text": "export function g(x: number /* t */ ) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: T /* t */) => x;",
+    "text": "export function g<T>(x: T /* t */ ) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: Array<T> /* t */) => x;",
+    "text": "export function g<T>(x: Array<T> /* t */ ) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x: T /* t */) { return x; };",
+    "text": "export const g = function <T>(x: T /* t */ ) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: number /* t */) { return x; };",
+    "text": "export const g = function (x: number /* t */ ) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (/* t */ x: number) => x;",
+    "text": "export function g( /* t */ x: number) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: /* t */ number) => x;",
+    "text": "export function g(x: /* t */ number) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x /* t */: number) => x;",
+    "text": "export function g(x /* t */ : number) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(/* t */ x: number) { return x; };",
+    "text": "export const g = function ( /* t */ x: number) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: /* t */ number) { return x; };",
+    "text": "export const g = function (x: /* t */ number) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x /* t */: number) { return x; };",
+    "text": "export const g = function (x /* t */ : number) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: number // t\n) => x;",
+    "text": "export function g(x: number // t\n) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: number // t\n) { return x; };",
+    "text": "export const g = function (x: number // t\n) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: number /* t\n */) => x;",
+    "text": "export function g(x: number /* t\n */ ) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: number /* t\n */) { return x; };",
+    "text": "export const g = function (x: number /* t\n */ ) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x /* t */ : number) => x;",
+    "text": "export function g(x /* t */ : number) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: number /* t */ ) => x;",
+    "text": "export function g(x: number /* t */ ) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (/* t\n */ x: number) => x;",
+    "text": "export function g( /* t\n */ x: number) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x /* t\n */ : number) => x;",
+    "text": "export function g(x /* t\n */ : number) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: /* t\n */ number) => x;",
+    "text": "export function g(x: /* t\n */ number) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: number /* t\n */ ) => x;",
+    "text": "export function g(x: number /* t\n */ ) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (// t\nx: number) => x;",
+    "text": "export function g( // t\nx: number) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x // t\n: number) => x;",
+    "text": "export function g(x // t\n: number) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: // t\nnumber) => x;",
+    "text": "export function g(x: // t\nnumber) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(/* t */ x: T) => x;",
+    "text": "export function g<T>( /* t */ x: T) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x /* t */ : T) => x;",
+    "text": "export function g<T>(x /* t */ : T) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: /* t */ T) => x;",
+    "text": "export function g<T>(x: /* t */ T) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: T /* t */ ) => x;",
+    "text": "export function g<T>(x: T /* t */ ) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(/* t\n */ x: T) => x;",
+    "text": "export function g<T>( /* t\n */ x: T) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x /* t\n */ : T) => x;",
+    "text": "export function g<T>(x /* t\n */ : T) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: /* t\n */ T) => x;",
+    "text": "export function g<T>(x: /* t\n */ T) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: T /* t\n */ ) => x;",
+    "text": "export function g<T>(x: T /* t\n */ ) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(// t\nx: T) => x;",
+    "text": "export function g<T>( // t\nx: T) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x // t\n: T) => x;",
+    "text": "export function g<T>(x // t\n: T) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: // t\nT) => x;",
+    "text": "export function g<T>(x: // t\nT) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: T // t\n) => x;",
+    "text": "export function g<T>(x: T // t\n) {\n  return x;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x /* t */ : number) { return x; };",
+    "text": "export const g = function (x /* t */ : number) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: number /* t */ ) { return x; };",
+    "text": "export const g = function (x: number /* t */ ) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(/* t\n */ x: number) { return x; };",
+    "text": "export const g = function ( /* t\n */ x: number) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x /* t\n */ : number) { return x; };",
+    "text": "export const g = function (x /* t\n */ : number) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: /* t\n */ number) { return x; };",
+    "text": "export const g = function (x: /* t\n */ number) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: number /* t\n */ ) { return x; };",
+    "text": "export const g = function (x: number /* t\n */ ) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(// t\nx: number) { return x; };",
+    "text": "export const g = function ( // t\nx: number) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x // t\n: number) { return x; };",
+    "text": "export const g = function (x // t\n: number) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function(x: // t\nnumber) { return x; };",
+    "text": "export const g = function (x: // t\nnumber) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(/* t */ x: T) { return x; };",
+    "text": "export const g = function <T>( /* t */ x: T) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x /* t */ : T) { return x; };",
+    "text": "export const g = function <T>(x /* t */ : T) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x: /* t */ T) { return x; };",
+    "text": "export const g = function <T>(x: /* t */ T) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x: T /* t */ ) { return x; };",
+    "text": "export const g = function <T>(x: T /* t */ ) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(/* t\n */ x: T) { return x; };",
+    "text": "export const g = function <T>( /* t\n */ x: T) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x /* t\n */ : T) { return x; };",
+    "text": "export const g = function <T>(x /* t\n */ : T) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x: /* t\n */ T) { return x; };",
+    "text": "export const g = function <T>(x: /* t\n */ T) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x: T /* t\n */ ) { return x; };",
+    "text": "export const g = function <T>(x: T /* t\n */ ) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(// t\nx: T) { return x; };",
+    "text": "export const g = function <T>( // t\nx: T) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x // t\n: T) { return x; };",
+    "text": "export const g = function <T>(x // t\n: T) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x: // t\nT) { return x; };",
+    "text": "export const g = function <T>(x: // t\nT) {\n  return x;\n};\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = function<T>(x: T // t\n) { return x; };",
+    "text": "export const g = function <T>(x: T // t\n) {\n  return x;\n};\n"
+  }
+]

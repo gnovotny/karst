@@ -1,0 +1,23 @@
+{
+  "name": "@karst/ts-checker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/crypto": "workspace:*",
+    "@karst/os": "workspace:*",
+    "@typescript/typescript6": "6.0.1"
+  },
+  "devDependencies": {
+    "@karst/catalog": "workspace:*"
+  }
+}

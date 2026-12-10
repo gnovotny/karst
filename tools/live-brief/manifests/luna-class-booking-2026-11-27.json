@@ -1,0 +1,38 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-27",
+  "question": "Rerun of luna medium class-booking at main ab674d0dec08b4cb0c76e651ad262156686c75f6, all three arms, 2 repetitions, after 1e8468c4b (a relationship-only slot such as rowCreateField takes the relationship's name, class, as well as its stored key, classId). [HUMAN 2026-11-27] chose this rerun. In the 2026-11-27 sweep (run 20261127T101315140Z-daaf20) all 3 luna class-booking trials failed, 2 on the rowCreateField class/classId refusal loop. Read per trial: ok, whether CreateLinkedRecordAction with capacityField was placed, refusals by code and recovery, hand edits. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Descriptive, no thresholds.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "ab674d0dec08b4cb0c76e651ad262156686c75f6"
+    },
+    {
+      "id": "hand-written",
+      "ref": "ab674d0dec08b4cb0c76e651ad262156686c75f6",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    },
+    {
+      "id": "templates-first",
+      "ref": "ab674d0dec08b4cb0c76e651ad262156686c75f6",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    }
+  ],
+  "briefs": [
+    "class-booking"
+  ],
+  "repetitions": 2,
+  "orderSeed": 1128,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds, the follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

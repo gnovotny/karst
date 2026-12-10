@@ -1,0 +1,80 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "vitest"],
+  "categories": {
+    "correctness": "error"
+  },
+  // Bug-class rules only. A rule is off when it reports style or a pattern this code uses on purpose.
+  "rules": {
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { "considerDefaultExhaustiveForUnions": true }
+    ],
+    // Passing methods as callbacks is pervasive and mostly this-free.
+    "typescript/unbound-method": "off",
+    "unicorn/no-useless-spread": "off",
+    "typescript/require-array-sort-compare": "off",
+    // Solid refs (`let el!: HTMLElement; <div ref={el} />`) are assigned by the compiler.
+    "eslint/no-unassigned-vars": "off",
+    // Vitest accepts a message argument: `expect(value, "message")`.
+    "vitest/valid-expect": "off",
+    "vitest/no-conditional-expect": "off",
+    "vitest/no-conditional-tests": "off",
+    "vitest/no-standalone-expect": "off",
+    "vitest/expect-expect": "off",
+    "vitest/require-mock-type-parameters": "off",
+    "vitest/require-to-throw-message": "off",
+    "vitest/no-disabled-tests": "off",
+    "vitest/valid-title": "off",
+    "vitest/warn-todo": "off",
+    // TypeScript already checks namespace members, and resolves `solid-js` through tsconfig paths.
+    "import/namespace": "off",
+    // Scope walks and getters that read their owner alias `this` on purpose.
+    "typescript/no-this-alias": "off",
+    // Preallocated buffers filled by index, and sparse arrays as test inputs.
+    "unicorn/no-new-array": "off"
+  },
+  "overrides": [
+    {
+      // Tests build thenables, evaluate compiled output with `new Function`, and read getters for
+      // their side effects on purpose.
+      "files": ["**/test/**", "**/tests/**", "**/harness/**", "**/*.test.*"],
+      "rules": {
+        "unicorn/no-thenable": "off",
+        "typescript/no-implied-eval": "off",
+        "eslint/no-unused-expressions": "off"
+      }
+    },
+    {
+      // node:test files: top-level `test()` calls return promises the runner awaits.
+      "files": ["scripts/source-watch.test.mjs", "scripts/ascii-javascript.test.mjs", "scripts/karst-keys.test.mjs", "tools/standalone-distribution/harness.test.mjs", "tools/live-brief/conversation.test.mjs", "tools/live-brief/live-brief.test.mjs"],
+      "rules": {
+        "typescript/no-floating-promises": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    // Byte-checked against its upstream pin and change set.
+    "packages/solid-kernel/",
+    // Pinned upstream copies, synchronized by hand.
+    "**/vendor/",
+    // Generator output; each generator's --check compares bytes.
+    "**/*.gen.*",
+    "**/fixtures/",
+    "**/fixture/",
+    "**/__snapshots__/",
+    // Starter projects are user project content in their upstream style.
+    "packages/catalog/starters/",
+    // Type-checked by collection-types.test.ts, never executed.
+    "packages/db/test/collection-types/fixture.ts",
+    // Library template sources: read as text, and their bindings are referenced by name from
+    // filled child templates.
+    "packages/catalog/src/templates/*.tsx",
+    "docs/",
+    "dist/",
+    "node_modules/",
+    "patches/"
+  ]
+}

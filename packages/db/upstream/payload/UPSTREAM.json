@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/payloadcms/payload",
+  "commit": "5f9bcac2f07ba3d2b360483ed9e0c2588335b26b",
+  "license": "MIT",
+  "retrieval": "opensrc repository cache; source pin verified against the repository",
+  "sourceFiles": [
+    "packages/drizzle/src/queries/operatorMap.ts",
+    "packages/drizzle/src/queries/buildAndOrConditions.ts",
+    "packages/drizzle/src/queries/buildOrderBy.ts",
+    "packages/drizzle/src/queries/buildQuery.ts",
+    "packages/drizzle/src/queries/sanitizeQueryValue.ts",
+    "packages/drizzle/src/count.ts"
+  ],
+  "ownership": "One-time extraction owned by Karst; no upstream synchronization or compatibility obligation.",
+  "adaptations": [
+    "Resolved Karst collection projection instead of Payload CMS config and hooks",
+    "Strict field/operator values and two-valued null matching instead of loose coercion",
+    "Explicit nested selections and exists-based relationship predicates instead of depth population",
+    "Stored-field sort descriptors with ascending ID tie-breaker",
+    "Host-owned authorized execution and transaction, never a Payload connection"
+  ]
+}

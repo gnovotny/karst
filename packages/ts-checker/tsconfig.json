@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // @typescript/typescript6 is a CJS `export =` module used by retained AST tooling.
+    "esModuleInterop": true,
+    // The installed LSP backend and the Strada server use Node built-ins; tests spawn tsrs.
+    "types": ["node"]
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

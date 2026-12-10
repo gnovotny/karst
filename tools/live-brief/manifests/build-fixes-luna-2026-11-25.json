@@ -1,0 +1,31 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "After the repair-fixes run of 2026-11-25, do three customers-orders build fixes turn its build and follow-up misses into finished apps? The before arm is main before them (28a2021e7), the after arm main with them (49fcdf02a): an aggregateColumns refusal over a plain link field names collection.field.add of a relationship, a data_update backfill and the resend; LinkedRecords sent before its target has a record page names a CRUD assembly.create in its own write first; LinkedRecords whose relation equals its own collection or area name while fields already holds a relationship to the target refuses instead of saving two links. Both arms run the default instruction set with one prompt. Descriptive: its main output is the fallback map per part for the two briefs. Read before the run, for the after arm against the before arm: each aggregateColumns refusal naming a plain link field and whether the next calls added the relationship, backfilled and resent; each LinkedRecords target-order refusal and whether the next calls built the CRUD and resent LinkedRecords with the record part id; each duplicate-link refusal and the next call; LinkedRecords expansions saved; customers-orders ok verdicts and Paid to date through aggregateColumns; refused application_write calls per trial; ok verdicts. Guardrails, after against before: mean refusals per trial higher by 1.0 or more; 3 or more additional trials with a cancelled question; 3 or more additional failed or not-served renders; 3 or more additional failed journal rows; 3 or more fewer ok verdicts; 2 or more additional trials with no saved build write; 2 or more additional noCollection trials. Invalid trials are not counted and their blocks drop.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "before",
+      "ref": "28a2021e75701ccd28af405f38ed0edf955ae0ca"
+    },
+    {
+      "id": "after",
+      "ref": "49fcdf02acf57e519078a09abbd5a3946fa311c3"
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo"
+  ],
+  "repetitions": 3,
+  "orderSeed": 1125,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. The storage label and the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) are read per trial for the fallback map; refusals and the next call are read from each trial's journal."
+}

@@ -1,0 +1,82 @@
+import { GET } from "@solidjs/web/server-functions";
+import { create, find, findById, update } from "karst/db";
+
+type EquipmentRequest = { id: string; quantity: number };
+type BookingInput = { memberId: string; roomId: string; start: string; end: string; equipment: EquipmentRequest[]; repeatUntil: string | null };
+function instant(value: string): Date { const result = new Date(value); if (!Number.isFinite(result.getTime())) throw new Error("Choose valid start and end times."); return result; }
+async function allRows(collection: string): Promise<any[]> { return find({ collection, limit: null }); }
+function overlaps(a: { start: Date; end: Date }, b: { start: Date; end: Date }): boolean { return a.start < b.end && b.start < a.end; }
+function capacitiesSafe(bookings: any[], request: BookingInput, entities: any[], start: Date, end: Date): boolean {
+  if (bookings.some(row => row.status === "confirmed" && row.roomId === request.roomId && overlaps({ start, end }, row))) return false;
+  for (const wanted of request.equipment) {
+    const pool = entities.find(entity => entity.id === wanted.id && entity.kind === "equipment");
+    if (!pool || wanted.quantity < 1) return false;
+    const used = bookings.filter(row => row.status === "confirmed" && overlaps({ start, end }, row)).reduce((total, row) => total + (JSON.parse(row.equipment || "[]") as EquipmentRequest[]).filter(item => item.id === wanted.id).reduce((sum, item) => sum + item.quantity, 0), 0);
+    if (used + wanted.quantity > pool.quantity) return false;
+  }
+  return true;
+}
+function weeklyLocal(value: string, days: number, timezone: string): string {
+  const [date, time] = value.split("T");
+  const [year, month, day] = date.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1, day + days));
+  return `${next.toISOString().slice(0, 10)}T${time}`;
+}
+function zonedInstant(local: string, timezone: string): Date {
+  const tentative = new Date(`${local}:00Z`);
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(tentative);
+  const values: Record<string, string> = {};
+  for (const part of parts) values[part.type] = part.value;
+  const rendered = `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`;
+  const offset = new Date(`${rendered}:00Z`).getTime() - tentative.getTime();
+  return new Date(tentative.getTime() - offset);
+}
+export const loadWorkspace = GET(async () => {
+  "use server";
+  const entities = await allRows("workspace_entity");
+  const raw = await allRows("workspace_booking");
+  const bookings = raw.map(row => ({ ...row, start: new Date(row.start).toISOString(), end: new Date(row.end).toISOString(), member: entities.find(entity => entity.id === row.memberId)?.name || "Unknown member", room: entities.find(entity => entity.id === row.roomId)?.name || "Unknown room", location: entities.find(entity => entity.id === entities.find(room => room.id === row.roomId)?.locationId)?.name || "Unknown location", resources: (JSON.parse(row.equipment || "[]") as EquipmentRequest[]).map(item => `${entities.find(entity => entity.id === item.id)?.name || item.id} ×${item.quantity}`).join(", "), history: row.history || "Created" }));
+  const utilization = bookings.filter(row => row.status === "confirmed").flatMap(row => { const hours = (new Date(row.end).getTime() - new Date(row.start).getTime()) / 3600000; const day = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: row.timezone || "UTC" }).format(new Date(row.start)); return [{ resource: row.room, day, hours, percent: Math.min(100, hours / 8 * 100) }]; });
+  return { locations: entities.filter(row => row.kind === "location"), rooms: entities.filter(row => row.kind === "room").map(row => ({ ...row, location: entities.find(place => place.id === row.locationId)?.name || "" })), equipment: entities.filter(row => row.kind === "equipment"), members: entities.filter(row => row.kind === "member"), bookings, utilization };
+});
+export async function addEntity(input: { kind: string; name: string; locationId: string; quantity: number }) {
+  "use server";
+  const name = input.name.trim(); if (!name || !["location", "room", "equipment", "member"].includes(input.kind)) throw new Error("Enter a valid resource name and type.");
+  return create({ collection: "workspace_entity", data: { kind: input.kind, name, locationId: input.locationId || null, quantity: input.kind === "equipment" ? Math.max(1, input.quantity) : 1 }, select: { id: true } });
+}
+export async function createBooking(input: BookingInput) {
+  "use server";
+  const start = instant(input.start); const end = instant(input.end); if (end <= start) throw new Error("End must follow start.");
+  const entities = await allRows("workspace_entity"); const room = entities.find(row => row.id === input.roomId && row.kind === "room"); if (!room || !entities.some(row => row.id === input.memberId && row.kind === "member")) throw new Error("Choose an existing member and room.");
+  const bookings = await allRows("workspace_booking"); const conflict = !capacitiesSafe(bookings, input, entities, start, end);
+  const row = await create({ collection: "workspace_booking", data: { memberId: input.memberId, roomId: input.roomId, start, end, status: conflict ? "waitlisted" : "confirmed", equipment: JSON.stringify(input.equipment), seriesId: null, occurrenceKey: null, exceptionOf: null, timezone: "UTC", history: conflict ? "Created · waitlisted due to combined resource conflict" : "Created · resources reserved atomically" }, select: { id: true } });
+  if (input.repeatUntil) {
+    const seriesId = row.id;
+    const finalDate = new Date(`${input.repeatUntil}T23:59:59Z`);
+    for (let occurrence = 7; occurrence <= 366 * 24 * 60 * 60 * 1000; occurrence += 7 * 24 * 60 * 60 * 1000) {
+      const nextStart = new Date(start.getTime() + occurrence); if (nextStart > finalDate) break;
+      const nextEnd = new Date(end.getTime() + occurrence); const nextInput = { ...input, start: nextStart.toISOString(), end: nextEnd.toISOString() };
+      const current = await allRows("workspace_booking"); const wait = !capacitiesSafe(current, nextInput, entities, nextStart, nextEnd);
+      await create({ collection: "workspace_booking", data: { memberId: input.memberId, roomId: input.roomId, start: nextStart, end: nextEnd, status: wait ? "waitlisted" : "confirmed", equipment: JSON.stringify(input.equipment), seriesId, occurrenceKey: nextStart.toISOString(), exceptionOf: null, timezone: "UTC", history: "Weekly occurrence created" } });
+    }
+  }
+  return row;
+}
+export async function changeBooking(input: { id: string; status: string }) {
+  "use server";
+  const row = await findById({ collection: "workspace_booking", id: input.id }); if (!row) throw new Error("Booking not found.");
+  const history = `${row.history || ""} · status ${row.status} → ${input.status}`;
+  await update({ collection: "workspace_booking", id: input.id, data: { status: input.status, history } }); return true;
+}
+export async function cancelBooking(input: { id: string }) {
+  "use server";
+  const row = await findById({ collection: "workspace_booking", id: input.id }); if (!row) throw new Error("Booking not found.");
+  if (row.status === "cancelled") return true;
+  await update({ collection: "workspace_booking", id: input.id, data: { status: "cancelled", history: `${row.history || ""} · Cancelled; reservation released` } });
+  const entities = await allRows("workspace_entity"); const waiting = (await allRows("workspace_booking")).filter(candidate => candidate.status === "waitlisted" && candidate.roomId === row.roomId).sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+  for (const candidate of waiting) {
+    const current = await allRows("workspace_booking"); const input = { roomId: candidate.roomId, equipment: JSON.parse(candidate.equipment || "[]") as EquipmentRequest[] } as BookingInput;
+    if (capacitiesSafe(current.filter(item => item.id !== candidate.id), input, entities, new Date(candidate.start), new Date(candidate.end))) { await update({ collection: "workspace_booking", id: candidate.id, data: { status: "confirmed", history: `${candidate.history || ""} · Promoted from waitlist` } }); break; }
+  }
+  return true;
+}

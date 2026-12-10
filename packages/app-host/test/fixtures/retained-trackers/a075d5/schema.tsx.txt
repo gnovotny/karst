@@ -1,0 +1,14 @@
+import { collection } from "karst/db";
+
+export const Project = collection("project", {
+  name: { type: "text", required: true },
+});
+
+export const Task = collection("task", {
+  projectId: { type: "text", required: true },
+  title: { type: "text", required: true },
+  notes: { type: "text", required: true, default: "" },
+  priority: { type: "enum", values: ["low", "medium", "high"], default: "medium" },
+  dueDate: { type: "text", required: true, default: "" },
+  done: { type: "boolean", required: true, default: false },
+});

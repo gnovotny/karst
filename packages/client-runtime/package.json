@@ -1,0 +1,66 @@
+{
+  "name": "@karst/client-runtime",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "./src/image/single-instance.ts"
+  ],
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./partial-preview-interaction": "./src/partial-preview-interaction.ts",
+    "./preview-hold": "./src/preview-hold.ts",
+    "./application-client": "./src/application-client.ts",
+    "./page-observation": "./src/page-observation.ts",
+    "./helm-document": "./src/helm-document.ts",
+    "./karstbox-bridge": "./src/karstbox-bridge.ts",
+    "./local-preview-port": "./src/local-preview-port.ts",
+    "./page-capture": "./src/page-capture.ts",
+    "./page-driver": "./src/page-driver.ts",
+    "./interpreted-slot-successor": "./src/interpreted-slot-successor.ts",
+    "./shared-client-adapter": "./src/shared-client-adapter.ts",
+    "./claimant-boundary": "./src/claimant-boundary.ts",
+    "./program-client-binding": "./src/program-client-binding.ts",
+    "./program-client-mount": "./src/program-client-mount.ts",
+    "./program-attachment-activation": "./src/program-attachment-activation.ts",
+    "./managed-resources": "./src/managed-resources.ts",
+    "./invocation-projection": "./src/invocation-projection.ts",
+    "./invocation-transport": "./src/invocation-transport.ts",
+    "./query-transport": "./src/query-transport.ts",
+    "./router-action-registry": "./src/router-action-registry.ts",
+    "./style-revision": "./src/style-revision.ts",
+    "./image": "./src/image/index.ts",
+    "./image-shared": "./src/image-shared/index.ts",
+    "./conversations": "./src/conversations.ts",
+    "./programs": "./src/programs/index.ts",
+    "./programs/provider": "./src/programs/provider.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@solidjs/router": "catalog:solid",
+    "@solidjs/web": "catalog:solid",
+    "@karst/crypto": "workspace:*",
+    "@karst/nf-interpreter": "workspace:*",
+    "@karst/nf-core": "workspace:*",
+    "@karst/atlas": "workspace:*",
+    "@karst/server-operation": "workspace:*",
+    "solid-js": "workspace:@karst/solid-kernel@*"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.7",
+    "@babel/preset-typescript": "7.29.7",
+    "@solidjs/babel-plugin": "catalog:solid",
+    "@karst/catalog": "workspace:*",
+    "@karst/nf-transform": "workspace:*",
+    "@types/babel__core": "7.20.5",
+    "@types/node": "24.13.2",
+    "@typescript/typescript6": "6.0.1",
+    "esbuild": "0.28.1",
+    "jsdom": "29.1.1"
+  }
+}

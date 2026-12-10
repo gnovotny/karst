@@ -1,0 +1,84 @@
+.idea
+node_modules
+dist
+*.tsbuildinfo
+coverage
+.env
+.karst-pilot-secrets
+.karst/graph.db
+.karst/
+# NB: this rule did NOT keep the directory out of git. 21 SDD task reports were tracked under
+# it anyway and were only removed on 2026-08-12 — gitignore is not retroactive, so a file added
+# before the rule (or with `git add -f`) stays tracked and invisible to `git status` review.
+.superpowers/
+# V0.1 lane evidence roots. CI writes `.v01-evidence` at the workspace root by
+# design (ci.yml sets V01_EVIDENCE_ROOT there and uploads it as an artifact), so
+# a local lane run leaves these behind too. Untracked they showed in
+# `git status --porcelain`, which is exactly what `readWorktreeClean` observes —
+# so one run's own output made the NEXT run mint `worktreeClean: false` and the
+# aggregator then refused the bundle it had just produced. Ignoring them keeps a
+# lane run from poisoning its successor.
+.v01-evidence/
+.v01-live-evidence/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+/output/
+/.playwright-cli/
+/.playwright-mcp/
+.worktrees/
+/.claude/worktrees/
+
+# vitest JSON reports consumed by scripts/assert-live-ran.mjs (backlog #111 leg ②)
+.vitest-reports/
+
+# Transient mutex for the ONE packaged-bin builder (harness/src/v0.1-agent/packaged-bin.ts).
+# Normally removed in a `finally`; ignored so a crashed holder cannot dirty the worktree, which
+# `worktreeClean` in every V0.1 evidence manifest reads literally.
+packages/authoring-surface/dist.lock
+
+# Staging for the same builder (#605): a build is emitted here and published into `dist` one
+# atomic `rename` at a time, so a rebuild cannot delete the bin out from under a child that is
+# being spawned from it. Removed in a `finally` and swept at the start of the next build; ignored
+# for the same `worktreeClean` reason as the lock above.
+packages/authoring-surface/dist.staging-*
+
+# Private output for packages/authoring-surface/test/packaged-bin.test.ts (#875). The suite proves the
+# builder by deleting the bin and stamp; that must not be the same `dist` other suites spawn
+# from. The root `dist` rule matches a path component named exactly `dist` and does not match
+# this name; lock and staging are scoped to the same prefix so a second lock cannot be swept
+# by the default builder.
+packages/authoring-surface/dist.conformance
+packages/authoring-surface/dist.conformance.lock
+packages/authoring-surface/dist.conformance.staging-*
+
+# Container logs a V0.1 refusal captures before the topology is destroyed.
+# Untracked and gitignored deliberately: `worktreeClean` in every evidence
+# manifest is a literal `git status --porcelain` emptiness check.
+.v01-diagnostics/
+
+# `pnpm test` (scripts/test-select.mjs) records the commit at which the FULL lane last passed.
+.test-last-green.json
+
+# Build-copied client-library / browser-shell inputs for source-only publication.
+packages/project-service/frozen/
+
+# Bench instruments write the last run beside the script. Untracked they
+# dirty git status the same way V0.1 evidence did.
+packages/client-compiler/test/bench/journal-project.last.json
+packages/client-compiler/test/bench/dist-journal/
+
+# Measurement archives (raw profiles, report and trace dumps) stay local; keep
+# their summaries in the measurement README or receipt instead.
+docs/receipts/**/*.gz
+docs/receipts/**/*.tgz
+docs/receipts/**/*.zip
+docs/receipts/**/*.tar
+docs/receipts/**/*.xz
+docs/receipts/**/*.zst
+docs/receipts/**/*.cpuprofile
+
+# Authored catalog examples compiled for a test run (packages/catalog/test/solid-harness.ts). They sit
+# beside the tests so their relative import resolves; the run deletes them, an interrupted run does not.
+packages/catalog/test/.catalog-example-*

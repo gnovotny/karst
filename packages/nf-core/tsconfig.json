@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Test files use node:fs/Buffer; types live at the workspace root.
+    "types": ["node"]
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

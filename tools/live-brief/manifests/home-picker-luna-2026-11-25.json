@@ -1,0 +1,31 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "After the build-fixes run of 2026-11-25, do the home page rule and the picker and Id refusal fixes turn its customers-orders misses into finished apps? The before arm is main before them (047639a48), the after arm main with them (61db80734): the Pages rule says / shows what the request says the home page shows, checked with app_observe, and the core bullet says to place a list at / before / is hand-written (a prompt change, so the arms serve different prompts); template_search marks optional recipe and blueprint parameters optional: true; an optional component parameter with no candidates says to leave it out; a relationship named like its stored key names the field to use. Descriptive: its main output is the fallback map per part for the two briefs. Scoring includes the seed-row check (496745edd): ok needs the brief's seed rows in the database. Read before the run, for the after arm against the before arm: customers-orders trials whose / lists the customers; trials that placed a CRUD list at routePath / and kept it; LinkedRecords calls that sent a picker, first call and after a refusal; each picker refusal and whether the next call left picker out; each cannot-end-in-Id refusal and whether the next call used the named field; refused application_write calls per trial; ok verdicts. Guardrails, after against before: mean refusals per trial higher by 1.0 or more; 3 or more additional trials with a cancelled question; 3 or more additional failed or not-served renders; 3 or more additional failed journal rows; 3 or more fewer ok verdicts; 2 or more additional trials with no saved build write; 2 or more additional noCollection trials. Invalid trials are not counted and their blocks drop.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "before",
+      "ref": "047639a48d8b7be9000ab3c092aeb503d00526f0"
+    },
+    {
+      "id": "after",
+      "ref": "61db807347a296a96afa81c18505f45978d5cd4a"
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo"
+  ],
+  "repetitions": 3,
+  "orderSeed": 1125,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. The storage label and the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) are read per trial for the fallback map; refusals and the next call are read from each trial's journal."
+}

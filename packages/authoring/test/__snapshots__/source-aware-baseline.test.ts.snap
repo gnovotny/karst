@@ -1,0 +1,386 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`source-aware extraction baseline at apply/preparer handoff > captures direct-call argument source and spans across modules without adding explicit pins 1`] = `
+{
+  "childEdits": [],
+  "modules": [
+    {
+      "path": "src/data.ts",
+      "source": "export const items = [1, 1];
+export function first(a: number, b: number) { return a; }
+export const marker = 0;
+",
+    },
+    {
+      "path": "src/use.ts",
+      "source": "import { first } from "./data";
+export const result = first(1, 2);
+",
+    },
+  ],
+  "operations": [
+    {
+      "kind": "function.parameter.add",
+      "status": "changed",
+      "units": [
+        {
+          "kind": "declaration",
+          "path": "src/data.ts",
+          "span": {
+            "end": 86,
+            "start": 29,
+          },
+        },
+      ],
+    },
+  ],
+  "originMaps": [
+    [
+      {
+        "next": {
+          "end": 60,
+          "modulePath": "src/data.ts",
+          "start": 0,
+        },
+        "previous": {
+          "end": 60,
+          "modulePath": "src/data.ts",
+          "start": 0,
+        },
+      },
+      {
+        "next": {
+          "end": 112,
+          "modulePath": "src/data.ts",
+          "start": 71,
+        },
+        "previous": {
+          "end": 101,
+          "modulePath": "src/data.ts",
+          "start": 60,
+        },
+      },
+    ],
+    [
+      {
+        "next": {
+          "end": 61,
+          "modulePath": "src/use.ts",
+          "start": 0,
+        },
+        "previous": {
+          "end": 61,
+          "modulePath": "src/use.ts",
+          "start": 0,
+        },
+      },
+      {
+        "next": {
+          "end": 67,
+          "modulePath": "src/use.ts",
+          "start": 64,
+        },
+        "previous": {
+          "end": 64,
+          "modulePath": "src/use.ts",
+          "start": 61,
+        },
+      },
+    ],
+  ],
+  "pins": {
+    "breaks": [],
+    "created": [],
+    "retired": [],
+  },
+  "removed": [],
+}
+`;
+
+exports[`source-aware extraction baseline at apply/preparer handoff > captures list source, result spans and surviving origins without adding explicit pins 1`] = `
+{
+  "childEdits": [],
+  "modules": [
+    {
+      "path": "src/data.ts",
+      "source": "export const items = [0, 1, 1];
+export function first(a: number) { return a; }
+export const marker = 0;
+",
+    },
+  ],
+  "operations": [
+    {
+      "kind": "list.insert",
+      "status": "created",
+      "units": [
+        {
+          "kind": "declaration",
+          "path": "src/data.ts",
+          "span": {
+            "end": 31,
+            "start": 0,
+          },
+        },
+      ],
+    },
+  ],
+  "originMaps": [
+    [
+      {
+        "next": {
+          "end": 22,
+          "modulePath": "src/data.ts",
+          "start": 0,
+        },
+        "previous": {
+          "end": 22,
+          "modulePath": "src/data.ts",
+          "start": 0,
+        },
+      },
+      {
+        "next": {
+          "end": 104,
+          "modulePath": "src/data.ts",
+          "start": 25,
+        },
+        "previous": {
+          "end": 101,
+          "modulePath": "src/data.ts",
+          "start": 22,
+        },
+      },
+    ],
+  ],
+  "pins": {
+    "breaks": [],
+    "created": [],
+    "retired": [],
+  },
+  "removed": [],
+}
+`;
+
+exports[`source-aware extraction baseline at apply/preparer handoff > retains composed caller pins separately from list/parameter origins and measures existing view reuse > baseline view/source observations 1`] = `
+{
+  "fileCalls": 39,
+  "parsedViews": 8,
+  "referenceCalls": 4,
+  "referenceViews": 4,
+  "sourceReadCodeUnits": 3408,
+  "sourceReads": 36,
+}
+`;
+
+exports[`source-aware extraction baseline at apply/preparer handoff > retains composed caller pins separately from list/parameter origins and measures existing view reuse 1`] = `
+{
+  "childEdits": [],
+  "modules": [
+    {
+      "path": "src/data.ts",
+      "source": "export const items = [0, 1];
+export function first(a: number, b: number) { return a; }
+export const stamp = 3;
+",
+    },
+    {
+      "path": "src/use.ts",
+      "source": "import { first } from "./data";
+export const result = first(1, 2);
+",
+    },
+  ],
+  "operations": [
+    {
+      "kind": "list.insert",
+      "status": "created",
+      "units": [
+        {
+          "kind": "declaration",
+          "path": "src/data.ts",
+          "span": {
+            "end": 28,
+            "start": 0,
+          },
+        },
+      ],
+    },
+    {
+      "kind": "list.remove",
+      "status": "removed",
+      "units": [
+        {
+          "kind": "declaration",
+          "path": "src/data.ts",
+          "span": {
+            "end": 28,
+            "start": 0,
+          },
+        },
+      ],
+    },
+    {
+      "kind": "function.parameter.add",
+      "status": "changed",
+      "units": [
+        {
+          "kind": "declaration",
+          "path": "src/data.ts",
+          "span": {
+            "end": 86,
+            "start": 29,
+          },
+        },
+      ],
+    },
+    {
+      "kind": "expression.replace",
+      "status": "changed",
+      "units": [
+        {
+          "kind": "expression",
+          "path": "src/data.ts",
+          "span": {
+            "end": 109,
+            "start": 108,
+          },
+        },
+      ],
+    },
+    {
+      "kind": "declaration.rename",
+      "status": "changed",
+      "units": [
+        {
+          "kind": "declaration",
+          "path": "src/data.ts",
+          "span": {
+            "end": 110,
+            "start": 87,
+          },
+        },
+      ],
+    },
+  ],
+  "originMaps": [
+    [
+      {
+        "next": {
+          "end": 22,
+          "modulePath": "src/data.ts",
+          "start": 0,
+        },
+        "previous": {
+          "end": 22,
+          "modulePath": "src/data.ts",
+          "start": 0,
+        },
+      },
+      {
+        "next": {
+          "end": 60,
+          "modulePath": "src/data.ts",
+          "start": 25,
+        },
+        "previous": {
+          "end": 60,
+          "modulePath": "src/data.ts",
+          "start": 25,
+        },
+      },
+      {
+        "next": {
+          "end": 100,
+          "modulePath": "src/data.ts",
+          "start": 71,
+        },
+        "previous": {
+          "end": 89,
+          "modulePath": "src/data.ts",
+          "start": 60,
+        },
+      },
+      {
+        "next": {
+          "end": 108,
+          "modulePath": "src/data.ts",
+          "start": 105,
+        },
+        "previous": {
+          "end": 98,
+          "modulePath": "src/data.ts",
+          "start": 95,
+        },
+      },
+      {
+        "next": {
+          "end": 111,
+          "modulePath": "src/data.ts",
+          "start": 109,
+        },
+        "previous": {
+          "end": 101,
+          "modulePath": "src/data.ts",
+          "start": 99,
+        },
+      },
+    ],
+    [
+      {
+        "next": {
+          "end": 61,
+          "modulePath": "src/use.ts",
+          "start": 0,
+        },
+        "previous": {
+          "end": 61,
+          "modulePath": "src/use.ts",
+          "start": 0,
+        },
+      },
+      {
+        "next": {
+          "end": 67,
+          "modulePath": "src/use.ts",
+          "start": 64,
+        },
+        "previous": {
+          "end": 64,
+          "modulePath": "src/use.ts",
+          "start": 61,
+        },
+      },
+    ],
+  ],
+  "pins": {
+    "breaks": [
+      {
+        "name": "marker",
+        "path": "src/data.ts",
+        "scope": "module",
+      },
+      {
+        "name": "stamp",
+        "path": "src/data.ts",
+        "scope": "module",
+      },
+    ],
+    "created": [
+      {
+        "end": 109,
+        "path": "src/data.ts",
+        "start": 108,
+      },
+    ],
+    "retired": [
+      {
+        "end": 99,
+        "path": "src/data.ts",
+        "start": 98,
+      },
+    ],
+  },
+  "removed": [],
+}
+`;

@@ -1,0 +1,20 @@
+diff --git a/lib/fs.js b/lib/fs.js
+--- a/lib/fs.js
++++ b/lib/fs.js
+@@ -3351,11 +3351,11 @@
+   _toUnixTimestamp: toUnixTimestamp,
+ };
+ 
+-defineLazyProperties(
+-  fs,
+-  'internal/fs/dir',
+-  ['Dir', 'opendir', 'opendirSync'],
+-);
++// browser-node: its `internal/util` has no `defineLazyProperties` (it cannot require lazily).
++const fsDir = require('internal/fs/dir');
++fs.Dir = fsDir.Dir;
++fs.opendir = fsDir.opendir;
++fs.opendirSync = fsDir.opendirSync;
+ 
+ ObjectDefineProperties(fs, {
+   constants: {

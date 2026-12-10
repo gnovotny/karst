@@ -1,0 +1,35 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-24",
+  "question": "Does the scaffold-first default prompt make luna scaffold with template_search and application_write where the catalog covers a part, and finish the rest by hand without stalling, and where does it fall back to source edits? The scaffold arm is the default after the prompt change, the base arm the commit before it; they differ only in that change. This run is descriptive: its main output is the fallback map (each hand-written part a catalog gap or a model miss, against the design's parts table). Rules fixed before the run, for the scaffold arm: it follows the wording if template_search runs before the first write in at least 12 of its 15 trials and an application_write create (assembly.create, instance.create, recipe.expand or collection.create) saves in at least 7 of its 9 tracker, customers-orders and todo trials; the fallback works if no bakery or stargazing trial forces a template onto a marketing section or ends without a saved build write. Guardrails, scaffold against base in this run: mean refusals per trial higher by 1.0 or more; 3 or more additional trials with a cancelled question; 3 or more additional trials with a failed or not-served render; 3 or more additional trials with a failed journal row, or a journal code in at least 2 scaffold trials and no base trial; 3 or more fewer ok verdicts; 2 or more additional trials with no saved write in the build step; 2 or more additional noCollection trials. Requests to the first saved write rise by construction (search, reads, then the write) and are reported, not judged. If both rules hold and no guardrail trips, the change stays; otherwise the text is revised and the receipt says which part failed. Invalid trials are not counted and their blocks drop. Run with --parallel 2: each block's two trials run side by side.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "base",
+      "ref": "9dc3f2915a699d2fc22a143edabfee64558feeaa"
+    },
+    {
+      "id": "scaffold",
+      "ref": "a54d6f694d0206fcc6b94e74e51f2759bfa12037",
+      "promptMarker": "Scaffold, then finish by hand"
+    }
+  ],
+  "briefs": [
+    "tracker",
+    "customers-orders",
+    "todo",
+    "bakery",
+    "stargazing"
+  ],
+  "repetitions": 3,
+  "orderSeed": 1127,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. The storage label and the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) are read per trial for the fallback map."
+}

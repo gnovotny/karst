@@ -1,0 +1,31 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-12-08",
+  "question": "Sweep15 (off-token note hints), terra low on default: base ae10ac6338 (sweep14 candidate) against candidate 3c464b6b05 (the KST_OFF_TOKEN_COLOR note lists page tokens first, finds added raw classes past the sample, and names a close theme class: bg-[#f6f5f0] (close to bg-background)). Same system prompt in both arms. Chess (new follow-up: captured pieces and a material line) and bakery, one repetition. Read per cell base against candidate: notes returned and the hints they carried, whether a later save replaced a listed class with the hinted theme class, theme against raw colour classes in the finished pages, ok, calls, wall, tokens. Descriptive, no thresholds; arms never ranked [HUMAN 2026-11-25].",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6.1-terra",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "base",
+      "ref": "ae10ac6338b9b5e259cd8917f764871064e14809"
+    },
+    {
+      "id": "candidate",
+      "ref": "3c464b6b05be5dd5f61720c4f42ff8b159c7d253"
+    }
+  ],
+  "briefs": [
+    "chess",
+    "bakery"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1208,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Styling, theme and note measures are read per trial from the finished project and frames; descriptive, no thresholds."
+}

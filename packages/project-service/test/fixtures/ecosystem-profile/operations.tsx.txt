@@ -1,0 +1,158 @@
+import { create, find, findById, update } from "karst/db";
+
+const bookingFields = { id: true, memberId: true, locationId: true, roomId: true, startAt: true, endAt: true, timezone: true, status: true, seriesId: true, occurrenceKey: true, recurringUntil: true, equipment: true } as const;
+type BookingRow = { id: string; memberId: string | null; locationId: string | null; roomId: string | null; startAt: Date | null; endAt: Date | null; timezone: string | null; status: string | null; seriesId: string | null; occurrenceKey: string | null; recurringUntil: Date | null; equipment: string | null };
+type EquipmentNeed = { id: string; quantity: number };
+
+export async function listWorkspace() {
+  "use server";
+  const [locations, rooms, equipment, members, bookings, changes] = await Promise.all([
+    find({ collection: "locations", select: { id: true, name: true, address: true }, limit: null }),
+    find({ collection: "rooms", select: { id: true, locationId: true, name: true, capacity: true }, limit: null }),
+    find({ collection: "equipment", select: { id: true, locationId: true, name: true, available: true }, limit: null }),
+    find({ collection: "members", select: { id: true, name: true, email: true }, limit: null }),
+    find({ collection: "bookings", select: bookingFields, sort: [{ startAt: "asc" }], limit: null }),
+    find({ collection: "booking_changes", select: { id: true, bookingId: true, changedAt: true, summary: true }, sort: [{ changedAt: "desc" }], limit: 200 }),
+  ]);
+  return { locations, rooms, equipment, members, bookings, changes };
+}
+
+export async function saveResource(kind: string, id: string, name: string, locationId: string, extra: string) {
+  "use server";
+  if (!name.trim()) throw new Error("Enter a name.");
+  const collection = kind === "location" ? "locations" : kind === "room" ? "rooms" : kind === "equipment" ? "equipment" : "members";
+  const data = kind === "location" ? { name: name.trim(), address: extra.trim() } : kind === "member" ? { name: name.trim(), email: extra.trim() } : kind === "room" ? { name: name.trim(), locationId, capacity: Math.max(1, Number(extra) || 1) } : { name: name.trim(), locationId, available: Math.max(0, Number(extra) || 0) };
+  if (id) await update({ collection, id, data });
+  else await create({ collection, data });
+  return true;
+}
+
+function validZone(zone: string) {
+  try { new Intl.DateTimeFormat("en", { timeZone: zone }); return true; } catch { return false; }
+}
+
+function dateParts(date: Date, zone: string) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date);
+  const get = (type: string) => Number(parts.find(part => part.type === type)?.value ?? 0);
+  return { year: get("year"), month: get("month"), day: get("day"), hour: get("hour"), minute: get("minute") };
+}
+
+function zonedInstant(year: number, month: number, day: number, hour: number, minute: number, zone: string) {
+  const target = Date.UTC(year, month - 1, day, hour, minute);
+  let guess = target;
+  for (let pass = 0; pass < 4; pass++) {
+    const p = dateParts(new Date(guess), zone);
+    const observed = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+    const correction = target - observed;
+    guess += correction;
+    if (correction === 0) break;
+  }
+  return new Date(guess);
+}
+
+function overlaps(aStart: Date, aEnd: Date, bStart: Date, bEnd: Date) {
+  return aStart < bEnd && bStart < aEnd;
+}
+
+async function record(id: string, summary: string) {
+  await create({ collection: "booking_changes", data: { bookingId: id, changedAt: new Date(), summary } });
+}
+
+async function eligibleConflicts(memberId: string, roomId: string, startAt: Date, endAt: Date, equipment: EquipmentNeed[], excludedId: string) {
+  const rows = await find({ collection: "bookings", select: bookingFields, limit: null });
+  const requested = new Map(equipment.map(item => [item.id, item.quantity]));
+  const conflicts: BookingRow[] = [];
+  for (const row of rows as BookingRow[]) {
+    if (row.id === excludedId || (row.status !== "confirmed" && row.status !== "waitlisted")) continue;
+    if (!row.startAt || !row.endAt || !overlaps(startAt, endAt, row.startAt, row.endAt)) continue;
+    if (row.roomId === roomId) conflicts.push(row);
+    const held = JSON.parse(row.equipment ?? "[]") as EquipmentNeed[];
+    for (const [equipmentId, needed] of requested) {
+      const capacity = await findById({ collection: "equipment", id: equipmentId, select: { available: true } });
+      const already = held.filter(item => item.id === equipmentId).reduce((sum, item) => sum + item.quantity, 0);
+      const total = rows.filter(other => other.id !== excludedId && (other.status === "confirmed" || other.status === "waitlisted") && other.startAt && other.endAt && overlaps(startAt, endAt, other.startAt, other.endAt)).reduce((sum, other) => sum + ((JSON.parse(other.equipment ?? "[]") as EquipmentNeed[]).find(item => item.id === equipmentId)?.quantity ?? 0), 0);
+      if (already > 0 && total + needed > Number(capacity?.available ?? 0)) conflicts.push(row);
+    }
+  }
+  return conflicts;
+}
+
+export async function saveBooking(input: { id: string; memberId: string; locationId: string; roomId: string; startAt: Date; endAt: Date; timezone: string; status: string; equipment: EquipmentNeed[]; repeatWeekly: boolean; recurringUntil: Date | null }) {
+  "use server";
+  if (!input.memberId || !input.roomId || !input.locationId) throw new Error("Choose a member, location and room.");
+  if (!(input.startAt instanceof Date) || !(input.endAt instanceof Date) || input.startAt >= input.endAt) throw new Error("End time must be after start time.");
+  if (!validZone(input.timezone)) throw new Error("Choose a valid IANA timezone.");
+  if (!["draft", "confirmed", "cancelled", "waitlisted"].includes(input.status)) throw new Error("Invalid booking status.");
+  const needs = input.equipment.filter(item => item.quantity > 0);
+  const room = await findById({ collection: "rooms", id: input.roomId, select: { locationId: true } });
+  if (!room || room.locationId !== input.locationId) throw new Error("Room must belong to the selected location.");
+  const intervals: { start: Date; end: Date; key: string }[] = [];
+  let seriesId = "";
+  if (input.repeatWeekly) {
+    if (!input.recurringUntil || input.recurringUntil < input.startAt) throw new Error("Choose a recurrence end date after the start.");
+    seriesId = input.id || `${input.memberId}:${input.startAt.toISOString()}`;
+    const wall = dateParts(input.startAt, input.timezone);
+    const finish = dateParts(input.endAt, input.timezone);
+    const durationMinutes = Math.max(1, Math.round((Date.UTC(finish.year, finish.month - 1, finish.day, finish.hour, finish.minute) - Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour, wall.minute)) / 60000));
+    const endDay = new Date(Date.UTC(wall.year, wall.month - 1, wall.day));
+    const last = dateParts(input.recurringUntil, input.timezone);
+    const lastDay = Date.UTC(last.year, last.month - 1, last.day);
+    for (let index = 0; index < 104; index++) {
+      const day = new Date(Date.UTC(wall.year, wall.month - 1, wall.day + index * 7));
+      if (day.getTime() > lastDay) break;
+      const start = zonedInstant(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate(), wall.hour, wall.minute, input.timezone);
+      intervals.push({ start, end: new Date(start.getTime() + durationMinutes * 60000), key: `${day.getUTCFullYear()}-${day.getUTCMonth() + 1}-${day.getUTCDate()}` });
+    }
+    void endDay;
+  } else intervals.push({ start: input.startAt, end: input.endAt, key: "" });
+
+  const rows = await find({ collection: "bookings", select: bookingFields, limit: null }) as BookingRow[];
+  const existing = input.id ? rows.find(row => row.id === input.id) : null;
+  const family = existing?.seriesId ? rows.filter(row => row.seriesId === existing.seriesId && row.occurrenceKey === existing.occurrenceKey) : [];
+  const candidates = intervals.map(interval => ({ ...interval, id: "", conflict: false }));
+  for (const candidate of candidates) {
+    const conflicts = await eligibleConflicts(input.memberId, input.roomId, candidate.start, candidate.end, needs, input.id);
+    candidate.conflict = conflicts.length > 0;
+  }
+  if (input.status === "confirmed" && candidates.some(item => item.conflict)) throw new Error("Room or equipment capacity conflict; no reservations were changed.");
+  const status = input.status === "confirmed" && candidates.some(item => item.conflict) ? "waitlisted" : input.status;
+  if (existing) {
+    const occurrenceKey = existing.occurrenceKey;
+    await update({ collection: "bookings", id: existing.id, data: { memberId: input.memberId, locationId: input.locationId, roomId: input.roomId, startAt: input.startAt, endAt: input.endAt, timezone: input.timezone, status, equipment: JSON.stringify(needs), recurringUntil: input.recurringUntil, seriesId: seriesId || existing.seriesId, occurrenceKey } });
+    await record(existing.id, `Booking updated to ${status}`);
+  } else {
+    for (let index = 0; index < candidates.length; index++) {
+      const candidate = candidates[index];
+      const occurrence = await create({ collection: "bookings", data: { memberId: input.memberId, locationId: input.locationId, roomId: input.roomId, startAt: candidate.start, endAt: candidate.end, timezone: input.timezone, status: candidate.conflict ? "waitlisted" : status, seriesId: seriesId || null, occurrenceKey: input.repeatWeekly ? candidate.key : null, recurringUntil: input.recurringUntil, equipment: JSON.stringify(needs) }, select: { id: true } });
+      await record(occurrence.id, `Booking ${candidate.conflict ? "waitlisted" : status}`);
+    }
+  }
+  return true;
+}
+
+export async function cancelBooking(id: string) {
+  "use server";
+  const row = await findById({ collection: "bookings", id, select: bookingFields });
+  if (!row) throw new Error("Booking not found.");
+  if (row.status === "cancelled") return true;
+  await update({ collection: "bookings", id, data: { status: "cancelled" } });
+  await record(id, "Booking cancelled; reservations released once");
+  const rows = await find({ collection: "bookings", select: bookingFields, sort: [{ startAt: "asc" }], limit: null }) as BookingRow[];
+  const equipment = JSON.parse(row.equipment ?? "[]") as EquipmentNeed[];
+  const waiting = rows.filter(item => item.status === "waitlisted" && item.roomId === row.roomId && item.startAt && item.endAt && row.startAt && row.endAt && overlaps(row.startAt, row.endAt, item.startAt, item.endAt));
+  for (const candidate of waiting) {
+    const conflicts = await eligibleConflicts(candidate.memberId ?? "", candidate.roomId ?? "", candidate.startAt as Date, candidate.endAt as Date, JSON.parse(candidate.equipment ?? "[]") as EquipmentNeed[], candidate.id);
+    if (conflicts.length === 0) {
+      await update({ collection: "bookings", id: candidate.id, data: { status: "confirmed" } });
+      await record(candidate.id, "Promoted from waitlist");
+      break;
+    }
+  }
+  void equipment;
+  return true;
+}
+
+export async function cancelSeriesOccurrence(id: string) {
+  "use server";
+  return cancelBooking(id);
+}

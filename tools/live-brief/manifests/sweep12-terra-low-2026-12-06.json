@@ -1,0 +1,31 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-12-06",
+  "question": "Sweep12 (small), terra low on default at edfd0c2916bcad427a73fd0b67df4c2d918cf351: sweep11 repeated after its follow-ups (per-site handle tags, fill beforeinput and segment ranges, a write that names every refused operation, user-fault reads failing as themselves, retained DOM at its successor site, RecordListView and EventCalendar on an undefined page, recovered reads clearing their marks, respelled templates). Six briefs, one repetition, same order seed. Read each brief against sweep11 and sweep10: ok, refused-write rate, refusals by code, app tool calls and result sizes, notices and whether the model followed them; check that sweep11's defects (#6534, #6535, #6536, the system wording at todo #39) do not recur. Descriptive, no thresholds; arms never ranked [HUMAN 2026-11-25].",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6.1-terra",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "edfd0c2916bcad427a73fd0b67df4c2d918cf351"
+    }
+  ],
+  "briefs": [
+    "todo",
+    "customers-orders",
+    "kanban",
+    "plant-stock",
+    "class-booking",
+    "support-dashboard"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1206,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

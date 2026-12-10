@@ -1,0 +1,50 @@
+import { create, find, remove, update } from "karst/db";
+
+export async function listData() {
+  "use server";
+  const projects = await find({ collection: "project", select: { id: true, name: true }, limit: null });
+  const tasks = await find({ collection: "task", select: { id: true, project: true, title: true, notes: true, priority: true, dueDate: true, done: true }, limit: null });
+  return { projects, tasks: tasks.map(task => ({ ...task, projectId: task.project?.id ?? "" })) };
+}
+
+export async function createProject(name: string) {
+  "use server";
+  const clean = name.trim();
+  if (!clean) throw new Error("Enter a project name.");
+  const row = await create({ collection: "project", data: { name: clean }, select: { id: true } });
+  return { id: row.id };
+}
+
+export async function updateProject(id: string, name: string) {
+  "use server";
+  const clean = name.trim();
+  if (!clean) throw new Error("Enter a project name.");
+  await update({ collection: "project", id, data: { name: clean } });
+  return true;
+}
+
+export async function createTask(projectId: string, title: string, notes: string, priority: "low" | "medium" | "high", dueDate: string) {
+  "use server";
+  if (!title.trim()) throw new Error("Enter a task title.");
+  await create({ collection: "task", data: { projectId, title: title.trim(), notes, priority, dueDate: dueDate || null } });
+  return true;
+}
+
+export async function updateTask(id: string, title: string, notes: string, priority: "low" | "medium" | "high", dueDate: string) {
+  "use server";
+  if (!title.trim()) throw new Error("Enter a task title.");
+  await update({ collection: "task", id, data: { title: title.trim(), notes, priority, dueDate: dueDate || null } });
+  return true;
+}
+
+export async function setTaskDone(id: string, done: boolean) {
+  "use server";
+  await update({ collection: "task", id, data: { done } });
+  return true;
+}
+
+export async function deleteTask(id: string) {
+  "use server";
+  await remove({ collection: "task", id });
+  return true;
+}

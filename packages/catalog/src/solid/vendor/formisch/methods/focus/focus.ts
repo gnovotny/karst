@@ -1,0 +1,39 @@
+// VENDORED (formisch): open-circle/formisch @formisch/solid@1.3.0 @ b294051f719ed8e31b42e267f53e2c40583e1dd3, MIT (see vendor/formisch/LICENSE.md)
+import {
+  type BaseFormStore,
+  focusFieldElement,
+  type FormSchema,
+  getFieldStore,
+  INTERNAL,
+  type RequiredPath,
+  type ValidPath,
+} from "../../core/index";
+import type * as v from "valibot";
+
+/**
+ * Focus field config interface.
+ */
+export interface FocusFieldConfig<TSchema extends FormSchema, TFieldPath extends RequiredPath> {
+  /**
+   * The path to the field to focus.
+   */
+  readonly path: ValidPath<v.InferInput<TSchema>, TFieldPath>;
+}
+
+/**
+ * Focuses the first focusable input element of a field. This is useful for
+ * programmatically setting focus to a specific field, such as after
+ * validation errors or user interactions.
+ *
+ * @param form The form store containing the field.
+ * @param config The focus field configuration.
+ */
+export function focus<TSchema extends FormSchema, TFieldPath extends RequiredPath>(
+  form: BaseFormStore<TSchema>,
+  config: FocusFieldConfig<TSchema, TFieldPath>,
+): void {
+  const internalFieldStore = getFieldStore(form[INTERNAL], config.path);
+  if (internalFieldStore) {
+    focusFieldElement(internalFieldStore);
+  }
+}

@@ -1,0 +1,157 @@
+[
+  {
+    "path": "app/main.tsx",
+    "source": "export function A() {\n  const f = () => {\n    /* dispose */\n  };\n  return f;\n}\n",
+    "text": "export function A() {\n  const f = () => {\n  /* dispose */\n};\n  return f;\n}\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const f = (x:number) /* colon */ : number => x;",
+    "text": "export const f = (x: number) /* colon */ : number => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (/* t */ x: number) => x;",
+    "text": "export const g = ( /* t */ x: number) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: /* t */ number) => x;",
+    "text": "export const g = (x: /* t */ number) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x /* t */: number) => x;",
+    "text": "export const g = (x /* t */ : number) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: number // t\n) => x;",
+    "text": "export const g = (x: number // t\n) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x /* t */ : number) => x;",
+    "text": "export const g = (x /* t */ : number) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (/* t\n */ x: number) => x;",
+    "text": "export const g = ( /* t\n */ x: number) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x /* t\n */ : number) => x;",
+    "text": "export const g = (x /* t\n */ : number) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: /* t\n */ number) => x;",
+    "text": "export const g = (x: /* t\n */ number) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (// t\nx: number) => x;",
+    "text": "export const g = ( // t\nx: number) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x // t\n: number) => x;",
+    "text": "export const g = (x // t\n: number) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: // t\nnumber) => x;",
+    "text": "export const g = (x: // t\nnumber) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(/* t */ x: T) => x;",
+    "text": "export const g = <T,>( /* t */ x: T) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x /* t */ : T) => x;",
+    "text": "export const g = <T,>(x /* t */ : T) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: /* t */ T) => x;",
+    "text": "export const g = <T,>(x: /* t */ T) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(/* t\n */ x: T) => x;",
+    "text": "export const g = <T,>( /* t\n */ x: T) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x /* t\n */ : T) => x;",
+    "text": "export const g = <T,>(x /* t\n */ : T) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: /* t\n */ T) => x;",
+    "text": "export const g = <T,>(x: /* t\n */ T) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(// t\nx: T) => x;",
+    "text": "export const g = <T,>( // t\nx: T) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x // t\n: T) => x;",
+    "text": "export const g = <T,>(x // t\n: T) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: // t\nT) => x;",
+    "text": "export const g = <T,>(x: // t\nT) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: T // t\n) => x;",
+    "text": "export const g = <T,>(x: T // t\n) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: number /* t */) => x;",
+    "text": "export const g = (x: number /* t */) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: T /* t */) => x;",
+    "text": "export const g = <T,>(x: T /* t */) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: Array<T> /* t */) => x;",
+    "text": "export const g = <T,>(x: Array<T> /* t */) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: number /* t\n */) => x;",
+    "text": "export const g = (x: number /* t\n */) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: number /* t */ ) => x;",
+    "text": "export const g = (x: number /* t */) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = (x: number /* t\n */ ) => x;",
+    "text": "export const g = (x: number /* t\n */) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: T /* t */ ) => x;",
+    "text": "export const g = <T,>(x: T /* t */) => x;\n"
+  },
+  {
+    "path": "app/main.tsx",
+    "source": "export const g = <T,>(x: T /* t\n */ ) => x;",
+    "text": "export const g = <T,>(x: T /* t\n */) => x;\n"
+  }
+]

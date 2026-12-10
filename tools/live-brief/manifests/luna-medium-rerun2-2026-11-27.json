@@ -1,0 +1,48 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-27",
+  "question": "luna medium at main a99da81054f61370aa524e867ea5df6b5a2501fe, four instruction sets, on the five briefs of the first rerun (20261127T181832856Z-08d49a, 11 of 20 ok), after its fixes: the unfinished continuation, the home-page move that keeps a named path, the many-to-many link CRUD, latest/earliest aggregate fields, KST_FIELD_ADD_COLUMN_HEADER, the roster-id refusal, the pageless-route note, the karst/db placement text, the harness's pre-shown-label verdict. Read per trial: ok, which step failed, whether each new text fired and was followed. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Descriptive, no thresholds.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "a99da81054f61370aa524e867ea5df6b5a2501fe"
+    },
+    {
+      "id": "hand-written",
+      "ref": "a99da81054f61370aa524e867ea5df6b5a2501fe",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    },
+    {
+      "id": "templates-first",
+      "ref": "a99da81054f61370aa524e867ea5df6b5a2501fe",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    },
+    {
+      "id": "ask-first",
+      "ref": "a99da81054f61370aa524e867ea5df6b5a2501fe",
+      "instructionSet": ["probing"],
+      "promptMarker": "Ask about open choices first, then build."
+    }
+  ],
+  "briefs": [
+    "volunteer-rota",
+    "plant-stock",
+    "recipe-box",
+    "tool-library",
+    "plant-watering"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1133,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

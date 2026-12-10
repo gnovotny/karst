@@ -1,0 +1,34 @@
+import { collection } from "karst/db";
+
+export const Products = collection("products", {
+  sku: { type: "text", required: true, unique: true },
+  name: { type: "text", required: true },
+  category: { type: "text", required: true },
+  unitPrice: { type: "number", required: true },
+  stock: { type: "number", required: true, default: 0 },
+});
+
+export const Customers = collection("customers", {
+  name: { type: "text", required: true },
+  email: { type: "text", required: true },
+});
+
+export const Orders = collection("orders", {
+  customerId: { type: "text", required: true },
+  status: { type: "enum", values: ["draft", "confirmed", "fulfilled", "cancelled"], required: true },
+});
+
+export const OrderLines = collection("order_lines", {
+  orderId: { type: "text", required: true },
+  productId: { type: "text", required: true },
+  productName: { type: "text", required: true },
+  quantity: { type: "number", required: true },
+  unitPrice: { type: "number", required: true },
+});
+
+export const StockHistory = collection("stock_history", {
+  productId: { type: "text", required: true },
+  delta: { type: "number", required: true },
+  reason: { type: "text", required: true },
+  createdAt: { type: "date", required: true },
+});

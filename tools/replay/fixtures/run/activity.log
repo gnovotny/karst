@@ -1,0 +1,11 @@
+==== karst start started pid=100 version=0.0.0 ====
+2026-01-01 10:59:58 ○ revision 0 accepted {"record":"aprr3_b3:f0"}
+2026-01-01 10:59:59 ✓ revision 0 serving (300ms) {"record":"aprr3_b3:f0","revisionId":"apr2_b3:f0"}
+2026-01-01 11:00:00 ✓ agent attached {"attachment":"paa1_fixture","conversation":"11111111-2222-4333-8444-555555555555","preset":"standard","prompt":"sha256:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"}
+2026-01-01 11:00:00 ✓ agent editing: Studio edits wait
+2026-01-01 11:00:12 ○ revision 1 accepted {"record":"aprr3_b3:f1"}
+2026-01-01 11:00:12 ✓ revision 1 serving (100ms) {"record":"aprr3_b3:f1","revisionId":"apr2_b3:f1"}
+2026-01-01 11:00:13 ✓ client updated {"browser":"pbc1_fixture","project":"npr2_b3:f1"}
+2026-01-01 11:00:14 ✓ agent-turn: finished {"detail":{"conversationId":"11111111-2222-4333-8444-555555555555","outcome":"finished","startedAt":1767261601010,"wallMs":12990}}
+2026-01-01 11:05:08 ✓ revision 2 serving (50ms) {"record":"aprr3_b3:f2","revisionId":"apr2_b3:f2"}
+2026-01-01 11:05:11 ✓ client updated {"browser":"pbc1_fixture","project":"npr2_b3:f2"}

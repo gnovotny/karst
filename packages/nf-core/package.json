@@ -1,0 +1,31 @@
+{
+  "name": "@karst/nf-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./retained-module": "./src/retained-module.ts",
+    "./authored-throw": "./src/authored-throw.ts",
+    "./browser-publication-v4": "./src/browser-publication-v4.ts",
+    "./kind-schema": "./src/schema/index.ts",
+    "./nodes": "./src/generated/nodes.gen.ts",
+    "./public-environment": "./src/public-environment.ts",
+    "./html-content-model": "./src/html-content-model.ts",
+    "./closest-names": "./src/closest-names.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/crypto": "workspace:*",
+    "@karst/atlas": "workspace:*"
+  },
+  "devDependencies": {
+    "@karst/catalog": "workspace:*"
+  }
+}

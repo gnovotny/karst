@@ -1,0 +1,53 @@
+import { GET } from "@solidjs/web/server-functions";
+import { create, find, update } from "karst/db";
+
+export const listWorkspace = GET(async () => {
+  "use server";
+  const [bookings, resources, members, locations] = await Promise.all([
+    find({ collection: "bookings", limit: null }), find({ collection: "resources", limit: null }),
+    find({ collection: "members", limit: null }), find({ collection: "locations", limit: null }),
+  ]);
+  return { bookings, resources, members, locations };
+});
+
+export async function addMember(input: { name: string }) {
+  "use server";
+  const name = input.name.trim();
+  if (!name) throw new Error("Enter a member name.");
+  return create({ collection: "members", data: { name }, select: { id: true } });
+}
+
+export async function addResource(input: { name: string; kind: "room" | "equipment"; locationName: string; quantity: number }) {
+  "use server";
+  const name = input.name.trim();
+  if (!name || input.quantity < 1) throw new Error("Enter a resource name and positive quantity.");
+  return create({ collection: "resources", data: { ...input, name }, select: { id: true } });
+}
+
+export async function addBooking(input: { title: string; memberId: string; roomId: string; startAt: string; endAt: string; timezone: string }) {
+  "use server";
+  const startAt = new Date(input.startAt), endAt = new Date(input.endAt);
+  if (!input.title.trim() || !Number.isFinite(startAt.getTime()) || !Number.isFinite(endAt.getTime()) || endAt <= startAt) throw new Error("Choose a title and a valid positive time range.");
+  const [room, member, current] = await Promise.all([
+    find({ collection: "resources", where: { id: { equals: input.roomId } }, limit: 1 }),
+    find({ collection: "members", where: { id: { equals: input.memberId } }, limit: 1 }),
+    find({ collection: "bookings", limit: null }),
+  ]);
+  if (!room[0] || !member[0]) throw new Error("Select an existing member and room.");
+  const collision = current.some(row => row.roomId === input.roomId && row.status === "confirmed" && new Date(row.startAt) < endAt && new Date(row.endAt) > startAt);
+  if (collision) throw new Error("Room is unavailable for that interval.");
+  const booking = await create({ collection: "bookings", data: { title: input.title.trim(), memberId: input.memberId, memberName: member[0].name ?? "Member", roomId: input.roomId, roomName: room[0].name ?? "Room", locationName: room[0].locationName ?? "", startAt, endAt, timezone: input.timezone, status: "confirmed", equipment: "" }, select: { id: true } });
+  await create({ collection: "booking_changes", data: { bookingId: booking.id, description: "Booking created and confirmed", changedAt: new Date() } });
+  return booking;
+}
+
+export async function cancelBooking(id: string) {
+  "use server";
+  const rows = await find({ collection: "bookings", where: { id: { equals: id } }, limit: 1 });
+  if (!rows[0]) throw new Error("Booking not found.");
+  if (rows[0].status !== "cancelled") {
+    await update({ collection: "bookings", id, data: { status: "cancelled" } });
+    await create({ collection: "booking_changes", data: { bookingId: id, description: "Booking cancelled", changedAt: new Date() } });
+  }
+  return true;
+}

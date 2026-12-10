@@ -1,0 +1,9 @@
+{
+  // Starter sources are project code: they import only what a created project resolves. They are a
+  // separate program so the catalog generators, which load tsconfig.json, never depend on them.
+  // melty-karts imports the packages its starter.json declares (three, howler, ...), which the
+  // catalog does not install; the gate type-checks it in a created project against those packages.
+  "extends": "./tsconfig.json",
+  "include": ["starters"],
+  "exclude": ["starters/melty-karts"]
+}

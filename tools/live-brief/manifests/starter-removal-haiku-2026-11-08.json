@@ -1,0 +1,25 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-08",
+  "question": "Does removing the untouched starter placeholder stop trials editing App or chasing a heading, with trials still passing?",
+  "provider": {
+    "harness": "pi",
+    "model": "anthropic/claude-haiku-5-5",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "starter-removal",
+      "ref": "98d497e2ab45d579fdb89024fa9547bab457b21f"
+    }
+  ],
+  "briefs": [
+    "reading-list"
+  ],
+  "repetitions": 3,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way."
+}

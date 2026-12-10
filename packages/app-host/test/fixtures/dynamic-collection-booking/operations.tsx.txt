@@ -1,0 +1,60 @@
+import { GET } from "@solidjs/web/server-functions";
+import { aggregate, create, distinct, find, findById, update } from "karst/db";
+
+export const loadWorkspace = GET(async () => {
+  "use server";
+  const [locations, rooms, equipment, members, bookings, allocations, history] = await Promise.all([
+    find({ collection: "locations", limit: null }), find({ collection: "rooms", limit: null }),
+    find({ collection: "equipment", limit: null }), find({ collection: "members", limit: null }),
+    find({ collection: "bookings", limit: null }), find({ collection: "booking_equipment", limit: null }),
+    find({ collection: "booking_history", sort: [{ createdAt: "desc" }], limit: 100 }),
+  ]);
+  return { locations, rooms, equipment, members, bookings, allocations, history };
+});
+
+export const capacityByLocation = GET(async () => {
+  "use server";
+  return aggregate({
+    collection: "rooms",
+    groupBy: ["locationId"],
+    measures: { rooms: { count: true }, capacity: { sum: "capacity" } },
+  });
+});
+
+export const roomLocations = GET(async () => {
+  "use server";
+  return distinct({ collection: "rooms", field: "locationId" });
+});
+
+export const invalidCapacity = GET(async () => {
+  "use server";
+  return aggregate({ collection: "rooms", measures: { capacity: { sum: "name" as "capacity" } } });
+});
+
+export async function addRecord(kind: string, name: string, extra: string) {
+  "use server";
+  const collection = kind === "location" ? "locations" : kind === "room" ? "rooms" : kind === "equipment" ? "equipment" : "members";
+  const value = name.trim();
+  if (!value) throw new Error("A name is required.");
+  const data = kind === "location" ? { name: value } : kind === "member" ? { name: value, email: extra.trim() } : kind === "room" ? { name: value, locationId: extra, capacity: 8 } : { name: value, locationId: extra || "default", available: 4 };
+  return create({ collection, data });
+}
+
+export async function saveBooking(memberId: string, roomId: string, title: string, startText: string, endText: string, equipmentText: string, state: string, timezone: string, recurrenceEnd: string) {
+  "use server";
+  const start = new Date(startText);
+  const end = new Date(endText);
+  if (!memberId || !roomId || !title.trim() || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) throw new Error("Choose a member, room, title and valid end time.");
+  const booking = await create({ collection: "bookings", data: { memberId, roomId, title: title.trim(), start, end, status: state === "confirmed" ? "confirmed" : "draft", occurrenceKey: timezone + ":" + startText } });
+  await create({ collection: "booking_history", data: { bookingId: booking.id, action: "created", detail: title.trim() + " · " + timezone + (recurrenceEnd ? " · weekly until " + recurrenceEnd : ""), createdAt: new Date() } });
+  return true;
+}
+
+export async function changeBooking(id: string, status: string) {
+  "use server";
+  const row = await findById({ collection: "bookings", id });
+  if (!row) throw new Error("Booking not found.");
+  await update({ collection: "bookings", id, data: { status: status as "draft" | "confirmed" | "cancelled" | "waitlisted" } });
+  await create({ collection: "booking_history", data: { bookingId: id, action: status, detail: "State changed to " + status, createdAt: new Date() } });
+  return true;
+}

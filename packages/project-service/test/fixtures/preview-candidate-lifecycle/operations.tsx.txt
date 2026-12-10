@@ -1,0 +1,114 @@
+import { create, find, findOne, update } from "karst/db";
+
+export async function listInventory() {
+  "use server";
+  return find({ collection: "products", select: { id: true, sku: true, name: true, category: true, unitPrice: true, stock: true }, sort: [{ name: "asc" }], limit: null });
+}
+
+export async function listCustomers() {
+  "use server";
+  return find({ collection: "customers", select: { id: true, name: true, email: true }, sort: [{ name: "asc" }], limit: null });
+}
+
+export async function listOrders() {
+  "use server";
+  return find({ collection: "orders", select: { id: true, customerId: true, status: true, items: true, createdAt: true }, sort: [{ createdAt: "desc" }], limit: null });
+}
+
+export async function saveProduct(input: { id?: string; sku: string; name: string; category: string; unitPrice: number; stock: number }) {
+  "use server";
+  const sku = input.sku.trim().toUpperCase();
+  if (!sku || !input.name.trim() || !input.category.trim() || input.unitPrice < 0 || input.stock < 0) throw new Error("Enter valid product details.");
+  if (input.id) {
+    await update({ collection: "products", id: input.id, data: { sku, name: input.name.trim(), category: input.category.trim(), unitPrice: input.unitPrice, stock: input.stock } });
+    return true;
+  }
+  await create({ collection: "products", data: { sku, name: input.name.trim(), category: input.category.trim(), unitPrice: input.unitPrice, stock: input.stock } });
+  return true;
+}
+
+export async function saveCustomer(input: { name: string; email: string }) {
+  "use server";
+  if (!input.name.trim() || !input.email.includes("@")) throw new Error("Enter a customer name and valid email.");
+  await create({ collection: "customers", data: { name: input.name.trim(), email: input.email.trim().toLowerCase() } });
+  return true;
+}
+
+export async function adjustStock(productId: string, delta: number, reason: string) {
+  "use server";
+  if (!Number.isInteger(delta) || delta === 0 || !reason.trim()) throw new Error("Enter a non-zero whole-number adjustment and reason.");
+  const product = await findOne({ collection: "products", where: { id: { equals: productId } }, select: { stock: true } });
+  if (!product || (product.stock ?? 0) + delta < 0) throw new Error("Adjustment would make stock negative.");
+  await update({ collection: "products", id: productId, data: { stock: (product.stock ?? 0) + delta } });
+  await create({ collection: "stock_adjustments", data: { productId, delta, reason: reason.trim(), createdAt: new Date().toISOString() } });
+  return true;
+}
+
+export async function createDraft(customerId: string, items: readonly { productId: string; quantity: number }[]) {
+  "use server";
+  const customer = await findOne({ collection: "customers", where: { id: { equals: customerId } }, select: { id: true } });
+  if (!customer || items.length === 0) throw new Error("Choose a customer and at least one line item.");
+  const normalized: { productId: string; quantity: number; unitPrice: number; name: string }[] = [];
+  for (const item of items) {
+    if (!Number.isInteger(item.quantity) || item.quantity <= 0) throw new Error("Quantities must be positive whole numbers.");
+    const product = await findOne({ collection: "products", where: { id: { equals: item.productId } }, select: { id: true, unitPrice: true, name: true } });
+    if (!product) throw new Error("A selected product no longer exists.");
+    normalized.push({ productId: item.productId, quantity: item.quantity, unitPrice: product.unitPrice ?? 0, name: product.name ?? "Product" });
+  }
+  await create({ collection: "orders", data: { customerId, status: "draft", items: JSON.stringify(normalized), createdAt: new Date().toISOString() } });
+  return true;
+}
+
+export async function updateDraft(orderId: string, customerId: string, items: readonly { productId: string; quantity: number }[]) {
+  "use server";
+  const order = await findOne({ collection: "orders", where: { id: { equals: orderId } }, select: { status: true } });
+  if (!order || order.status !== "draft" || items.length === 0) throw new Error("Only a draft order with line items can be edited.");
+  const normalized: { productId: string; quantity: number; unitPrice: number; name: string }[] = [];
+  for (const item of items) {
+    if (!Number.isInteger(item.quantity) || item.quantity <= 0) throw new Error("Quantities must be positive whole numbers.");
+    const product = await findOne({ collection: "products", where: { id: { equals: item.productId } }, select: { id: true, unitPrice: true, name: true } });
+    if (!product) throw new Error("A selected product no longer exists.");
+    normalized.push({ productId: item.productId, quantity: item.quantity, unitPrice: product.unitPrice ?? 0, name: product.name ?? "Product" });
+  }
+  await update({ collection: "orders", id: orderId, data: { customerId, items: JSON.stringify(normalized) } });
+  return true;
+}
+
+export async function confirmOrder(orderId: string) {
+  "use server";
+  const order = await findOne({ collection: "orders", where: { id: { equals: orderId } }, select: { status: true, items: true } });
+  if (!order || order.status !== "draft") throw new Error("Only draft orders can be confirmed.");
+  const items = JSON.parse(order.items ?? "[]") as { productId: string; quantity: number; unitPrice: number; name: string }[];
+  const products: { id: string; stock: number }[] = [];
+  for (const item of items) {
+    const product = await findOne({ collection: "products", where: { id: { equals: item.productId } }, select: { id: true, stock: true } });
+    if (!product || (product.stock ?? 0) < item.quantity) throw new Error("Insufficient stock; inventory and order remain unchanged.");
+    products.push({ id: item.productId, stock: product.stock ?? 0 });
+  }
+  for (const product of products) await update({ collection: "products", id: product.id, data: { stock: product.stock - (items.find(item => item.productId === product.id)?.quantity ?? 0) } });
+  await update({ collection: "orders", id: orderId, data: { status: "confirmed" } });
+  return true;
+}
+
+export async function fulfillOrder(orderId: string) {
+  "use server";
+  const order = await findOne({ collection: "orders", where: { id: { equals: orderId } }, select: { status: true } });
+  if (!order || order.status !== "confirmed") throw new Error("Only confirmed orders can be fulfilled.");
+  await update({ collection: "orders", id: orderId, data: { status: "fulfilled" } });
+  return true;
+}
+
+export async function cancelOrder(orderId: string) {
+  "use server";
+  const order = await findOne({ collection: "orders", where: { id: { equals: orderId } }, select: { status: true, items: true } });
+  if (!order || (order.status !== "draft" && order.status !== "confirmed")) throw new Error("Only draft or confirmed orders can be cancelled.");
+  if (order.status === "confirmed") {
+    const items = JSON.parse(order.items ?? "[]") as { productId: string; quantity: number }[];
+    for (const item of items) {
+      const product = await findOne({ collection: "products", where: { id: { equals: item.productId } }, select: { stock: true } });
+      if (product) await update({ collection: "products", id: item.productId, data: { stock: (product.stock ?? 0) + item.quantity } });
+    }
+  }
+  await update({ collection: "orders", id: orderId, data: { status: "cancelled" } });
+  return true;
+}

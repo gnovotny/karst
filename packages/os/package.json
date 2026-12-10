@@ -1,0 +1,37 @@
+{
+  "name": "@karst/os",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts",
+    "./browser-sqlite": "./src/browser-sqlite.ts",
+    "./browser-sqlite-driver": "./src/browser-sqlite-driver.ts",
+    "./database-source": "./src/database-source.ts",
+    "./sqlite-connection": "./src/sqlite-connection.ts",
+    "./sqlite-worker-protocol": "./src/sqlite-worker-protocol.ts",
+    "./shared-channel": "./src/shared-channel.ts",
+    "./shared-byte-channel": "./src/shared-byte-channel.js",
+    "./testing": "./src/testing/index.ts",
+    "./node/identity": "./src/node/identity.ts",
+    "./node/launcher": "./src/node/launcher.ts",
+    "./node/paths": "./src/node/paths.ts",
+    "./node/sqlite": "./src/node/sqlite.ts",
+    "./path-owned-directory": "./src/path-owned-directory.ts",
+    "./photo-search": "./src/photo-search.ts",
+    "./browser-layout": "./src/browser-layout.js",
+    "./browser-profile": "./src/browser-profile.ts",
+    "./browser-storage": "./src/browser-storage.js"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/crypto": "workspace:*"
+  }
+}

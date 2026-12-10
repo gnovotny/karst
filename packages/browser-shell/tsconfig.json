@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    // `authoring-shell.test.ts`'s D14 block imports the REAL `@karst/client-compiler` boot module as
+    // the served client library, which is what `/m/b3-….js` evaluates to in production. That pulls
+    // the lane's source into this program, and the lane imports Solid through a workspace alias
+    // (`solid-js` -> `@karst/solid-kernel`) whose entry imports `@solidjs/signals`, a specifier no
+    // package.json resolves, plus `solid-js/instrument` from the lane registry. These four are
+    // copied verbatim from `client-compiler/tsconfig.json` and point at the RECORDED `.d.ts` pins rather
+    // than solid-kernel's source, so this program typechecks against the same declarations the lane
+    // does and never against the vendored implementation.
+    // Nothing under `src/**` imports the lane; `client-executor-boot.test.ts` still asserts that.
+    "paths": {
+      "solid-js": ["../solid-kernel/types/solid/src/index.d.ts"],
+      "solid-js/internal": ["../solid-kernel/types/solid/src/internal.d.ts"],
+      "solid-js/signals": ["../solid-kernel/types/signals/src/index.d.ts"],
+      "solid-js/instrument": ["../solid-kernel/types/signals/src/core/instrument.d.ts"],
+      "@solidjs/signals": ["../solid-kernel/types/signals/src/index.d.ts"]
+    }
+  },
+  "include": ["src", "test", "vitest.config.ts", "build.d.mts"]
+}

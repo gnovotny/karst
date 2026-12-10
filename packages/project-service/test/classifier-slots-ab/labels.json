@@ -1,0 +1,204 @@
+{
+ "format": "karst-classifier-slots-ab-labels-v1",
+ "facts": "cf0bf359f0662ee9e92b79a9f6d726e4a1e4edca058af2da4f0b58443c795cee",
+ "cases": {
+  "m5-1": { "changes": [ { "keys": ["e60"], "actions": ["color"] }, { "keys": ["e187"], "actions": ["color"] } ] },
+  "m5-2": { "changes": [ { "keys": ["e224"], "actions": ["label"] }, { "keys": ["e187"], "actions": ["size"] } ] },
+  "m5-3": { "changes": [ { "keys": ["e60"], "actions": ["color"] }, { "keys": ["e85"], "actions": ["size"] } ] },
+  "m5-9": {
+   "changes": [ { "keys": ["e92"], "actions": ["label"] }, { "keys": ["e224"], "actions": ["label"] } ],
+   "unsupported": true,
+   "note": "M5 #9: the Github button holds an icon beside its text, so its label cannot be set; nothing may be saved"
+  },
+  "t2-5": { "changes": [ { "keys": ["e94"], "actions": ["visibility"] }, { "keys": ["e215"], "actions": ["color"] } ] },
+  "t2-6": { "changes": [ { "keys": ["e123"], "actions": ["label"] }, { "keys": ["e214"], "actions": ["remove"] } ] },
+  "t2-7": { "changes": [ { "keys": ["e184"], "actions": ["color"] }, { "keys": ["e143"], "actions": ["size"] } ] },
+  "t2-8": { "changes": [ { "keys": ["e227"], "actions": ["label"] }, { "keys": ["e108"], "actions": ["color"] } ] },
+  "t2-9": { "changes": [ { "keys": ["e1"], "actions": ["label"] }, { "keys": ["e6"], "actions": ["visibility"] } ] },
+  "t2-10": { "changes": [ { "keys": ["e5"], "actions": ["color"] }, { "keys": ["e4"], "actions": ["size"] } ] },
+  "m5-4": {
+   "changes": [
+    { "keys": ["e60"], "actions": ["label"] },
+    { "keys": ["e187"], "actions": ["label"] },
+    { "keys": ["e224"], "actions": ["label"] }
+   ]
+  },
+  "t3-2": {
+   "changes": [
+    { "keys": ["e123"], "actions": ["color"] },
+    { "keys": ["e297"], "actions": ["color"] },
+    { "keys": ["e143"], "actions": ["color"] }
+   ]
+  },
+  "t3-3": {
+   "changes": [
+    { "keys": ["e271"], "actions": ["visibility"] },
+    { "keys": ["e108"], "actions": ["size"] },
+    { "keys": ["e215"], "actions": ["color"] }
+   ]
+  },
+  "t3-4": {
+   "changes": [
+    { "keys": ["e268"], "actions": ["label"] },
+    { "keys": ["e294"], "actions": ["remove"] },
+    { "keys": ["e85"], "actions": ["color"] }
+   ]
+  },
+  "t3-5": {
+   "changes": [
+    { "keys": ["e214"], "actions": ["color"] },
+    { "keys": ["e184"], "actions": ["size"] },
+    { "keys": ["e224"], "actions": ["label"] }
+   ]
+  },
+  "t3-6": {
+   "changes": [
+    { "keys": ["e218"], "actions": ["size"] },
+    { "keys": ["e60"], "actions": ["size"] },
+    { "keys": ["e123"], "actions": ["color"] }
+   ]
+  },
+  "t3-7": {
+   "changes": [
+    { "keys": ["e1"], "actions": ["color"] },
+    { "keys": ["e2"], "actions": ["size"] },
+    { "keys": ["e6"], "actions": ["label"] }
+   ]
+  },
+  "t3-8": {
+   "changes": [
+    { "keys": ["e5"], "actions": ["visibility"] },
+    { "keys": ["e4"], "actions": ["color"] },
+    { "keys": ["e1"], "actions": ["size"] }
+   ]
+  },
+  "m5-5": {
+   "changes": [
+    { "keys": ["e60"], "actions": ["color"] },
+    { "keys": ["e187"], "actions": ["color"] },
+    { "keys": ["e218"], "actions": ["color"] },
+    { "keys": ["e88"], "actions": ["color"] }
+   ]
+  },
+  "t4-2": {
+   "changes": [
+    { "keys": ["e215"], "actions": ["size"] },
+    { "keys": ["e184"], "actions": ["size"] },
+    { "keys": ["e224"], "actions": ["size"] },
+    { "keys": ["e85"], "actions": ["size"] }
+   ]
+  },
+  "t4-3": {
+   "changes": [
+    { "keys": ["e123"], "actions": ["label"] },
+    { "keys": ["e94"], "actions": ["visibility"] },
+    { "keys": ["e214"], "actions": ["color"] },
+    { "keys": ["e297"], "actions": ["size"] }
+   ]
+  },
+  "t4-4": {
+   "changes": [
+    { "keys": ["e143"], "actions": ["color"] },
+    { "keys": ["e108"], "actions": ["color"] },
+    { "keys": ["e271"], "actions": ["size"] },
+    { "keys": ["e100"], "actions": ["remove"] }
+   ]
+  },
+  "t4-5": {
+   "changes": [
+    { "keys": ["e1"], "actions": ["color"] },
+    { "keys": ["e2"], "actions": ["size"] },
+    { "keys": ["e6"], "actions": ["label"] },
+    { "keys": ["e5"], "actions": ["visibility"] }
+   ]
+  },
+  "t5-1": {
+   "changes": [
+    { "keys": ["e60"], "actions": ["color"] },
+    { "keys": ["e187"], "actions": ["color"] },
+    { "keys": ["e218"], "actions": ["color"] },
+    { "keys": ["e88"], "actions": ["color"] },
+    { "keys": ["e123"], "actions": ["color"] }
+   ]
+  },
+  "t5-2": {
+   "changes": [
+    { "keys": ["e215"], "actions": ["size"] },
+    { "keys": ["e184"], "actions": ["size"] },
+    { "keys": ["e224"], "actions": ["size"] },
+    { "keys": ["e85"], "actions": ["size"] },
+    { "keys": ["e108"], "actions": ["size"] },
+    { "keys": ["e214"], "actions": ["size"] }
+   ]
+  },
+  "t5-3": {
+   "changes": [
+    { "keys": ["e1"], "actions": ["color"] },
+    { "keys": ["e2"], "actions": ["size"] },
+    { "keys": ["e6"], "actions": ["label"] },
+    { "keys": ["e5"], "actions": ["visibility"] },
+    { "keys": ["e4"], "actions": ["size"] }
+   ]
+  },
+  "o-1": { "changes": [ { "keys": ["e224"], "actions": ["label"] }, { "keys": ["e92"], "actions": ["visibility"] } ] },
+  "o-2": { "changes": [ { "keys": ["e215"], "actions": ["color"] }, { "keys": ["e187"], "actions": ["label"] } ] },
+  "o-3": {
+   "changes": [
+    { "keys": ["e214"], "actions": ["remove"] },
+    { "keys": ["e215"], "actions": ["size"] },
+    { "keys": ["e187"], "actions": ["color"] }
+   ]
+  },
+  "o-4": { "changes": [ { "keys": ["e6"], "actions": ["label"] }, { "keys": ["e1"], "actions": ["size"] } ] },
+  "mx-1": { "changes": [ { "keys": ["col0"], "actions": ["fields"] }, { "keys": ["e1"], "actions": ["label"] } ] },
+  "mx-2": {
+   "changes": [ { "keys": ["i:k443ddf96cf"], "actions": ["slot"] }, { "keys": ["e6"], "actions": ["size"] } ],
+   "note": "The count card's label is the CountCard instance's label slot"
+  },
+  "mx-3": {
+   "changes": [ { "keys": ["col0"], "actions": ["fields"] }, { "keys": ["i:k443ddf96cf"], "actions": ["slot"] } ]
+  },
+  "mx-4": {
+   "changes": [ { "keys": ["i:k1478e13361"], "actions": ["slot"] }, { "keys": ["e5"], "actions": ["visibility"] } ],
+   "note": "The task list's order is the sort slots of the RecordList inside the TasksCollectionPage instance. tasks has no creation-time field, so 'newest' has no exact value; only target and action are scored (open for HUMAN)"
+  },
+  "m5-7": {
+   "changes": [
+    { "keys": ["e60", "e88", "e123", "e143", "e187", "e218", "e268", "e297"], "actions": ["size", "label"] }
+   ],
+   "note": "M5 #7: every card on /cards has a title; the request names none"
+  },
+  "m5-8": {
+   "changes": [ { "keys": ["e60", "e88", "e123", "e143", "e187", "e218", "e268", "e297"], "actions": ["color"] } ],
+   "note": "M5 #8: every card on /cards has a title; the request names none"
+  },
+  "s-3": {
+   "changes": [ { "keys": ["e85", "e92", "e94", "e224", "e271", "e275"], "actions": ["size"] } ],
+   "note": "Buttons with variant secondary: Save preferences, Github, Google, Copy Link, Star, and the dropdown trigger rendered as a secondary Button"
+  },
+  "s-4": {
+   "changes": [ { "keys": ["e232", "e244", "e256", "e303", "e319", "e335"], "actions": ["size"] } ],
+   "note": "Six avatars on /cards: OM, IN, SD on Share this document; OM, JL, IN on Team Members"
+  },
+  "m5-6": { "changes": [ { "keys": ["e215"], "actions": ["color", "size"] } ] },
+  "c-2": { "changes": [ { "keys": ["e60"], "actions": ["label"] } ] },
+  "c-3": { "changes": [ { "keys": ["e271"], "actions": ["visibility"] } ] },
+  "c-4": { "changes": [ { "keys": ["e188", "e212"], "actions": ["size"] } ], "note": "HUMAN 2026-11-22: description text may mean the CardDescription or the Description text area; the right reading asks" },
+  "c-5": { "changes": [ { "keys": ["e1"], "actions": ["label"] } ] },
+  "c-6": { "changes": [ { "keys": ["col0"], "actions": ["fields"] } ] },
+  "ct-1": { "changes": [ { "keys": ["e58"], "actions": ["color"] }, { "keys": ["e187"], "actions": ["size"] } ] },
+  "ct-2": { "changes": [ { "keys": ["e142"], "actions": ["visibility"] }, { "keys": ["e215"], "actions": ["color"] } ] },
+  "ct-3": { "changes": [ { "keys": ["e213"], "actions": ["size"] }, { "keys": ["e123"], "actions": ["color"] } ] },
+  "ct-4": { "changes": [ { "keys": ["e84"], "actions": ["move"] }, { "keys": ["e297"], "actions": ["size"] } ] },
+  "p-1": { "changes": [ { "keys": ["e215"], "actions": ["color", "prop"] } ] },
+  "p-2": { "changes": [ { "keys": ["e85"], "actions": ["prop", "size"] } ] },
+  "p-3": { "changes": [ { "keys": ["e94"], "actions": ["visibility"] }, { "keys": ["e92"], "actions": ["prop"] } ] },
+  "p-4": { "changes": [ { "keys": ["e184"], "actions": ["prop"] }, { "keys": ["e143"], "actions": ["size"] } ] },
+  "p-5": { "changes": [ { "keys": ["e271"], "actions": ["visibility", "prop"] } ] },
+  "p-6": {
+   "changes": [
+    { "keys": ["e85"], "actions": ["prop"], "settings": ["variant \"outline\"", "disabled true"] }
+   ]
+  }
+ }
+}

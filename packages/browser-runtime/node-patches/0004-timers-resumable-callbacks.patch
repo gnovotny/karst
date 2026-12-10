@@ -1,0 +1,90 @@
+diff --git a/lib/internal/timers.js b/lib/internal/timers.js
+index 9c7366d6c..c3a111722 100644
+--- a/lib/internal/timers.js
++++ b/lib/internal/timers.js
+@@ -447,11 +447,17 @@ function setPosition(node, pos) {
+   node.priorityQueuePosition = pos;
+ }
+ 
++// node-worker: `runNextTicks` returns true when the caller must stop here and resume in a later
++// macrotask. A browser cannot drain the microtask queue synchronously, so the driver ends the task
++// after each callback; microtasks run, and the next call continues where this one stopped.
+ function getTimerCallbacks(runNextTicks) {
+   // If an uncaught exception was thrown during execution of immediateQueue,
+   // this queue will store all remaining Immediates that need to run upon
+   // resolution of all error handling (if process is still alive).
+   const outstandingQueue = new ImmediateList();
++  // node-worker: the last Immediate run from `outstandingQueue`, kept across calls. A clear
++  // between calls unlinks the queue's head, and only its predecessor still points past it.
++  let outstandingPrev;
+ 
+   function processImmediate() {
+     const queue = outstandingQueue.head !== null ?
+@@ -465,13 +471,14 @@ function getTimerCallbacks(runNextTicks) {
+       immediateInfo[kHasOutstanding] = 1;
+     }
+ 
+-    let prevImmediate;
++    let prevImmediate = queue === outstandingQueue ? outstandingPrev : undefined;
+     let ranAtLeastOneImmediate = false;
+     while (immediate !== null) {
+-      if (ranAtLeastOneImmediate)
+-        runNextTicks();
+-      else
++      if (ranAtLeastOneImmediate) {
++        if (runNextTicks()) return;
++      } else {
+         ranAtLeastOneImmediate = true;
++      }
+ 
+       // It's possible for this current Immediate to be cleared while executing
+       // the next tick queue above, which means we need to use the previous
+@@ -490,7 +497,7 @@ function getTimerCallbacks(runNextTicks) {
+         immediateInfo[kRefCount]--;
+       immediate[kRefed] = null;
+ 
+-      prevImmediate = immediate;
++      prevImmediate = outstandingPrev = immediate;
+ 
+       const priorContextFrame =
+         AsyncContextFrame.exchange(immediate[async_context_frame]);
+@@ -519,6 +526,7 @@ function getTimerCallbacks(runNextTicks) {
+ 
+     if (queue === outstandingQueue)
+       outstandingQueue.head = null;
++    outstandingPrev = undefined;
+     immediateInfo[kHasOutstanding] = 0;
+   }
+ 
+@@ -534,11 +542,12 @@ function getTimerCallbacks(runNextTicks) {
+         nextExpiry = list.expiry;
+         return timeoutInfo[0] > 0 ? nextExpiry : -nextExpiry;
+       }
+-      if (ranAtLeastOneList)
+-        runNextTicks();
+-      else
++      if (ranAtLeastOneList) {
++        if (runNextTicks()) return 0;
++      } else {
+         ranAtLeastOneList = true;
+-      listOnTimeout(list, now);
++      }
++      if (listOnTimeout(list, now)) return 0;
+     }
+     return 0;
+   }
+@@ -563,10 +572,11 @@ function getTimerCallbacks(runNextTicks) {
+         return;
+       }
+ 
+-      if (ranAtLeastOneTimer)
+-        runNextTicks();
+-      else
++      if (ranAtLeastOneTimer) {
++        if (runNextTicks()) return true;
++      } else {
+         ranAtLeastOneTimer = true;
++      }
+ 
+       // The actual logic for when a timeout happens.
+       L.remove(timer);

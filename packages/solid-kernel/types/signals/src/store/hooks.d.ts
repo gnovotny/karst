@@ -1,0 +1,12 @@
+import type { Signal } from "../core/types.js";
+import type { StoreTarget } from "./target.js";
+/** The store half of `affects()` (store/affects.ts), installed by the first
+ * store-targeted declaration: a node born on a covered record inherits the
+ * live mark; an untracked verdict probe through a record with no node is
+ * witnessed. */
+export interface AffectsHooks {
+    _born(t: StoreTarget, node: Signal<any>, key: PropertyKey): void;
+    _witness(t: StoreTarget, key: PropertyKey | undefined): void;
+}
+export declare let affectsHooks: AffectsHooks | null;
+export declare function installAffectsHooks(hooks: AffectsHooks): void;

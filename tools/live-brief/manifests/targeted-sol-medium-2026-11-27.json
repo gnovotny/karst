@@ -1,0 +1,27 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-27",
+  "question": "Targeted rerun after the 2026-11-26 sweep fixes, sol medium at main 62e3d15b7b4868c888734eea49dbf099e861f5b8. [HUMAN 2026-11-27] chose a targeted rerun of the briefs whose misses the fixes address: class-booking (booking row action CreateLinkedRecordAction, case-sensitive follow-up label), support-dashboard (stampWhen create, Dashboard grid), cafe-menu (RecordList badges for a true boolean, read-only cards, confirmData consent), todo (inline action admitted, Loading-after-seed fixes #6460-#6462). Read per trial against the 2026-11-26 sweep receipt: hand edits and which files, whether the new template features are used (CreateLinkedRecordAction, stampWhen create, badges, readOnlyPresentation cards), refusals by code, Loading or stale counts at the first check after seeding, ok. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Descriptive, no thresholds. Invalid trials are not counted.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6.1-sol",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    { "id": "default", "ref": "62e3d15b7b4868c888734eea49dbf099e861f5b8" },
+    {
+      "id": "templates-first",
+      "ref": "62e3d15b7b4868c888734eea49dbf099e861f5b8",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    }
+  ],
+  "briefs": ["class-booking", "support-dashboard", "cafe-menu", "todo"],
+  "repetitions": 2,
+  "orderSeed": 1127,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds, the follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

@@ -1,0 +1,6 @@
+import {GET} from "@solidjs/web/server-functions";
+import {create, find, remove, update} from "karst/db";
+export const listShifts=GET(async()=>{"use server"; return find({collection:"shift",select:{id:true,date:true,startTime:true,role:true,volunteerId:true,volunteer:{name:true}},sort:[{date:"asc"}],limit:null});});
+export const listVolunteers=GET(async()=>{"use server"; return find({collection:"volunteer",select:{id:true,name:true,phone:true,role:true},sort:[{name:"asc"}],limit:null});});
+export async function saveVolunteer(id:string|null,name:string,phone:string,role:"driver"|"packer"|"front desk"){"use server"; if(id) await update({collection:"volunteer",id,data:{name,phone,role}}); else await create({collection:"volunteer",data:{name,phone,role}}); return true;}
+export async function deleteVolunteer(id:string){"use server"; await remove({collection:"volunteer",id}); return true;}

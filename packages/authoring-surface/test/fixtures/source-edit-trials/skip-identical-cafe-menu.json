@@ -1,0 +1,89 @@
+{
+ "trial": "ee94d6 hand-written.cafe-menu.1 frame 2621",
+ "request": {
+  "files": [
+   {
+    "kind": "replace",
+    "path": "src/server/schema.ts",
+    "replacements": [
+     {
+      "oldText": "description:{type:\"text\",required:true}}, {title:\"name\"}",
+      "newText": "description:{type:\"text\",required:true}, vegan:{type:\"boolean\",required:true,default:false}}, {title:\"name\"}"
+     }
+    ]
+   },
+   {
+    "kind": "replace",
+    "path": "src/operations.ts",
+    "replacements": [
+     {
+      "oldText": "description:true},limit:null",
+      "newText": "description:true,vegan:true},limit:null"
+     },
+     {
+      "oldText": "description:string){ \"use server\"; const data={name:name.trim(),category,price,description:description.trim()}",
+      "newText": "description:string,vegan:boolean){ \"use server\"; const data={name:name.trim(),category,price,description:description.trim(),vegan}"
+     }
+    ]
+   },
+   {
+    "kind": "replace",
+    "path": "src/routes/index.tsx",
+    "replacements": [
+     {
+      "oldText": "description}</p></div><span>£",
+      "newText": "description}</p>{item.vegan&&<span class=\"mt-2 inline-block text-xs font-medium text-emerald-800\">Plant-based</span>}</div><span>£"
+     }
+    ]
+   },
+   {
+    "kind": "replace",
+    "path": "src/routes/admin.tsx",
+    "replacements": [
+     {
+      "oldText": "description,setDescription]",
+      "newText": "description,setDescription]"
+     },
+     {
+      "oldText": "const [id,setId]=createSignal<string|null>(null),[name,setName]=createSignal(\"\"),[category,setCategory]=createSignal(\"coffee\"),[price,setPrice]=createSignal(\"\"),[description,setDescription]=createSignal(\"\");",
+      "newText": "const [id,setId]=createSignal<string|null>(null),[name,setName]=createSignal(\"\"),[category,setCategory]=createSignal(\"coffee\"),[price,setPrice]=createSignal(\"\"),[description,setDescription]=createSignal(\"\"),[vegan,setVegan]=createSignal(false);"
+     },
+     {
+      "oldText": "Number(price()),description());",
+      "newText": "Number(price()),description(),vegan());"
+     },
+     {
+      "oldText": "setDescription(\"\");}function edit",
+      "newText": "setDescription(\"\");setVegan(false);}function edit"
+     },
+     {
+      "oldText": "setDescription(x.description)}return",
+      "newText": "setDescription(x.description);setVegan(x.vegan===true)}return"
+     },
+     {
+      "oldText": "<Button class=\"mt-4\" onClick={submit}>",
+      "newText": "<label class=\"flex items-center gap-2\"><input type=\"checkbox\" checked={vegan()} onChange={e=>setVegan(e.currentTarget.checked)}/>Vegan</label><Button class=\"mt-4\" onClick={submit}>"
+     }
+    ]
+   }
+  ]
+ },
+ "draft": [
+  {
+   "path": "src/operations.ts",
+   "source": "import {GET} from \"@solidjs/web/server-functions\";\nimport {create,find,update,remove} from \"karst/db\";\nimport \"./server/schema\";\nexport const listMenu = GET(async () => { \"use server\"; return find({collection:\"menu_item\",select:{id:true,name:true,category:true,price:true,description:true},limit:null,sort:[{name:\"asc\"}]}); });\nexport async function saveMenu(id:string|null,name:string,category:\"coffee\"|\"tea\"|\"pastries\"|\"lunch\",price:number,description:string){ \"use server\"; const data={name:name.trim(),category,price,description:description.trim()}; if(id) await update({collection:\"menu_item\",id,data}); else await create({collection:\"menu_item\",data}); return true; }\nexport async function deleteMenu(id:string){ \"use server\"; \"use server\"; await remove({collection:\"menu_item\",id}); return true; }\n"
+  },
+  {
+   "path": "src/routes/admin.tsx",
+   "source": "import {createMemo,createSignal,For,Loading,Errored} from \"solid-js\";\nimport {action,query,useAction} from \"@solidjs/router\";\nimport {Button,TextField,TextFieldInput,TextFieldLabel} from \"karst/catalog\";\nimport {listMenu,saveMenu,deleteMenu} from \"../operations\";\nconst menu=query(listMenu,\"admin-menu\"); const save=action(saveMenu); const del=action(deleteMenu);\nexport default function Admin(){const rows=createMemo(()=>menu());const run=useAction(save);const remove=useAction(del);const [id,setId]=createSignal<string|null>(null),[name,setName]=createSignal(\"\"),[category,setCategory]=createSignal(\"coffee\"),[price,setPrice]=createSignal(\"\"),[description,setDescription]=createSignal(\"\");async function submit(){await run(id(),name(),category() as \"coffee\"|\"tea\"|\"pastries\"|\"lunch\",Number(price()),description());setId(null);setName(\"\");setPrice(\"\");setDescription(\"\");}function edit(x:any){setId(x.id);setName(x.name);setCategory(x.category);setPrice(String(x.price));setDescription(x.description)}return <main class=\"mx-auto max-w-3xl p-8\"><a href=\"/\" class=\"underline\">← Public menu</a><h1 class=\"my-6 text-4xl font-serif\">Manage menu</h1><div class=\"grid gap-4 md:grid-cols-2\">{[[\"Name\",name,setName],[\"Price\",price,setPrice],[\"Description\",description,setDescription]].map(([label,value,setter]:any)=><TextField value={value()} onChange={setter}><TextFieldLabel>{label}</TextFieldLabel><TextFieldInput /></TextField>)}<label>Category<select class=\"block w-full rounded border border-input p-2\" value={category()} onChange={e=>setCategory(e.currentTarget.value)}>{[\"coffee\",\"tea\",\"pastries\",\"lunch\"].map(x=><option>{x}</option>)}</select></label></div><Button class=\"mt-4\" onClick={submit}>{id()?\"Save changes\":\"Add item\"}</Button><Loading fallback={<p>Loading items…</p>}><Errored fallback={<p>Could not load items.</p>}><For each={rows()}>{x=><div class=\"flex items-center justify-between border-b py-3\"><span>{x.name} · £{Number(x.price).toFixed(2)}</span><div><Button onClick={()=>edit(x)}>Edit</Button><Button class=\"ml-2\" onClick={()=>remove(x.id)}>Remove</Button></div></div>}</For></Errored></Loading></main>}\n"
+  },
+  {
+   "path": "src/routes/index.tsx",
+   "source": "import {createMemo,For,Loading,Errored} from \"solid-js\";\nimport {query} from \"@solidjs/router\";\nimport {listMenu} from \"../operations\";\nconst menu=query(listMenu,\"public-menu\");\nconst categories=[\"coffee\",\"tea\",\"pastries\",\"lunch\"] as const;\nexport default function Home(){ const rows=createMemo(()=>menu()); return <main class=\"min-h-screen bg-amber-50 text-stone-900 px-6 py-12\"><header class=\"mx-auto max-w-3xl border-b border-stone-300 pb-8\"><p class=\"text-sm uppercase tracking-[.3em] text-amber-800\">Neighbourhood cafe</p><h1 class=\"mt-3 text-5xl font-serif\">Today's menu</h1><p class=\"mt-3 text-stone-600\">Good things, made for a slower moment.</p></header><Loading fallback={<p class=\"mx-auto max-w-3xl py-8\">Loading menu…</p>}><Errored fallback={<p class=\"mx-auto max-w-3xl py-8\">Menu unavailable.</p>}><div class=\"mx-auto max-w-3xl\">{categories.map(category=><section class=\"py-7\"><h2 class=\"mb-4 text-2xl font-serif capitalize\">{category}</h2><For each={rows().filter(x=>x.category===category)}>{item=><article class=\"flex justify-between gap-6 border-b border-stone-200 py-4\"><div><h3 class=\"font-medium\">{item.name}</h3><p class=\"mt-1 text-sm text-stone-600\">{item.description}</p></div><span>£{Number(item.price).toFixed(2)}</span></article>}</For></section>)}</div></Errored></Loading><footer class=\"mx-auto max-w-3xl border-t border-stone-300 pt-4\"><a href=\"/admin\" class=\"text-sm underline\">Staff menu</a></footer></main>; }\n"
+  },
+  {
+   "path": "src/server/schema.ts",
+   "source": "import {collection} from \"karst/db\";\nexport const MenuItem = collection(\"menu_item\", {name:{type:\"text\",required:true}, category:{type:\"enum\",values:[\"coffee\",\"tea\",\"pastries\",\"lunch\"],required:true}, price:{type:\"number\",required:true}, description:{type:\"text\",required:true}}, {title:\"name\"});\n"
+  }
+ ]
+}

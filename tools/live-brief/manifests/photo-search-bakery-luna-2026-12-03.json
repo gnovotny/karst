@@ -1,0 +1,26 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-12-03",
+  "question": "Photo search stage 3, one native build with the host's Unsplash key: does the agent find photos with photo_search, take every URL from photo_use and show the credit with both links? One trial, read by hand. Spend cap $2 [HUMAN 2026-12-03].",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "d2bfdb5822a2390e172c8317505a7f5d971f00be"
+    }
+  ],
+  "briefs": [
+    "bakery"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1203,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, and each follow-up's expected text is new in main. Photos and credits are read by hand from the project source and the page, not scored here."
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@karst/nf-effects",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/model.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/db": "workspace:*",
+    "@karst/nf-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@karst/nf-transform": "workspace:*"
+  }
+}

@@ -1,0 +1,69 @@
+import "./App.css";
+import { createMemo, createSignal, For, Loading, Show, Errored } from "solid-js";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { withLiveRefresh } from "karst/reactive-data";
+import { addEntity, createBooking, loadWorkspace, changeBooking, cancelBooking } from "./operations";
+
+const workspace = withLiveRefresh(query(loadWorkspace, "workspace"));
+export const add = action(addEntity);
+export const book = action(createBooking);
+export const edit = action(changeBooking);
+export const cancel = action(cancelBooking);
+
+function WorkspaceApp() {
+  const data = createMemo(() => workspace());
+  const runAdd = useAction(add);
+  const runBook = useAction(book);
+  const runEdit = useAction(edit);
+  const runCancel = useAction(cancel);
+  const [kind, setKind] = createSignal("member");
+  const [name, setName] = createSignal("");
+  const [memberId, setMemberId] = createSignal("");
+  const [roomId, setRoomId] = createSignal("");
+  const [start, setStart] = createSignal("");
+  const [end, setEnd] = createSignal("");
+  const [equipmentText, setEquipmentText] = createSignal("");
+  const [repeatUntil, setRepeatUntil] = createSignal("");
+  const [search, setSearch] = createSignal("");
+  const [location, setLocation] = createSignal("all");
+  const [status, setStatus] = createSignal("all");
+  const [timezone, setTimezone] = createSignal("America/New_York");
+  const [message, setMessage] = createSignal("");
+  const [selected, setSelected] = createSignal("");
+  const filtered = createMemo(() => {
+    const rows = data().bookings;
+    const needle = search().toLowerCase();
+    return rows.filter(row => (location() === "all" || row.location === location()) && (status() === "all" || row.status === status()) && (!needle || `${row.member} ${row.room} ${row.resources}`.toLowerCase().includes(needle)));
+  });
+  async function submitBooking() {
+    try {
+      const equipment = equipmentText().split(",").map(part => part.trim()).filter(Boolean).map(part => {
+        const [id, quantity] = part.split(":");
+        return { id, quantity: Number(quantity) || 1 };
+      });
+      await runBook({ memberId: memberId(), roomId: roomId(), start: start(), end: end(), equipment, repeatUntil: repeatUntil() || null });
+      setMessage("Booking saved; capacity checked atomically.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Booking failed."); }
+  }
+  return <main class="min-h-screen bg-slate-950 p-5 text-slate-100 md:p-9">
+    <header class="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4">
+      <div><p class="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-300">Commonplace · workspace operations</p><h1 class="mt-2 text-4xl font-bold">Shared workspace</h1><p class="mt-2 text-slate-400">Rooms, resources and calm, conflict-free bookings.</p></div>
+      <label class="text-sm text-slate-300">Display timezone<select class="ml-2 rounded-lg bg-slate-800 p-2" value={timezone()} onChange={event => setTimezone(event.currentTarget.value)}><option>America/New_York</option><option>Europe/London</option><option>Europe/Paris</option><option>Asia/Tokyo</option><option>UTC</option></select></label>
+    </header>
+    <section class="mx-auto mt-7 grid max-w-7xl gap-5 lg:grid-cols-[350px_1fr]">
+      <aside class="space-y-5">
+        <section class="rounded-2xl border border-slate-800 bg-slate-900 p-5"><h2 class="text-xl font-semibold">Add workspace resources</h2><div class="mt-4 grid gap-3"><select class="rounded-lg bg-slate-800 p-3" value={kind()} onChange={event => setKind(event.currentTarget.value)}><option value="member">Member</option><option value="location">Location</option><option value="room">Room</option><option value="equipment">Equipment pool</option></select><input class="rounded-lg bg-slate-800 p-3" placeholder="Name" value={name()} onInput={event => setName(event.currentTarget.value)} /><Show when={kind() === "room" || kind() === "equipment"}><select class="rounded-lg bg-slate-800 p-3" id="parent-location"><For each={data().locations}>{row => <option value={row.id}>{row.name}</option>}</For></select></Show><Show when={kind() === "equipment"}><input class="rounded-lg bg-slate-800 p-3" id="pool-quantity" type="number" min="1" placeholder="Available quantity" /></Show><button class="rounded-lg bg-cyan-400 p-3 font-bold text-slate-950" onClick={async () => { const parent = document.getElementById("parent-location") as HTMLSelectElement | null; const qty = document.getElementById("pool-quantity") as HTMLInputElement | null; try { await runAdd({ kind: kind(), name: name(), locationId: parent?.value || "", quantity: Number(qty?.value || 1) }); setName(""); setMessage("Workspace updated."); } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save."); } }}>Save {kind()}</button></div></section>
+        <section class="rounded-2xl border border-slate-800 bg-slate-900 p-5"><h2 class="text-xl font-semibold">Reserve a room</h2><div class="mt-4 grid gap-3"><select class="rounded-lg bg-slate-800 p-3" value={memberId()} onChange={event => setMemberId(event.currentTarget.value)}><option value="">Choose member</option><For each={data().members}>{row => <option value={row.id}>{row.name}</option>}</For></select><select class="rounded-lg bg-slate-800 p-3" value={roomId()} onChange={event => setRoomId(event.currentTarget.value)}><option value="">Choose room</option><For each={data().rooms}>{row => <option value={row.id}>{row.name} · {row.location}</option>}</For></select><input class="rounded-lg bg-slate-800 p-3" type="datetime-local" value={start()} onInput={event => setStart(event.currentTarget.value)} /><input class="rounded-lg bg-slate-800 p-3" type="datetime-local" value={end()} onInput={event => setEnd(event.currentTarget.value)} /><input class="rounded-lg bg-slate-800 p-3" placeholder="Equipment: poolId:qty, poolId:qty" value={equipmentText()} onInput={event => setEquipmentText(event.currentTarget.value)} /><input class="rounded-lg bg-slate-800 p-3" type="date" value={repeatUntil()} onInput={event => setRepeatUntil(event.currentTarget.value)} /><button class="rounded-lg bg-cyan-400 p-3 font-bold text-slate-950" onClick={submitBooking}>Create booking / weekly series</button><p class="text-xs text-slate-400">Enter equipment pool IDs and quantities. Weekly repeats preserve local wall time in the booking timezone.</p></div></section>
+      </aside>
+      <div class="space-y-5">
+        <section class="grid gap-3 sm:grid-cols-4">{[["Bookings", () => data().bookings.length], ["Confirmed", () => data().bookings.filter(row => row.status === "confirmed").length], ["Waitlisted", () => data().bookings.filter(row => row.status === "waitlisted").length], ["Resources", () => data().rooms.length + data().equipment.length]].map(([label, value]) => <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><p class="text-sm text-slate-400">{label as string}</p><p class="mt-1 text-2xl font-bold">{(value as () => number)()}</p></div>)}</section>
+        <section class="rounded-2xl border border-slate-800 bg-slate-900 p-5"><div class="flex flex-wrap gap-3"><input class="min-w-48 flex-1 rounded-lg bg-slate-800 p-3" placeholder="Search members and resources" value={search()} onInput={event => setSearch(event.currentTarget.value)} /><select class="rounded-lg bg-slate-800 p-3" value={location()} onChange={event => setLocation(event.currentTarget.value)}><option value="all">All locations</option><For each={data().locations}>{row => <option value={row.name}>{row.name}</option>}</For></select><select class="rounded-lg bg-slate-800 p-3" value={status()} onChange={event => setStatus(event.currentTarget.value)}><option value="all">All states</option><For each={["draft", "confirmed", "cancelled", "waitlisted"]}>{value => <option value={value}>{value}</option>}</For></select><a class="rounded-lg border border-slate-700 px-4 py-3" href={"/api/export?timezone=" + encodeURIComponent(timezone())}>Export CSV</a></div>
+          <Loading fallback={<p class="p-6">Loading bookings…</p>}><div class="mt-5 grid gap-3 md:grid-cols-7">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => <div class="min-h-36 rounded-xl bg-slate-800/70 p-3"><p class="text-xs font-bold uppercase tracking-widest text-cyan-300">{day}</p><For each={filtered().filter(row => new Date(row.start).toLocaleDateString("en-US", { weekday: "short", timeZone: timezone() }).startsWith(day.slice(0, 2))) }>{row => <button class="mt-2 block w-full rounded-lg border border-slate-700 bg-slate-900 p-2 text-left text-xs" onClick={() => setSelected(row.id)}><span class="font-bold">{row.room}</span><br />{row.member} · {new Date(row.start).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: timezone() })}<br /><span class="text-cyan-300">{row.status}</span></button>}</For></div>)}</div><h2 class="mt-7 text-xl font-semibold">Booking details & change history</h2><For each={filtered()}>{row => <article class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 p-4"><div><p class="font-semibold">{row.member} · {row.room} <span class="text-cyan-300">{row.status}</span></p><p class="text-sm text-slate-400">{new Date(row.start).toLocaleString("en-US", { timeZone: timezone() })} – {new Date(row.end).toLocaleString("en-US", { timeZone: timezone() })} · {row.resources}</p><Show when={selected() === row.id}><p class="mt-2 text-xs text-slate-300">Saved history: {row.history || "Created"} · series {row.seriesId || "none"}</p></Show></div><div class="flex gap-2"><button class="rounded-lg bg-emerald-400 px-3 py-2 text-sm font-semibold text-slate-950" onClick={async () => { try { await runEdit({ id: row.id, status: "confirmed" }); setMessage("Booking confirmed."); } catch (error) { setMessage(error instanceof Error ? error.message : "Update failed."); } }}>Confirm</button><button class="rounded-lg bg-rose-500 px-3 py-2 text-sm font-semibold text-white" onClick={async () => { try { await runCancel({ id: row.id }); setMessage("Cancelled; eligible waitlist promoted."); } catch (error) { setMessage(error instanceof Error ? error.message : "Cancellation failed."); } }}>Cancel</button><button class="rounded-lg border border-slate-700 px-3 py-2 text-sm" onClick={() => { setSelected(row.id); setMessage("Occurrence selected; edit applies to this occurrence only."); }}>Details / occurrence</button></div></article>}</For></Loading>
+        </section>
+        <section class="rounded-2xl border border-slate-800 bg-slate-900 p-5"><h2 class="text-xl font-semibold">Utilization by resource & day</h2><Loading fallback={<p>Calculating…</p>}><div class="mt-3 grid gap-2 sm:grid-cols-2"><For each={data().utilization}>{item => <div class="rounded-lg bg-slate-800 p-3"><div class="flex justify-between"><span>{item.resource} · {item.day}</span><span>{item.hours}h</span></div><div class="mt-2 h-2 rounded bg-slate-700"><div class="h-2 rounded bg-cyan-400" style={{ width: `${Math.min(100, item.percent)}%` }} /></div></div>}</For></div></Loading></section>
+        <p role="status" class="text-cyan-200">{message()}</p>
+      </div>
+    </section>
+  </main>;
+}
+export const routes = defineRoutes([{ path: "/", component: WorkspaceApp }]);

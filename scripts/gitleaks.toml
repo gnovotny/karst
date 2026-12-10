@@ -1,0 +1,26 @@
+# gitleaks configuration for `scripts/public-mirror.mjs check`: the default rules, minus the fake
+# credentials tests and stories plant on purpose. Allow exact fixture values, never whole paths, so
+# a real key pasted into a test still fails the scan.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Planted test and story fixtures"
+regexes = [
+  '''^0123456789abcdef0123456789abcdef$''',
+  '''^fedcba9876543210fedcba9876543210$''',
+  '''^admission-test-bearer-0000$''',
+  '''^sk-planted0123456789$''',
+  '''^SENTINEL_PRIVATE_KEY_\d+$''',
+  '''^6f1c0a9e2b7d4c38$''',
+  '''^sk_test_clientOnly\d$''',
+  '''^sk-or-v1-0123456789abcdef$''',
+  '''^sk-or-v1-fixture(-key)?$''',
+  '''^sk-relayed-1427$''',
+  '''^tok-fixture-9f2c$''',
+]
+
+[[allowlists]]
+description = "Pinned artifact digests"
+regexTarget = "line"
+regexes = ['''_SHA256\s*=\s*"[0-9a-f]{64}"''']

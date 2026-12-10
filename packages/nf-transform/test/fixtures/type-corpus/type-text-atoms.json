@@ -1,0 +1,1684 @@
+{
+  "composites.ts": [
+    {
+      "path": ".0.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "string | number | null"
+      ]
+    },
+    {
+      "path": ".1.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "\"a\" | \"b\""
+      ]
+    },
+    {
+      "path": ".2.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    a: 1;\n} & {\n    b: 2;\n}"
+      ]
+    },
+    {
+      "path": ".3.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "string[]"
+      ]
+    },
+    {
+      "path": ".4.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "readonly string[]"
+      ]
+    },
+    {
+      "path": ".5.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "Array<string>"
+      ]
+    },
+    {
+      "path": ".6.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "[\n    string,\n    number?,\n    ...boolean[]\n]"
+      ]
+    },
+    {
+      "path": ".7.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "[\n    first: string,\n    second?: number,\n    ...rest: boolean[]\n]"
+      ]
+    },
+    {
+      "path": ".8.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "[\n]"
+      ]
+    },
+    {
+      "path": ".9.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "[\n    string,\n    ...number[],\n    boolean\n]"
+      ]
+    },
+    {
+      "path": ".10.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "readonly [\n    string,\n    number\n]"
+      ]
+    },
+    {
+      "path": ".11.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "[\n    __h_a: string,\n    token: number\n]"
+      ]
+    }
+  ],
+  "conditional-mapped.ts": [
+    {
+      "path": ".0.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends string ? true : false"
+      ]
+    },
+    {
+      "path": ".1.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends Array<infer U> ? U : never"
+      ]
+    },
+    {
+      "path": ".2.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends [\n    infer H extends string,\n    ...unknown[]\n] ? H : never"
+      ]
+    },
+    {
+      "path": ".3.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends string ? \"s\" : T extends number ? \"n\" : \"o\""
+      ]
+    },
+    {
+      "path": ".4.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "[\n    T\n] extends [\n    never\n] ? true : false"
+      ]
+    },
+    {
+      "path": ".5.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    [K in keyof T]?: T[K];\n}"
+      ]
+    },
+    {
+      "path": ".6.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    -readonly [K in keyof T]-?: T[K];\n}"
+      ]
+    },
+    {
+      "path": ".7.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    +readonly [K in keyof T]+?: T[K];\n}"
+      ]
+    },
+    {
+      "path": ".8.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    [K in keyof T as `get${Capitalize<K & string>}`]: () => T[K];\n}"
+      ]
+    },
+    {
+      "path": ".9.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    [K in keyof T as T[K] extends string ? K : never]: T[K];\n}"
+      ]
+    },
+    {
+      "path": ".10.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends Array<infer __h_U> ? __h_U : never"
+      ]
+    },
+    {
+      "path": ".11.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    [__h_K in keyof T]: T[__h_K];\n}"
+      ]
+    }
+  ],
+  "checker-refused.ts": [
+    {
+      "path": ".0.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "number"
+      ]
+    },
+    {
+      "path": ".1.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "\"k\""
+      ]
+    },
+    {
+      "path": ".2.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(a = g()) => void"
+      ]
+    },
+    {
+      "path": ".3.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "({ a = 1 }: {\n    a?: number;\n}) => void"
+      ]
+    },
+    {
+      "path": ".4.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "({ a: b }: {\n    a: number;\n}) => void"
+      ]
+    },
+    {
+      "path": ".5.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "({ [f()]: y }: {\n    k: number;\n}) => void"
+      ]
+    },
+    {
+      "path": ".6.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    [f()]: string;\n}"
+      ]
+    },
+    {
+      "path": ".7.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "?string"
+      ]
+    },
+    {
+      "path": ".8.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "?string"
+      ]
+    },
+    {
+      "path": ".9.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "!string"
+      ]
+    },
+    {
+      "path": ".10.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "*"
+      ]
+    },
+    {
+      "path": ".11.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "intrinsic"
+      ]
+    },
+    {
+      "path": ".12.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    public a: string;\n}"
+      ]
+    },
+    {
+      "path": ".13.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    #a: string;\n}"
+      ]
+    },
+    {
+      "path": ".14.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    a: number;\n}"
+      ]
+    },
+    {
+      "path": ".15.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    a;\n    m();\n}"
+      ]
+    },
+    {
+      "path": ".16.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "unique symbol"
+      ]
+    },
+    {
+      "path": ".17.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "readonly string"
+      ]
+    },
+    {
+      "path": ".18.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "import(\"./rows\", { assert: { \"resolution-mode\": \"import\" } }).Row<string>"
+      ]
+    },
+    {
+      "path": ".19.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(a) => void"
+      ]
+    }
+  ],
+  "keywords-literals.ts": [
+    {
+      "path": ".0.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "[\n    any,\n    unknown,\n    never,\n    void,\n    undefined,\n    null,\n    string,\n    number,\n    bigint,\n    boolean,\n    symbol,\n    object\n]"
+      ]
+    },
+    {
+      "path": ".1.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "\"a\" | 'b' | 1 | -1 | 0x10 | 1.5e3 | 1n | -1n | true | false | `plain`"
+      ]
+    },
+    {
+      "path": ".2.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "`a${N}b${number}c${\"x\" | \"y\"}`"
+      ]
+    },
+    {
+      "path": ".2.1.0.0",
+      "parent": "TypeParam",
+      "kind": "TypeAnn",
+      "text": [
+        "string"
+      ]
+    },
+    {
+      "path": ".3.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "`${string}`"
+      ]
+    }
+  ],
+  "operators.ts": [
+    {
+      "path": ".0.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "keyof T"
+      ]
+    },
+    {
+      "path": ".1.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "readonly number[]"
+      ]
+    },
+    {
+      "path": ".2.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "unique symbol"
+      ]
+    },
+    {
+      "path": ".3.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T[\"a\"]"
+      ]
+    },
+    {
+      "path": ".3.1.0.0",
+      "parent": "TypeParam",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    a: unknown;\n}"
+      ]
+    },
+    {
+      "path": ".4.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T[K]"
+      ]
+    },
+    {
+      "path": ".4.1.1.0",
+      "parent": "TypeParam",
+      "kind": "TypeAnn",
+      "text": [
+        "keyof T"
+      ]
+    },
+    {
+      "path": ".5.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T[number]"
+      ]
+    },
+    {
+      "path": ".5.1.0.0",
+      "parent": "TypeParam",
+      "kind": "TypeAnn",
+      "text": [
+        "readonly unknown[]"
+      ]
+    },
+    {
+      "path": ".6.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T[\"a\"][\"b\"]"
+      ]
+    },
+    {
+      "path": ".6.1.0.0",
+      "parent": "TypeParam",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    a: {\n        b: unknown;\n    };\n}"
+      ]
+    }
+  ],
+  "parenthesization.ts": [
+    {
+      "path": ".2.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    a: 1;\n}"
+      ]
+    },
+    {
+      "path": ".3.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    b: 1;\n}"
+      ]
+    },
+    {
+      "path": ".4.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends [\n    infer U extends string\n] ? U : never"
+      ]
+    },
+    {
+      "path": ".5.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends (infer U extends string) ? U : never"
+      ]
+    },
+    {
+      "path": ".6.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends [\n    (infer U extends string) extends \"a\" ? 1 : 0\n] ? U : never"
+      ]
+    },
+    {
+      "path": ".7.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends [\n    (infer U) extends \"a\" ? 1 : 0\n] ? U : never"
+      ]
+    },
+    {
+      "path": ".8.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends [\n    infer U extends \"a\" ? 1 : 0\n] ? U : never"
+      ]
+    },
+    {
+      "path": ".9.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends (infer U)[] ? U : never"
+      ]
+    },
+    {
+      "path": ".10.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(() => void) | string"
+      ]
+    },
+    {
+      "path": ".11.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "string | (() => void)"
+      ]
+    },
+    {
+      "path": ".12.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(() => void)[]"
+      ]
+    },
+    {
+      "path": ".13.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(new () => A) | null"
+      ]
+    },
+    {
+      "path": ".14.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(new () => A)[]"
+      ]
+    },
+    {
+      "path": ".15.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "((x: number) => void) & {\n    tag: 1;\n}"
+      ]
+    },
+    {
+      "path": ".16.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "() => string | number"
+      ]
+    },
+    {
+      "path": ".17.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "() => (() => void) | string"
+      ]
+    },
+    {
+      "path": ".18.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "keyof (A | B)"
+      ]
+    },
+    {
+      "path": ".19.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(keyof A)[]"
+      ]
+    },
+    {
+      "path": ".20.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "keyof A[]"
+      ]
+    },
+    {
+      "path": ".21.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "keyof A[\"a\"]"
+      ]
+    },
+    {
+      "path": ".22.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "readonly (string | number)[]"
+      ]
+    },
+    {
+      "path": ".23.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T extends (U extends string ? 1 : 0) ? true : false"
+      ]
+    },
+    {
+      "path": ".24.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(T extends string ? 1 : 0) extends 1 ? true : false"
+      ]
+    },
+    {
+      "path": ".25.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(T extends string ? 1 : 0)[]"
+      ]
+    },
+    {
+      "path": ".26.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(T extends string ? 1 : 0) | null"
+      ]
+    },
+    {
+      "path": ".27.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(A | B) & {\n    c: 1;\n}"
+      ]
+    },
+    {
+      "path": ".28.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(A & B) | null"
+      ]
+    },
+    {
+      "path": ".29.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(string | number)[]"
+      ]
+    },
+    {
+      "path": ".30.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(string)"
+      ]
+    },
+    {
+      "path": ".31.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "((A))"
+      ]
+    },
+    {
+      "path": ".32.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(A | B)[\"a\" & keyof (A | B)]"
+      ]
+    },
+    {
+      "path": ".33.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "keyof typeof config"
+      ]
+    },
+    {
+      "path": ".34.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(keyof typeof config)[]"
+      ]
+    },
+    {
+      "path": ".35.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(typeof list)[number]"
+      ]
+    },
+    {
+      "path": ".36.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "typeof config.a"
+      ]
+    },
+    {
+      "path": ".37.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "typeof config | null"
+      ]
+    },
+    {
+      "path": ".38.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(typeof config)[]"
+      ]
+    }
+  ],
+  "predicates.ts": [
+    {
+      "path": ".0.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "unknown"
+      ]
+    },
+    {
+      "path": ".0.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "x is string"
+      ]
+    },
+    {
+      "path": ".1.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "unknown"
+      ]
+    },
+    {
+      "path": ".1.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "asserts x is string"
+      ]
+    },
+    {
+      "path": ".2.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "unknown"
+      ]
+    },
+    {
+      "path": ".2.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "asserts x"
+      ]
+    },
+    {
+      "path": ".3.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(x: unknown) => x is number"
+      ]
+    },
+    {
+      "path": ".4.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    isReady(): this is {\n        ready: true;\n    };\n    check(): asserts this is {\n        ok: true;\n    };\n    ensure(): asserts this;\n}"
+      ]
+    }
+  ],
+  "references.ts": [
+    {
+      "path": ".1.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "Row"
+      ]
+    },
+    {
+      "path": ".2.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "Row<string>"
+      ]
+    },
+    {
+      "path": ".3.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "Map<string, Array<Row<number>>>"
+      ]
+    },
+    {
+      "path": ".4.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "globalThis.Array<number>"
+      ]
+    },
+    {
+      "path": ".5.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "import(\"./rows\").Row<string>"
+      ]
+    },
+    {
+      "path": ".6.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "typeof import(\"./rows\")"
+      ]
+    },
+    {
+      "path": ".7.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "typeof import(\"./rows\").value"
+      ]
+    },
+    {
+      "path": ".8.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "import(\"./rows\", { with: { \"resolution-mode\": \"import\" } }).Row<string>"
+      ]
+    },
+    {
+      "path": ".9.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "import(\"./rows\", { with: { type: \"json\" } }).Row<string>"
+      ]
+    },
+    {
+      "path": ".10.0.0",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "next(): this;"
+      ]
+    },
+    {
+      "path": ".10.0.1",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "same(other: this): boolean;"
+      ]
+    },
+    {
+      "path": ".11.0.0",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "handle(this: Window, e: Event): void;"
+      ]
+    }
+  ],
+  "server-transport.ts": [
+    {
+      "path": ".0.2.0.0.0.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "{ a: number; b: string[] }"
+      ]
+    },
+    {
+      "path": ".0.2.0.0.0.0.1.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "number"
+      ]
+    },
+    {
+      "path": ".0.2.0.0.0.1",
+      "parent": "InlineServerFunction",
+      "kind": "TypeAnn",
+      "text": [
+        "Promise<{ a: number; tags: readonly string[] }>"
+      ]
+    },
+    {
+      "path": ".1.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "Promise<readonly {\n    n: number;\n}[]>"
+      ]
+    },
+    {
+      "path": ".1.2.0.0.1.0",
+      "parent": "TypeArgs",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    n: number;\n}"
+      ]
+    },
+    {
+      "path": ".1.2.0.0.1.1",
+      "parent": "TypeArgs",
+      "kind": "TypeAnn",
+      "text": [
+        "readonly {\n    n: number;\n}[]"
+      ]
+    }
+  ],
+  "signatures.ts": [
+    {
+      "path": ".1.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "\"k\""
+      ]
+    },
+    {
+      "path": ".2.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(x: number) => string"
+      ]
+    },
+    {
+      "path": ".3.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "<T, U extends T = T>(x: T, ...rest: U[]) => T"
+      ]
+    },
+    {
+      "path": ".4.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "new (x: number) => object"
+      ]
+    },
+    {
+      "path": ".5.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "abstract new () => object"
+      ]
+    },
+    {
+      "path": ".6.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "new <T>(x: T) => T"
+      ]
+    },
+    {
+      "path": ".7.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "({ a, b }: {\n    a: number;\n    b: string;\n}, [c, , ...d]: number[], e?: string) => void"
+      ]
+    },
+    {
+      "path": ".8.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "({ a: { x }, [KEY]: [y] }: {\n    a: {\n        x: number;\n    };\n    k: number[];\n}) => void"
+      ]
+    },
+    {
+      "path": ".9.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "({ [dynamicKey()]: [y] }: {\n    k: number[];\n}) => void"
+      ]
+    },
+    {
+      "path": ".10.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "({ a }?: {\n    a: number;\n}) => void"
+      ]
+    },
+    {
+      "path": ".11.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(...[a, b]: [\n    number,\n    string\n]) => void"
+      ]
+    },
+    {
+      "path": ".12.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "({ a, ...others }: {\n    a: number;\n    b: string;\n}) => void"
+      ]
+    },
+    {
+      "path": ".13.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "<const T>(x: T) => T"
+      ]
+    },
+    {
+      "path": ".14.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "<__h_T>(x: __h_T) => __h_T"
+      ]
+    },
+    {
+      "path": ".15.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(this: Window, e: Event) => void"
+      ]
+    },
+    {
+      "path": ".16.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(__h_x: number) => void"
+      ]
+    },
+    {
+      "path": ".17.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "() => void"
+      ]
+    },
+    {
+      "path": ".18.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "() => () => void"
+      ]
+    }
+  ],
+  "type-literals.ts": [
+    {
+      "path": ".1.2",
+      "parent": "VarDecl",
+      "kind": "AsExpr",
+      "text": [
+        "const"
+      ]
+    },
+    {
+      "path": ".2.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "\"dynamic\""
+      ]
+    },
+    {
+      "path": ".3.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    readonly a: string;\n    b?: number;\n    \"quoted-name\": boolean;\n    42: string;\n    m(x: number): void;\n    opt?(): void;\n    gen<T>(x: T): T;\n    (x: string): number;\n    new (x: string): Members;\n    readonly [k: string]: unknown;\n    get g(): string;\n    set g(v: string);\n    get untyped();\n    set untyped(v: number);\n    get \"quoted-accessor\"(): string;\n    readonly __h_member: 1;\n    token: 2;\n}"
+      ]
+    },
+    {
+      "path": ".4.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    [KEY]: string;\n    [NS.other]?: number;\n    [Symbol.iterator](): Iterator<number>;\n    [\"literal\"]: 1;\n    [7]: 2;\n}"
+      ]
+    },
+    {
+      "path": ".5.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    get [dynamicKey()](): string;\n}"
+      ]
+    },
+    {
+      "path": ".6.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{}"
+      ]
+    },
+    {
+      "path": ".7.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    [k: `data-${string}`]: string;\n    [s: symbol]: number;\n}"
+      ]
+    },
+    {
+      "path": ".8.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    m(x: string): string;\n    m(x: number): number;\n}"
+      ]
+    },
+    {
+      "path": ".9.0.0",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "readonly a: string;"
+      ]
+    },
+    {
+      "path": ".9.0.1",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "m(x: number): void;"
+      ]
+    },
+    {
+      "path": ".9.0.2",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "(x: string): number;"
+      ]
+    },
+    {
+      "path": ".9.0.3",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "new (x: string): InterfaceMembers;"
+      ]
+    },
+    {
+      "path": ".9.0.4",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "[k: number]: string;"
+      ]
+    },
+    {
+      "path": ".9.0.5",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "get g(): string;"
+      ]
+    },
+    {
+      "path": ".9.0.6",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "set g(v: string);"
+      ]
+    },
+    {
+      "path": ".9.0.7",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "[KEY]: string;"
+      ]
+    }
+  ],
+  "type-queries.ts": [
+    {
+      "path": ".0.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "T"
+      ]
+    },
+    {
+      "path": ".0.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T"
+      ]
+    },
+    {
+      "path": ".2.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "typeof identity"
+      ]
+    },
+    {
+      "path": ".3.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "typeof identity<string>"
+      ]
+    },
+    {
+      "path": ".4.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "typeof settings.theme.dark"
+      ]
+    },
+    {
+      "path": ".5.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "keyof typeof settings"
+      ]
+    },
+    {
+      "path": ".6.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "number"
+      ]
+    },
+    {
+      "path": ".6.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "typeof a"
+      ]
+    },
+    {
+      "path": ".7.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "typeof settings"
+      ]
+    },
+    {
+      "path": ".7.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "void"
+      ]
+    },
+    {
+      "path": ".8.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "(a: number) => typeof a"
+      ]
+    },
+    {
+      "path": ".9.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "typeof this"
+      ]
+    }
+  ],
+  "value-slots.tsx": [
+    {
+      "path": ".0.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "number"
+      ]
+    },
+    {
+      "path": ".1.1",
+      "parent": "VarDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "string | undefined"
+      ]
+    },
+    {
+      "path": ".2.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "T"
+      ]
+    },
+    {
+      "path": ".2.0.1.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "string"
+      ]
+    },
+    {
+      "path": ".2.0.2.0",
+      "parent": "PatternParam",
+      "kind": "TypeAnn",
+      "text": [
+        "number[]"
+      ]
+    },
+    {
+      "path": ".2.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "T | undefined"
+      ]
+    },
+    {
+      "path": ".2.3.0.0",
+      "parent": "TypeParam",
+      "kind": "TypeAnn",
+      "text": [
+        "object"
+      ]
+    },
+    {
+      "path": ".2.3.0.1",
+      "parent": "TypeParam",
+      "kind": "TypeAnn",
+      "text": [
+        "{}"
+      ]
+    },
+    {
+      "path": ".3.2.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "T"
+      ]
+    },
+    {
+      "path": ".3.2.1",
+      "parent": "Arrow",
+      "kind": "TypeAnn",
+      "text": [
+        "T[]"
+      ]
+    },
+    {
+      "path": ".4.2.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "T"
+      ]
+    },
+    {
+      "path": ".4.2.1",
+      "parent": "FunctionExpr",
+      "kind": "TypeAnn",
+      "text": [
+        "T"
+      ]
+    },
+    {
+      "path": ".5.2.0.0.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "T"
+      ]
+    },
+    {
+      "path": ".5.2.0.0.1",
+      "parent": "FunctionExpr",
+      "kind": "TypeAnn",
+      "text": [
+        "T"
+      ]
+    },
+    {
+      "path": ".6.2.1.0",
+      "parent": "TypeArgs",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    a: number;\n}"
+      ]
+    },
+    {
+      "path": ".7.2.1.0",
+      "parent": "TypeArgs",
+      "kind": "TypeAnn",
+      "text": [
+        "string"
+      ]
+    },
+    {
+      "path": ".7.2.1.1",
+      "parent": "TypeArgs",
+      "kind": "TypeAnn",
+      "text": [
+        "number"
+      ]
+    },
+    {
+      "path": ".8.2.2.0.0",
+      "parent": "TypeArgs",
+      "kind": "TypeAnn",
+      "text": [
+        "string"
+      ]
+    },
+    {
+      "path": ".9.2",
+      "parent": "VarDecl",
+      "kind": "AsExpr",
+      "text": [
+        "number"
+      ]
+    },
+    {
+      "path": ".9.2.0",
+      "parent": "AsExpr",
+      "kind": "AsExpr",
+      "text": [
+        "unknown"
+      ]
+    },
+    {
+      "path": ".10.2",
+      "parent": "VarDecl",
+      "kind": "AsExpr",
+      "text": [
+        "const"
+      ]
+    },
+    {
+      "path": ".11.2.0",
+      "parent": "NonNull",
+      "kind": "AsExpr",
+      "text": [
+        "string | undefined"
+      ]
+    },
+    {
+      "path": ".12.2.1.0",
+      "parent": "TypeArgs",
+      "kind": "TypeAnn",
+      "text": [
+        "number"
+      ]
+    },
+    {
+      "path": ".13.1",
+      "parent": "FuncDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "void"
+      ]
+    },
+    {
+      "path": ".13.2.0.2",
+      "parent": "Try",
+      "kind": "TypeAnn",
+      "text": [
+        "unknown"
+      ]
+    },
+    {
+      "path": ".14.0.0",
+      "parent": "ComponentPropsParam",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    value: T;\n    render: (value: T) => string;\n}"
+      ]
+    },
+    {
+      "path": ".15.2.0.0.0.1.0.0.0.0",
+      "parent": "Param",
+      "kind": "TypeAnn",
+      "text": [
+        "number"
+      ]
+    },
+    {
+      "path": ".15.2.0.0.0.1.0.1",
+      "parent": "Arrow",
+      "kind": "TypeAnn",
+      "text": [
+        "string"
+      ]
+    },
+    {
+      "path": ".15.2.0.0.1.0",
+      "parent": "TypeArgs",
+      "kind": "TypeAnn",
+      "text": [
+        "number"
+      ]
+    },
+    {
+      "path": ".16.0",
+      "parent": "TypeAliasDecl",
+      "kind": "TypeAnn",
+      "text": [
+        "{\n    value: T;\n}"
+      ]
+    },
+    {
+      "path": ".16.1.0.0",
+      "parent": "TypeParam",
+      "kind": "TypeAnn",
+      "text": [
+        "string | number"
+      ]
+    },
+    {
+      "path": ".16.1.0.1",
+      "parent": "TypeParam",
+      "kind": "TypeAnn",
+      "text": [
+        "string"
+      ]
+    },
+    {
+      "path": ".17.0.0",
+      "parent": "InterfaceMembers",
+      "kind": "InterfaceMember",
+      "text": [
+        "extra: T;"
+      ]
+    },
+    {
+      "path": ".17.1.0",
+      "parent": "InterfaceHeritageList",
+      "kind": "InterfaceHeritage",
+      "text": [
+        "Alias"
+      ]
+    },
+    {
+      "path": ".17.1.0.0",
+      "parent": "InterfaceHeritage",
+      "kind": "TypeAnn",
+      "text": [
+        "string"
+      ]
+    },
+    {
+      "path": ".17.1.1",
+      "parent": "InterfaceHeritageList",
+      "kind": "InterfaceHeritage",
+      "text": [
+        "Iterable"
+      ]
+    },
+    {
+      "path": ".17.1.1.0",
+      "parent": "InterfaceHeritage",
+      "kind": "TypeAnn",
+      "text": [
+        "T"
+      ]
+    },
+    {
+      "path": ".17.2.0.1",
+      "parent": "TypeParam",
+      "kind": "TypeAnn",
+      "text": [
+        "unknown"
+      ]
+    }
+  ]
+}

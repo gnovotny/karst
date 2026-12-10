@@ -1,0 +1,216 @@
+{
+  "format": "karst-classifier-eval-scripts-v1",
+  "scripts": {
+    "covered-archive-list": {
+      "members": [
+        "RecordList of projects"
+      ],
+      "rules": [
+        {
+          "question": "RecordList of projects: The field shown as each record's title",
+          "pick": "the field title"
+        },
+        {
+          "question": "RecordList of projects: The field shown as each record's detail",
+          "pick": "the field status"
+        },
+        {
+          "question": "RecordList of projects: The field records are sorted by",
+          "pick": "the field priority"
+        },
+        {
+          "question": "RecordList of projects: True sorts from the largest",
+          "pick": "true"
+        },
+        {
+          "question": "RecordList of projects: Show the records as a table or as cards",
+          "pick": "\"table\""
+        },
+        {
+          "question": "RecordList of projects:.*Does the latest request ask for a condition on status",
+          "yes": true
+        },
+        {
+          "question": "RecordList of projects:.*If the request constrains status, which condition",
+          "pick": "status equals \"archived\""
+        },
+        {
+          "question": "RecordList of projects:.*Which item does the request ask for at rowActions\\[0\\], or end\\?",
+          "pick": "^SetFieldAction"
+        },
+        {
+          "question": "RecordList of projects:.*Which item does the request ask for at rowActions\\[1\\], or end\\?",
+          "pick": "end"
+        },
+        {
+          "question": "RecordList of projects with SetFieldAction as rowActions\\[0\\]: The field to set",
+          "pick": "the field status"
+        },
+        {
+          "question": "RecordList of projects with SetFieldAction as rowActions\\[0\\] and rowActions\\[0\\]/field status: The value",
+          "pick": "\"archived\""
+        }
+      ]
+    },
+    "covered-two-tables": {
+      "members": [
+        "RecordList of projects",
+        "RecordList of tasks"
+      ]
+    },
+    "covered-banner-text": {
+      "members": [
+        "Banner"
+      ],
+      "rules": [
+        {
+          "question": "Banner: The banner text",
+          "pick": "\"banner\""
+        }
+      ],
+      "note": "intended miss (wrong-pick): the text span is 'banner', not the quoted phrase"
+    },
+    "covered-projects-and-tasks": {
+      "members": [
+        "RecordList of projects"
+      ],
+      "note": "intended miss (dropped-requirement): the tasks list is not chosen"
+    },
+    "covered-project-cards": {
+      "members": [
+        "RecordList of projects"
+      ],
+      "rules": [
+        {
+          "question": "RecordList of projects: Show the records as a table or as cards",
+          "tie": [
+            "table",
+            "cards"
+          ]
+        }
+      ],
+      "note": "intended miss (unnecessary-handoff-or-question): the request states cards"
+    },
+    "covered-kanban": {
+      "leftover": "kanban board",
+      "note": "intended miss (candidate-not-offered): no kanban template exists"
+    },
+    "out-burndown": {
+      "leftover": "burndown chart"
+    },
+    "out-burndown-handoff": {
+      "members": [
+        "RecordList of projects"
+      ],
+      "leftover": "burndown chart",
+      "rules": [
+        {
+          "question": "RecordList of projects: The field shown as each record's title",
+          "pick": "the field title"
+        },
+        {
+          "question": "RecordList of projects: The field shown as each record's detail",
+          "pick": "the field status"
+        },
+        {
+          "question": "RecordList of projects: The field records are sorted by",
+          "pick": "the field priority"
+        },
+        {
+          "question": "RecordList of projects: True sorts from the largest",
+          "pick": "true"
+        },
+        {
+          "question": "RecordList of projects: Show the records as a table or as cards",
+          "pick": "\"table\""
+        },
+        {
+          "question": "RecordList of projects:.*Does the latest request ask for a condition on status",
+          "yes": true
+        },
+        {
+          "question": "RecordList of projects:.*If the request constrains status, which condition",
+          "pick": "status equals \"archived\""
+        },
+        {
+          "question": "RecordList of projects:.*Which item does the request ask for at rowActions\\[0\\], or end\\?",
+          "pick": "^SetFieldAction"
+        },
+        {
+          "question": "RecordList of projects:.*Which item does the request ask for at rowActions\\[1\\], or end\\?",
+          "pick": "end"
+        },
+        {
+          "question": "RecordList of projects with SetFieldAction as rowActions\\[0\\]: The field to set",
+          "pick": "the field status"
+        },
+        {
+          "question": "RecordList of projects with SetFieldAction as rowActions\\[0\\] and rowActions\\[0\\]/field status: The value",
+          "pick": "\"archived\""
+        }
+      ]
+    },
+    "out-email": {
+      "members": [
+        "RecordList of projects"
+      ],
+      "note": "intended miss (false-approval): the nightly email is approved as covered"
+    },
+    "out-question": {
+      "kind": "unsupported"
+    },
+    "ambiguous-presentation": {
+      "members": [
+        "RecordList of projects"
+      ],
+      "rules": [
+        {
+          "question": "RecordList of projects: Show the records as a table or as cards",
+          "tie": [
+            "table",
+            "cards"
+          ]
+        }
+      ]
+    },
+    "ambiguous-items": {
+      "members": [
+        "RecordList of tasks"
+      ]
+    },
+    "missing-status-value": {
+      "members": [
+        "RecordList of projects"
+      ],
+      "rules": [
+        {
+          "question": "RecordList of projects:.*Which item does the request ask for at rowActions\\[0\\], or end\\?",
+          "pick": "^SetFieldAction"
+        },
+        {
+          "question": "RecordList of projects:.*Which item does the request ask for at rowActions\\[1\\], or end\\?",
+          "pick": "end"
+        },
+        {
+          "question": "RecordList of projects with SetFieldAction as rowActions\\[0\\]: The field to set",
+          "pick": "the field status"
+        },
+        {
+          "question": "rowActions\\[0\\]/field status: The value the field is set to",
+          "pick": "missing"
+        }
+      ]
+    },
+    "missing-banner-text": {
+      "members": [
+        "Banner"
+      ]
+    },
+    "covered-no-component": {
+      "members": [
+        "RecordList of projects"
+      ],
+      "note": "intended miss (controller-fault): no exported function component to place into"
+    }
+  }
+}

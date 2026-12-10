@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" width="800" height="260" role="img" aria-label="Source to graph: a Solid component normalizes into an NF tree, and the application projection graphs it as a route that renders the Cart component, which renders List and reads the cart collection, coloured by kind as in the Structure tab; the useCart call is the same site in all three">
+<title>Source, NF and the application projection</title>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 12px; }
+  .code { text-anchor: start; fill: #D8EEE9; white-space: pre; }
+  .kw { fill: #74C4B0; }
+  .tag { fill: #169E8B; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+  .note { fill: #169E8B; font-size: 12px; font-weight: 500; text-anchor: start; }
+  .node { fill: #E6F4F1; stroke: #74C4B0; stroke-width: 1.5; }
+  .node-text { fill: #00352F; }
+  .wire { fill: none; stroke: #30AE9C; stroke-width: 2; }
+  .edge { fill: none; stroke: #74C4B0; stroke-width: 1.5; }
+  svg { --blue: oklch(0.93 0.034 255); --blue-fg: oklch(0.4 0.13 255); --green: oklch(0.93 0.06 150); --green-fg: oklch(0.4 0.11 150);
+        --teal: oklch(0.93 0.06 190); --teal-fg: oklch(0.4 0.068 190); --fg: oklch(0.205 0.004 264); --muted-fg: oklch(0.52 0.012 264); }
+  @media (prefers-color-scheme: dark) {
+    svg { --blue: oklch(0.3 0.07 255); --blue-fg: oklch(0.87 0.064 255); --green: oklch(0.3 0.07 150); --green-fg: oklch(0.87 0.12 150);
+          --teal: oklch(0.3 0.05 190); --teal-fg: oklch(0.87 0.12 190); --fg: oklch(0.99 0.002 264); --muted-fg: oklch(0.69 0.006 264); }
+  }
+  .n-blue { fill: var(--blue); stroke: var(--blue-fg); } .n-teal { fill: var(--teal); stroke: var(--teal-fg); } .n-green { fill: var(--green); stroke: var(--green-fg); }
+  .e-blue { fill: none; stroke: var(--blue-fg); stroke-width: 1.5; } .h-blue { fill: var(--blue-fg); }
+  .e-green { fill: none; stroke: var(--green-fg); stroke-width: 1.5; } .h-green { fill: var(--green-fg); }
+  .nlabel { fill: var(--fg); font-size: 13px; text-anchor: start; }
+  .elabel { fill: var(--muted-fg); font-size: 12px; text-anchor: start; }
+  .legend { fill: var(--muted-fg); font-size: 11px; text-anchor: start; }
+  .site { animation: site 3s ease-in-out infinite; }
+  @keyframes site { 0%, 100% { stroke: #74C4B0; fill: #E6F4F1; } 40%, 60% { stroke: #E8A33D; fill: #FCEBD0; } }
+  .site-code { fill: #F4C77B; font-weight: 700; }
+  .site-wire { animation: site-wire 3s ease-in-out infinite; }
+  @keyframes site-wire { 0%, 100% { stroke: var(--green-fg); } 40%, 60% { stroke: #E8A33D; } }
+  .site-fill { animation: site-fill 3s ease-in-out infinite; }
+  @keyframes site-fill { 0%, 100% { fill: var(--green-fg); } 40%, 60% { fill: #E8A33D; } }
+  .site-text { animation: site-text 3s ease-in-out infinite; }
+  @keyframes site-text { 0%, 100% { fill: var(--muted-fg); } 40%, 60% { fill: #E8A33D; } }
+  @media (prefers-reduced-motion: reduce) {
+    .site { animation: none; stroke: #E8A33D; fill: #FCEBD0; } .site-wire { animation: none; stroke: #E8A33D; } .site-fill, .site-text { animation: none; fill: #E8A33D; }
+  }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#30AE9C"/></marker>
+</defs>
+
+<!-- source -->
+<text class="tag" x="145" y="28">SOURCE</text>
+<rect x="20" y="70" width="250" height="110" rx="10" fill="#10302B"/>
+<text xml:space="preserve" class="mono code" x="32" y="100"><tspan class="kw">function</tspan> Cart() {</text>
+<text xml:space="preserve" class="mono code" x="32" y="120">  <tspan class="kw">const</tspan> items = <tspan class="site-code">useCart()</tspan>;</text>
+<text xml:space="preserve" class="mono code" x="32" y="140">  <tspan class="kw">return</tspan> &lt;List of={items} /&gt;;</text>
+<text xml:space="preserve" class="mono code" x="32" y="160">}</text>
+
+<path class="wire" d="M274 125 H296" marker-end="url(#a)"/>
+
+<!-- NF tree -->
+<text class="tag" x="407" y="28">NF</text>
+<path class="edge" d="M407 72 L352 116 M407 72 L462 116 M352 144 V178 M462 144 V178"/>
+<rect class="node" x="347" y="46" width="120" height="26" rx="6"/>
+<text class="mono node-text" x="407" y="63">Function Cart</text>
+<rect class="node" x="302" y="116" width="100" height="28" rx="6"/>
+<text class="mono node-text" x="352" y="134">Const items</text>
+<rect class="node" x="412" y="116" width="100" height="28" rx="6"/>
+<text class="mono node-text" x="462" y="134">Return</text>
+<rect class="node site" x="302" y="178" width="100" height="28" rx="6"/>
+<text class="mono node-text" x="352" y="196">Call useCart</text>
+<rect class="node" x="412" y="178" width="100" height="28" rx="6"/>
+<text class="mono node-text" x="462" y="196">Element List</text>
+
+<path class="wire" d="M518 125 H548" marker-end="url(#a)"/>
+
+<!-- application projection, in the Structure tab's colours -->
+<text class="tag" x="666" y="28">PROJECTION</text>
+<path class="e-blue" d="M590 71 V113"/><path class="h-blue" d="M590 122 l-4.5 -9 h9 z"/>
+<text class="elabel" x="582" y="101" style="text-anchor: end">renders</text>
+<path class="e-blue" d="M590 141 V183"/><path class="h-blue" d="M590 192 l-4.5 -9 h9 z"/>
+<text class="elabel" x="582" y="171" style="text-anchor: end">renders</text>
+<path class="e-green site-wire" d="M597.6 136.8 L684.8 192.4"/>
+<path class="h-green site-fill" d="M692.4 197.2 L682.4 196.2 L687.2 188.6 Z"/>
+<text class="elabel site-text" x="652" y="160">reads</text>
+<circle class="n-blue" cx="590" cy="62" r="9"/><text class="nlabel" x="603" y="66">/cart</text>
+<circle class="n-teal" cx="590" cy="132" r="9"/><text class="nlabel" x="603" y="136">Cart</text>
+<circle class="n-teal" cx="590" cy="202" r="9"/><text class="nlabel" x="603" y="206">List</text>
+<circle class="n-green" cx="700" cy="202" r="9"/><text class="nlabel" x="713" y="206">cart</text>
+<circle class="n-blue" cx="571" cy="240" r="5"/><text class="legend" x="580" y="244">route</text>
+<circle class="n-teal" cx="625" cy="240" r="5"/><text class="legend" x="634" y="244">component</text>
+<circle class="n-green" cx="711" cy="240" r="5"/><text class="legend" x="720" y="244">collection</text>
+</svg>

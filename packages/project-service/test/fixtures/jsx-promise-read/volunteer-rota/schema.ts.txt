@@ -1,0 +1,3 @@
+import {collection} from "karst/db";
+export const Volunteer = collection("volunteer", {name:{type:"text",required:true}, phone:{type:"text",required:true}, role:{type:"enum",values:["driver","packer","front desk"],required:true}}, {title:"name"});
+export const Shift = collection("shift", {date:{type:"date",required:true}, startTime:{type:"text",required:true}, role:{type:"enum",values:["driver","packer","front desk"],required:true}, volunteer:{type:"relationship",collection:"volunteer"}});

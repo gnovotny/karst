@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Wire tests use node:fs/path/url + import.meta.url, and the ir types the wire
+    // consumes pull in TextEncoder; @types/node lives at the workspace root.
+    "types": ["node"],
+    // Browser guide tests run page.evaluate callbacks against DOM types.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": {
+      "solid-js": ["../solid-kernel/types/solid/src/index.d.ts"],
+      "solid-js/internal": ["../solid-kernel/types/solid/src/internal.d.ts"],
+      "@solidjs/signals": ["../solid-kernel/types/signals/src/index.d.ts"]
+    }
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

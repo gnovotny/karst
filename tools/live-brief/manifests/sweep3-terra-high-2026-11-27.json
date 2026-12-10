@@ -1,0 +1,44 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-27",
+  "question": "Sweep cell terra-high at main 04feea7390af5861a02709d2becb9f44f640b24c, one repetition of seven briefs per instruction set. [HUMAN 2026-11-27] runs luna medium and terra high, all three arms, after the 2026-11-26/27 fixes (booking action and save-at-end booking, creation stamp, badges, read-only cards and public-page styling, Book submit label, AppShellNav layouts, field-add merges and conflict texts, Dashboard counts doc, reserved-name refusal, preview page-slot handover and saved-call hold, app.update through NF, Loading-after-seed fixes), so these cells do not compare with earlier receipts' commits. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Read per trial: hand edits and which files, refusals by code, structural operations, follow-ups that save, ok, whether the templates are used where the briefs need them, and how often the Promise-read and where-relation type-error hints fire and whether a fix follows [HUMAN 2026-11-27]. Descriptive, no thresholds. Invalid trials are not counted.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6.1-terra",
+    "reasoning": "high"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "04feea7390af5861a02709d2becb9f44f640b24c"
+    },
+    {
+      "id": "hand-written",
+      "ref": "04feea7390af5861a02709d2becb9f44f640b24c",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    },
+    {
+      "id": "templates-first",
+      "ref": "04feea7390af5861a02709d2becb9f44f640b24c",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo",
+    "tracker",
+    "support-dashboard",
+    "class-booking",
+    "kanban",
+    "cafe-menu"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1127,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds, the follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

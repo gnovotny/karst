@@ -1,0 +1,133 @@
+import { createMemo, createOptimistic, createSignal, For, Loading, Show } from "solid-js";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { withLiveRefresh } from "karst/reactive-data";
+import "./App.css";
+import { addCustomer, addProduct, adjustStock, cancelOrder, confirmOrder, createOrder, fulfillOrder, getDashboard, listCustomers, listOrders, listProducts, saveDraftOrder } from "./operations";
+
+const productsQuery = withLiveRefresh(query(listProducts, "products"));
+const customersQuery = withLiveRefresh(query(listCustomers, "customers"));
+const ordersQuery = withLiveRefresh(query(listOrders, "orders"));
+const dashboardQuery = withLiveRefresh(query(getDashboard, "dashboard"));
+export const addProductAction = action(addProduct);
+export const addCustomerAction = action(addCustomer);
+export const adjustStockAction = action(adjustStock);
+export const createOrderAction = action(createOrder);
+export const saveDraftAction = action(saveDraftOrder);
+export const confirmOrderAction = action(confirmOrder);
+export const fulfillOrderAction = action(fulfillOrder);
+export const cancelOrderAction = action(cancelOrder);
+
+type LineDraft = { productId: string; quantity: string };
+
+export default function App() {
+  const products = createMemo(() => productsQuery());
+  const customers = createMemo(() => customersQuery());
+  const orders = createMemo(() => ordersQuery());
+  const dashboard = createMemo(() => dashboardQuery());
+  const addProduct = useAction(addProductAction);
+  const addCustomer = useAction(addCustomerAction);
+  const adjustStock = useAction(adjustStockAction);
+  const createOrder = useAction(createOrderAction);
+  const saveDraft = useAction(saveDraftAction);
+  const confirm = useAction(confirmOrderAction);
+  const fulfill = useAction(fulfillOrderAction);
+  const cancel = useAction(cancelOrderAction);
+  const [busy, setBusy] = createOptimistic(false);
+  const [message, setMessage] = createSignal("");
+  const [sku, setSku] = createSignal("");
+  const [productName, setProductName] = createSignal("");
+  const [category, setCategory] = createSignal("");
+  const [price, setPrice] = createSignal("");
+  const [stock, setStock] = createSignal("");
+  const [customerName, setCustomerName] = createSignal("");
+  const [email, setEmail] = createSignal("");
+  const [adjustId, setAdjustId] = createSignal("");
+  const [adjustQuantity, setAdjustQuantity] = createSignal("");
+  const [adjustReason, setAdjustReason] = createSignal("");
+  const [customerId, setCustomerId] = createSignal("");
+  const [lines, setLines] = createSignal<LineDraft[]>([{ productId: "", quantity: "1" }]);
+  const [search, setSearch] = createSignal("");
+  const [statusFilter, setStatusFilter] = createSignal("all");
+  const [orderSearch, setOrderSearch] = createSignal("");
+
+  async function run(work: () => Promise<unknown>, success: string) {
+    if (busy()) return;
+    setBusy(true);
+    try { await work(); setMessage(success); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "The change failed."); }
+    finally { setBusy(false); }
+  }
+
+  return <main class="min-h-screen bg-background text-foreground">
+    <header class="border-b border-border bg-card"><div class="mx-auto max-w-7xl px-6 py-6">
+      <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Northstar Supply</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight">Inventory &amp; orders</h1>
+      <p class="mt-1 text-muted-foreground">A clear view of stock, customers, and every order.</p>
+    </div></header>
+    <div class="mx-auto grid max-w-7xl gap-8 px-6 py-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div class="space-y-8">
+        <section class="grid gap-4 sm:grid-cols-3">
+          <div class="rounded-xl border border-border bg-card p-5"><p class="text-sm text-muted-foreground">Products</p><Loading fallback={<p class="mt-2 text-2xl font-bold">—</p>}><p class="mt-2 text-2xl font-bold">{products().length}</p></Loading></div>
+          <div class="rounded-xl border border-border bg-card p-5"><p class="text-sm text-muted-foreground">Open orders</p><Loading fallback={<p class="mt-2 text-2xl font-bold">—</p>}><p class="mt-2 text-2xl font-bold">{dashboard().totals.draft + dashboard().totals.confirmed}</p></Loading></div>
+          <div class="rounded-xl border border-border bg-card p-5"><p class="text-sm text-muted-foreground">Fulfilled revenue</p><Loading fallback={<p class="mt-2 text-2xl font-bold">—</p>}><p class="mt-2 text-2xl font-bold">${dashboard().totals.fulfilled.toFixed(2)}</p></Loading></div>
+        </section>
+        <section class="rounded-xl border border-border bg-card p-6">
+          <div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-sm font-semibold text-primary">CATALOG</p><h2 class="mt-1 text-xl font-bold">Products</h2></div><input class="rounded-md border border-input bg-background px-3 py-2 text-sm" aria-label="Search products" placeholder="Search SKU, name, category" value={search()} onInput={e => setSearch(e.currentTarget.value)} /></div>
+          <form class="mt-5 grid gap-3 sm:grid-cols-5" onSubmit={e => { e.preventDefault(); void run(() => addProduct({ sku: sku(), name: productName(), category: category(), unitPrice: Number(price()), stockQuantity: Number(stock()) }), "Product saved."); }}>
+            <input class="rounded-md border border-input bg-background px-3 py-2" placeholder="SKU" value={sku()} onInput={e => setSku(e.currentTarget.value)} required />
+            <input class="rounded-md border border-input bg-background px-3 py-2" placeholder="Product name" value={productName()} onInput={e => setProductName(e.currentTarget.value)} required />
+            <input class="rounded-md border border-input bg-background px-3 py-2" placeholder="Category" value={category()} onInput={e => setCategory(e.currentTarget.value)} required />
+            <input class="rounded-md border border-input bg-background px-3 py-2" type="number" min="0" step="0.01" placeholder="Unit price" value={price()} onInput={e => setPrice(e.currentTarget.value)} required />
+            <div class="flex gap-2"><input class="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2" type="number" min="0" step="1" placeholder="Stock" value={stock()} onInput={e => setStock(e.currentTarget.value)} required /><button class="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50" disabled={busy()}>Add</button></div>
+          </form>
+          <form class="mt-3 flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); void run(() => addCustomer({ name: customerName(), email: email() }), "Customer saved."); }}>
+            <input class="rounded-md border border-input bg-background px-3 py-2" placeholder="Customer name" value={customerName()} onInput={e => setCustomerName(e.currentTarget.value)} required />
+            <input class="rounded-md border border-input bg-background px-3 py-2" type="email" placeholder="Customer email" value={email()} onInput={e => setEmail(e.currentTarget.value)} required />
+            <button class="rounded-md border border-border px-4 py-2 font-semibold disabled:opacity-50" disabled={busy()}>Add customer</button>
+          </form>
+          <Loading fallback={<p class="py-8 text-muted-foreground">Loading inventory…</p>}>
+            <div class="mt-5 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="border-b border-border text-muted-foreground"><tr><th class="py-3">Product</th><th>Category</th><th>Price</th><th>On hand</th></tr></thead><tbody>
+              <For each={products().filter(p => `${p.sku} ${p.name} ${p.category}`.toLowerCase().includes(search().toLowerCase()))}>{p => <tr class="border-b border-border last:border-0"><td class="py-3"><span class="font-semibold">{p.name}</span><span class="ml-2 text-xs text-muted-foreground">{p.sku}</span></td><td>{p.category}</td><td>${p.unitPrice.toFixed(2)}</td><td><span class={p.stockQuantity <= 5 ? "font-semibold text-destructive" : ""}>{p.stockQuantity}</span></td></tr>}</For>
+            </tbody></table></div>
+          </Loading>
+          <form class="mt-4 flex flex-wrap gap-2 border-t border-border pt-4" onSubmit={e => { e.preventDefault(); void run(() => adjustStock({ productId: adjustId(), quantity: Number(adjustQuantity()), reason: adjustReason() }), "Stock adjustment recorded."); }}>
+            <select class="rounded-md border border-input bg-background px-3 py-2" aria-label="Product to adjust" value={adjustId()} onChange={e => setAdjustId(e.currentTarget.value)}><option value="">Choose product</option><For each={products()}>{p => <option value={p.id}>{p.name} · {p.stockQuantity} on hand</option>}</For></select>
+            <input class="w-28 rounded-md border border-input bg-background px-3 py-2" type="number" step="1" placeholder="+/- qty" value={adjustQuantity()} onInput={e => setAdjustQuantity(e.currentTarget.value)} required />
+            <input class="min-w-48 flex-1 rounded-md border border-input bg-background px-3 py-2" placeholder="Reason for adjustment" value={adjustReason()} onInput={e => setAdjustReason(e.currentTarget.value)} required />
+            <button class="rounded-md border border-border px-4 py-2 font-semibold disabled:opacity-50" disabled={busy()}>Adjust stock</button>
+          </form>
+        </section>
+        <section class="rounded-xl border border-border bg-card p-6">
+          <p class="text-sm font-semibold text-primary">ORDER DESK</p><h2 class="mt-1 text-xl font-bold">Create a draft order</h2>
+          <form class="mt-5 space-y-3" onSubmit={e => { e.preventDefault(); void run(async () => { await createOrder({ customerId: customerId(), lines: lines().map(line => ({ productId: line.productId, quantity: Number(line.quantity) })) }); setLines([{ productId: "", quantity: "1" }]); }, "Draft order created."); }}>
+            <select class="w-full rounded-md border border-input bg-background px-3 py-2" aria-label="Order customer" value={customerId()} onChange={e => setCustomerId(e.currentTarget.value)} required><option value="">Choose customer</option><For each={customers()}>{c => <option value={c.id}>{c.name} · {c.email}</option>}</For></select>
+            <For each={lines()}>{(line, index) => <div class="flex gap-2">
+              <select class="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2" aria-label={`Product line ${index() + 1}`} value={line.productId} onChange={e => setLines(current => current.map((item, i) => i === index() ? { ...item, productId: e.currentTarget.value } : item))}><option value="">Choose product</option><For each={products()}>{p => <option value={p.id}>{p.name} · ${p.unitPrice.toFixed(2)} · {p.stockQuantity} available</option>}</For></select>
+              <input class="w-24 rounded-md border border-input bg-background px-3 py-2" aria-label="Quantity" type="number" min="1" step="1" value={line.quantity} onInput={e => setLines(current => current.map((item, i) => i === index() ? { ...item, quantity: e.currentTarget.value } : item))} />
+              <button class="rounded-md border border-border px-3" type="button" aria-label="Remove line" onClick={() => setLines(current => current.length > 1 ? current.filter((_, i) => i !== index()) : current)}>×</button>
+            </div>}</For>
+            <div class="flex justify-between"><button class="text-sm font-semibold text-primary" type="button" onClick={() => setLines(current => [...current, { productId: "", quantity: "1" }])}>+ Add line item</button><button class="rounded-md bg-primary px-5 py-2 font-semibold text-primary-foreground disabled:opacity-50" disabled={busy()}>Save draft</button></div>
+          </form>
+        </section>
+        <section class="rounded-xl border border-border bg-card p-6">
+          <div class="flex flex-wrap items-end justify-between gap-3"><div><p class="text-sm font-semibold text-primary">WORKFLOW</p><h2 class="mt-1 text-xl font-bold">Orders</h2></div><div class="flex gap-2"><input class="rounded-md border border-input bg-background px-3 py-2 text-sm" aria-label="Search orders" placeholder="Search customer or order" value={orderSearch()} onInput={e => setOrderSearch(e.currentTarget.value)} /><select class="rounded-md border border-input bg-background px-3 py-2 text-sm" aria-label="Filter order status" value={statusFilter()} onChange={e => setStatusFilter(e.currentTarget.value)}><option value="all">All statuses</option><option value="draft">Draft</option><option value="confirmed">Confirmed</option><option value="fulfilled">Fulfilled</option><option value="cancelled">Cancelled</option></select></div></div>
+          <Loading fallback={<p class="py-8 text-muted-foreground">Loading orders…</p>}>
+            <div class="mt-5 space-y-4"><For each={orders().filter(o => (statusFilter() === "all" || o.status === statusFilter()) && `${o.id} ${o.customerName}`.toLowerCase().includes(orderSearch().toLowerCase()))}>{order => <article class="rounded-lg border border-border p-4">
+              <div class="flex flex-wrap items-start justify-between gap-3"><div><p class="font-semibold">{order.customerName} <span class="font-normal text-muted-foreground">· {order.id.slice(0, 8)}</span></p><p class="mt-1 text-xs uppercase tracking-wide text-muted-foreground">{order.status}</p></div><p class="text-lg font-bold">${order.total.toFixed(2)}</p></div>
+              <ul class="mt-3 divide-y divide-border text-sm"><For each={order.lines}>{line => <li class="flex justify-between py-2"><span>{line.productName} × {line.quantity} <span class="text-muted-foreground">@ ${line.unitPrice.toFixed(2)}</span></span><span class="font-medium">${(line.quantity * line.unitPrice).toFixed(2)}</span></li>}</For></ul>
+              {order.status === "draft" && <div class="mt-3 flex gap-2"><button class="rounded-md border border-border px-3 py-2 text-sm" disabled={busy()} onClick={() => void run(() => saveDraft({ orderId: order.id, lines: order.lines.map(line => ({ productId: line.productId, quantity: line.quantity })) }), "Draft updated with current prices.")}>Refresh draft prices</button><button class="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground" disabled={busy()} onClick={() => void run(() => confirm({ orderId: order.id }), "Order confirmed; stock reserved.")}>Confirm</button><button class="rounded-md border border-border px-3 py-2 text-sm" disabled={busy()} onClick={() => void run(() => cancel({ orderId: order.id }), "Order cancelled.")}>Cancel</button></div>}
+              {order.status === "confirmed" && <div class="mt-3 flex gap-2"><button class="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground" disabled={busy()} onClick={() => void run(() => fulfill({ orderId: order.id }), "Order fulfilled.")}>Mark fulfilled</button><button class="rounded-md border border-border px-3 py-2 text-sm" disabled={busy()} onClick={() => void run(() => cancel({ orderId: order.id }), "Order cancelled; reserved stock restored.")}>Cancel and restore stock</button></div>}
+            </article>}</For><Show when={orders().length === 0}><p class="py-6 text-center text-sm text-muted-foreground">No orders yet. Create your first draft above.</p></Show></div>
+          </Loading>
+        </section>
+      </div>
+      <aside class="space-y-6">
+        <section class="rounded-xl border border-border bg-card p-5"><p class="text-sm font-semibold text-primary">AT A GLANCE</p><h2 class="mt-1 text-lg font-bold">Orders by status</h2><Loading fallback={<p class="mt-4 text-sm text-muted-foreground">Loading totals…</p>}><div class="mt-4 space-y-3"><For each={["draft", "confirmed", "fulfilled", "cancelled"] as const}>{status => <div class="flex items-center justify-between border-b border-border pb-2 text-sm"><span class="capitalize text-muted-foreground">{status}</span><span class="font-semibold">{dashboard().counts[status]} · ${dashboard().totals[status].toFixed(2)}</span></div>}</For></div></Loading></section>
+        <section class="rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950"><p class="text-sm font-semibold text-amber-800 dark:text-amber-200">NEEDS ATTENTION</p><h2 class="mt-1 text-lg font-bold">Low stock</h2><Loading fallback={<p class="mt-4 text-sm">Loading stock…</p>}><ul class="mt-3 space-y-3"><For each={dashboard().lowStock}>{p => <li class="flex justify-between gap-2 text-sm"><span>{p.name}<span class="block text-xs text-muted-foreground">{p.sku}</span></span><span class="shrink-0 font-semibold">{p.stockQuantity} left</span></li>}</For><Show when={dashboard().lowStock.length === 0}><li class="text-sm text-muted-foreground">Everything is well stocked.</li></Show></ul></Loading></section>
+        <p class="min-h-6 text-sm text-muted-foreground" role="status">{busy() ? "Saving…" : message()}</p>
+      </aside>
+    </div>
+  </main>;
+}
+
+export const routes = defineRoutes([{ path: "/", component: App }]);

@@ -1,0 +1,28 @@
+{
+  "name": "@karst/nf-interpreter",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/record/index.ts",
+    "./host-admission": "./src/record/host-admission.ts",
+    "./evaluator": "./src/evaluator/index.ts",
+    "./instance": "./src/record/instance.ts",
+    "./shared-instance": "./src/record/shared-instance.ts",
+    "./shared-test-controls": "./src/record/shared-test-controls.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/nf-core": "workspace:*",
+    "@karst/atlas": "workspace:*",
+    "@karst/crypto": "workspace:*"
+  },
+  "devDependencies": {
+    "@karst/nf-transform": "workspace:*"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "paths": {
+      "solid-js": ["../solid-kernel/types/solid/src/index.d.ts"],
+      "solid-js/internal": ["../solid-kernel/types/solid/src/internal.d.ts"],
+      "@solidjs/signals": ["../solid-kernel/types/signals/src/index.d.ts"]
+    }
+  },
+  "include": ["src", "test", "vitest.config.ts"],
+  // Stories belong to tools/storybook/tsconfig.json.
+  "exclude": ["**/*.stories.tsx"]
+}

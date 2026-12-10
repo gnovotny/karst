@@ -1,0 +1,27 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-24",
+  "question": "Pilot of the prompt-variant eval (its plan's T7): do the default and guidance-inline arms run, prove their instruction set and prompt, and what is the within-cell SD of model requests to the first saved write? This pilot decides nothing: it applies no guardrail threshold and no decision rule, and the full run, sized from its SD, needs its own sign-off.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "low"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    { "id": "default", "ref": "e60a42bbd63b1b4e4cf4f8262c0cc7f34b651b50" },
+    {
+      "id": "guidance-inline",
+      "ref": "e60a42bbd63b1b4e4cf4f8262c0cc7f34b651b50",
+      "instructionSet": ["prepared"],
+      "promptMarker": "### solid: What changed from 1.x (the AI footgun list)"
+    }
+  ],
+  "briefs": ["todo", "tracker", "bakery"],
+  "repetitions": 2,
+  "orderSeed": 1124,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds and the follow-up's expected text is new in main. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted."
+}

@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // @typescript/typescript6 is a CJS `export =` module.
+    "esModuleInterop": true,
+    // Eject writer/tests use node:fs; types live at the workspace root.
+    "types": ["node"],
+    // Browser product tests run page.evaluate callbacks against DOM types.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": {
+      "solid-js": ["../solid-kernel/types/solid/src/index.d.ts"],
+      "solid-js/internal": ["../solid-kernel/types/solid/src/internal.d.ts"],
+      "solid-js/server": ["../solid-kernel/types/solid/src/server/index.d.ts"],
+      "solid-js/signals": ["../solid-kernel/types/signals/src/index.d.ts"],
+      "solid-js/instrument": ["../solid-kernel/types/signals/src/core/instrument.d.ts"],
+      "@solidjs/signals": ["../solid-kernel/types/signals/src/index.d.ts"]
+    }
+  },
+  "include": ["src", "test", "vitest.config.ts"],
+  // Checkpoint fixtures are raw canonical-slice text read via readFile, never
+  // imported — they don't typecheck standalone (and mustn't be edited to).
+  "exclude": ["test/fixtures/*.checkpoint.ts"]
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-29",
+  "question": "Sweep10, luna medium at main 64bc0c1180e98e2be72918f692554736fe792cd3, after the sweep9 follow-ups (rule-aware stamped-date messages, page labels relabel only default headers, sample records fill a missing required field with an example value, booleans show Yes or No). [HUMAN 2026-11-28] regular sweep: luna medium on default and hand-written plus terra low on default, every brief, one repetition. Read ok next to the refused-write rate per arm and per brief against sweep9, refusals by code, notices and whether the model followed them. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]. Descriptive, no thresholds.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "medium"
+  },
+  "budget": {
+    "maxToolCalls": 200,
+    "deadlineMs": 1800000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "64bc0c1180e98e2be72918f692554736fe792cd3"
+    },
+    {
+      "id": "hand-written",
+      "ref": "64bc0c1180e98e2be72918f692554736fe792cd3",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    }
+  ],
+  "briefs": [
+    "stargazing",
+    "bakery",
+    "editorial",
+    "todo",
+    "tracker",
+    "customers-orders",
+    "reading-list",
+    "reading-list-not-found",
+    "support-dashboard",
+    "class-booking",
+    "kanban",
+    "cafe-menu",
+    "volunteer-rota",
+    "plant-stock",
+    "recipe-box",
+    "tool-library",
+    "dog-walker",
+    "plant-watering"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1201,
+  "scoring": "A trial is ok when the build and every follow-up turn finish within budget and deadline, each audit round is clean, every assertion holds, each follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

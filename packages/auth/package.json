@@ -1,0 +1,23 @@
+{
+  "name": "@karst/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "better-auth": "1.7.14",
+    "nodemailer": "10.3.1"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "8.0.2",
+    "jsdom": "29.1.1"
+  }
+}

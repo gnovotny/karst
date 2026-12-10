@@ -1,0 +1,115 @@
+import "./App.css";
+import { createMemo, createSignal, For, Loading, Show } from "solid-js";
+import { action, defineRoutes, query, useAction } from "@solidjs/router";
+import { withLiveRefresh } from "karst/reactive-data";
+import { adjustStock, changeOrderStatus, createOrder, editDraft, loadData, saveCustomer, saveProduct } from "./operations";
+
+const dataQuery = withLiveRefresh(query(loadData, "inventory-data"));
+export const productSave = action(saveProduct);
+export const customerSave = action(saveCustomer);
+export const stockAdjust = action(adjustStock);
+export const orderCreate = action(createOrder);
+export const orderEdit = action(editDraft);
+export const orderStatus = action(changeOrderStatus);
+
+export default function App() {
+  const data = createMemo(() => dataQuery());
+  const saveProductAction = useAction(productSave);
+  const saveCustomerAction = useAction(customerSave);
+  const adjustAction = useAction(stockAdjust);
+  const createOrderAction = useAction(orderCreate);
+  const editOrderAction = useAction(orderEdit);
+  const statusAction = useAction(orderStatus);
+  const [message, setMessage] = createSignal("");
+  const [productSearch, setProductSearch] = createSignal("");
+  const [orderSearch, setOrderSearch] = createSignal("");
+  const [statusFilter, setStatusFilter] = createSignal("all");
+  const [sku, setSku] = createSignal("");
+  const [productName, setProductName] = createSignal("");
+  const [category, setCategory] = createSignal("");
+  const [price, setPrice] = createSignal("");
+  const [stock, setStock] = createSignal("");
+  const [customerName, setCustomerName] = createSignal("");
+  const [email, setEmail] = createSignal("");
+  const [customerId, setCustomerId] = createSignal("");
+  const [lineProduct, setLineProduct] = createSignal("");
+  const [lineQuantity, setLineQuantity] = createSignal("1");
+  const [lines, setLines] = createSignal([] as { productId: string; quantity: number }[]);
+  const [editingOrder, setEditingOrder] = createSignal("");
+  const [adjustProduct, setAdjustProduct] = createSignal("");
+  const [adjustDelta, setAdjustDelta] = createSignal("");
+  const [adjustReason, setAdjustReason] = createSignal("");
+  const run = async (operation: () => Promise<unknown>, success: string) => {
+    try { await operation(); setMessage(success); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Operation failed."); }
+  };
+  const filteredProducts = createMemo(() => {
+    const rows = data().products;
+    const term = productSearch().toLowerCase();
+    return rows.filter(row => `${row.sku} ${row.name} ${row.category}`.toLowerCase().includes(term));
+  });
+  const filteredOrders = createMemo(() => {
+    const rows = data().orders;
+    const term = orderSearch().toLowerCase();
+    return rows.filter(row => (statusFilter() === "all" || row.status === statusFilter()) && (`${row.id} ${data().customers.find(customer => customer.id === row.customerId)?.name ?? ""}`).toLowerCase().includes(term));
+  });
+  function addLine() {
+    const id = lineProduct();
+    const quantity = Number(lineQuantity());
+    if (!id || !Number.isInteger(quantity) || quantity < 1) { setMessage("Choose a product and valid quantity."); return; }
+    setLines(current => [...current, { productId: id, quantity }]);
+    setMessage("");
+  }
+  async function saveOrder() {
+    if (!customerId() || lines().length === 0) { setMessage("Choose a customer and add line items."); return; }
+    if (editingOrder()) await run(() => editOrderAction(editingOrder(), customerId(), lines()), "Draft updated.");
+    else await run(() => createOrderAction(customerId(), lines()), "Draft created.");
+    setEditingOrder(""); setLines([]); setCustomerId("");
+  }
+  function beginEdit(orderId: string) {
+    const order = data().orders.find(row => row.id === orderId);
+    if (!order) return;
+    setEditingOrder(orderId); setCustomerId(order.customerId ?? "");
+    setLines(data().lines.filter(line => line.orderId === orderId).map(line => ({ productId: line.productId ?? "", quantity: line.quantity ?? 1 })));
+  }
+  return <main class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="bg-slate-950 text-white px-6 py-7"><div class="max-w-7xl mx-auto"><p class="text-sm uppercase tracking-[0.25em] text-teal-300">Northstar operations</p><h1 class="text-3xl font-bold mt-2">Inventory &amp; orders</h1><p class="text-slate-300 mt-1">A live view of stock, customers, and fulfillment.</p></div></header>
+    <section class="max-w-7xl mx-auto p-6 space-y-8">
+      <p role="status" class="rounded-lg bg-teal-50 text-teal-900 px-4 py-3">{message() || "Changes save directly to durable records."}</p>
+      <Loading fallback={<p class="p-8">Loading your operations…</p>}>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <article class="rounded-xl bg-white border p-5"><p class="text-sm text-slate-500">Products</p><strong class="text-3xl">{data().products.length}</strong></article>
+          <article class="rounded-xl bg-white border p-5"><p class="text-sm text-slate-500">Draft orders</p><strong class="text-3xl">{data().orders.filter(row => row.status === "draft").length}</strong></article>
+          <article class="rounded-xl bg-white border p-5"><p class="text-sm text-slate-500">Confirmed</p><strong class="text-3xl">{data().orders.filter(row => row.status === "confirmed").length}</strong></article>
+          <article class="rounded-xl bg-white border p-5"><p class="text-sm text-slate-500">Fulfilled</p><strong class="text-3xl">{data().orders.filter(row => row.status === "fulfilled").length}</strong></article>
+        </div>
+        <div class="grid lg:grid-cols-3 gap-6">
+          <article class="lg:col-span-2 rounded-xl bg-white border p-5"><h2 class="text-xl font-semibold">Low stock</h2><p class="text-sm text-slate-500 mb-4">Products at five units or fewer</p>
+            <Show when={data().products.some(row => (row.stock ?? 0) <= 5)} fallback={<p class="text-slate-500">All products are above the low-stock threshold.</p>}><ul class="divide-y"><For each={data().products.filter(row => (row.stock ?? 0) <= 5)}>{row => <li class="py-3 flex justify-between"><span><strong>{row.name}</strong><span class="text-slate-500"> · {row.sku}</span></span><span class="font-semibold text-amber-700">{row.stock} left</span></li>}</For></ul></Show>
+          </article>
+          <article class="rounded-xl bg-white border p-5"><h2 class="text-xl font-semibold">Order value by status</h2><For each={["draft", "confirmed", "fulfilled", "cancelled"]}>{status => <div class="flex justify-between border-b py-2"><span class="capitalize">{status}</span><strong>${data().orders.filter(order => order.status === status).reduce((sum, order) => sum + data().lines.filter(line => line.orderId === order.id).reduce((total, line) => total + (line.quantity ?? 0) * (line.unitPrice ?? 0), 0), 0).toFixed(2)}</strong></div>}</For></article>
+        </div>
+        <div class="grid lg:grid-cols-2 gap-6">
+          <article class="rounded-xl bg-white border p-5"><h2 class="text-xl font-semibold mb-4">Product catalog</h2>
+            <form class="grid grid-cols-2 gap-2" onSubmit={event => { event.preventDefault(); void run(() => saveProductAction({ sku: sku(), name: productName(), category: category(), unitPrice: Number(price()), stock: Number(stock()) }), "Product saved."); }}>
+              <input class="rounded border p-2" aria-label="SKU" placeholder="SKU" value={sku()} onInput={event => setSku(event.currentTarget.value)} /><input class="rounded border p-2" aria-label="Product name" placeholder="Product name" value={productName()} onInput={event => setProductName(event.currentTarget.value)} />
+              <input class="rounded border p-2" aria-label="Category" placeholder="Category" value={category()} onInput={event => setCategory(event.currentTarget.value)} /><input class="rounded border p-2" aria-label="Unit price" type="number" min="0" step="0.01" placeholder="Price" value={price()} onInput={event => setPrice(event.currentTarget.value)} />
+              <input class="rounded border p-2" aria-label="Stock quantity" type="number" min="0" step="1" placeholder="Stock" value={stock()} onInput={event => setStock(event.currentTarget.value)} /><button class="rounded bg-slate-900 text-white p-2" type="submit">Save product</button>
+            </form>
+            <input class="w-full rounded border p-2 mt-4" aria-label="Search products" placeholder="Search SKU, name, category" value={productSearch()} onInput={event => setProductSearch(event.currentTarget.value)} />
+            <div class="overflow-auto mt-3"><table class="w-full text-sm"><thead><tr class="text-left text-slate-500"><th class="py-2">Product</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead><tbody><For each={filteredProducts()}>{row => <tr class="border-t"><td class="py-2"><strong>{row.name}</strong><div class="text-xs text-slate-500">{row.sku}</div></td><td>{row.category}</td><td>${(row.unitPrice ?? 0).toFixed(2)}</td><td>{row.stock}</td></tr>}</For></tbody></table></div>
+          </article>
+          <article class="rounded-xl bg-white border p-5"><h2 class="text-xl font-semibold mb-4">Customers</h2><form class="grid grid-cols-3 gap-2" onSubmit={event => { event.preventDefault(); void run(() => saveCustomerAction(customerName(), email()), "Customer saved."); }}><input class="rounded border p-2 min-w-0" aria-label="Customer name" placeholder="Name" value={customerName()} onInput={event => setCustomerName(event.currentTarget.value)} /><input class="rounded border p-2 min-w-0" aria-label="Customer email" placeholder="Email" value={email()} onInput={event => setEmail(event.currentTarget.value)} /><button class="rounded bg-slate-900 text-white p-2">Add</button></form><ul class="mt-4 divide-y"><For each={data().customers}>{customer => <li class="py-2"><strong>{customer.name}</strong><div class="text-sm text-slate-500">{customer.email}</div></li>}</For></ul></article>
+        </div>
+        <article class="rounded-xl bg-white border p-5"><h2 class="text-xl font-semibold">Stock adjustments</h2><form class="grid md:grid-cols-4 gap-2 mt-3" onSubmit={event => { event.preventDefault(); void run(() => adjustAction(adjustProduct(), Number(adjustDelta()), adjustReason()), "Stock adjustment recorded."); }}><select class="rounded border p-2" aria-label="Adjustment product" value={adjustProduct()} onChange={event => setAdjustProduct(event.currentTarget.value)}><option value="">Select product</option><For each={data().products}>{row => <option value={row.id}>{row.sku} · {row.name}</option>}</For></select><input class="rounded border p-2" aria-label="Adjustment quantity" type="number" step="1" placeholder="Change (+/-)" value={adjustDelta()} onInput={event => setAdjustDelta(event.currentTarget.value)} /><input class="rounded border p-2" aria-label="Adjustment reason" placeholder="Reason" value={adjustReason()} onInput={event => setAdjustReason(event.currentTarget.value)} /><button class="rounded bg-slate-900 text-white p-2">Adjust stock</button></form><div class="mt-4 divide-y"><For each={data().adjustments}>{entry => <p class="py-2 text-sm"><strong>{data().products.find(product => product.id === entry.productId)?.name ?? "Product"}</strong> · {entry.delta > 0 ? "+" : ""}{entry.delta} · {entry.reason} <span class="text-slate-400">{new Date(entry.createdAt ?? 0).toLocaleString()}</span></p>}</For></div></article>
+        <article class="rounded-xl bg-white border p-5"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl font-semibold">Orders</h2><p class="text-sm text-slate-500">Draft, confirm, fulfill, or cancel.</p></div><div class="flex gap-2"><input class="rounded border p-2" aria-label="Search orders" placeholder="Search order or customer" value={orderSearch()} onInput={event => setOrderSearch(event.currentTarget.value)} /><select class="rounded border p-2" aria-label="Filter order status" value={statusFilter()} onChange={event => setStatusFilter(event.currentTarget.value)}><option value="all">All statuses</option><option value="draft">Draft</option><option value="confirmed">Confirmed</option><option value="fulfilled">Fulfilled</option><option value="cancelled">Cancelled</option></select></div></div>
+          <div class="grid md:grid-cols-4 gap-2 mt-4"><select class="rounded border p-2" aria-label="Order customer" value={customerId()} onChange={event => setCustomerId(event.currentTarget.value)}><option value="">Choose customer</option><For each={data().customers}>{customer => <option value={customer.id}>{customer.name}</option>}</For></select><select class="rounded border p-2" aria-label="Order product" value={lineProduct()} onChange={event => setLineProduct(event.currentTarget.value)}><option value="">Choose product</option><For each={data().products}>{row => <option value={row.id}>{row.sku} · {row.name} (${row.unitPrice})</option>}</For></select><input class="rounded border p-2" aria-label="Line quantity" type="number" min="1" step="1" value={lineQuantity()} onInput={event => setLineQuantity(event.currentTarget.value)} /><button class="rounded border p-2" onClick={addLine}>Add line</button></div>
+          <div class="flex flex-wrap items-center gap-3 mt-3">{lines().map((line, index) => <span class="rounded-full bg-slate-100 px-3 py-1 text-sm">{data().products.find(product => product.id === line.productId)?.name ?? "Product"} × {line.quantity}<button class="ml-2 text-rose-700" aria-label="Remove line" onClick={() => setLines(current => current.filter((_, i) => i !== index))}>×</button></span>)}<button class="rounded bg-teal-700 text-white px-4 py-2" onClick={() => void saveOrder()}>{editingOrder() ? "Update draft" : "Create draft order"}</button>{editingOrder() && <button class="underline" onClick={() => { setEditingOrder(""); setLines([]); }}>Stop editing</button>}</div>
+          <div class="mt-5 space-y-3"><For each={filteredOrders()}>{order => <section class="rounded-lg border p-4"><div class="flex flex-wrap justify-between gap-3"><div><p class="font-semibold">Order #{order.id.slice(-8)} <span class="ml-2 rounded-full bg-slate-100 px-2 py-1 text-xs capitalize">{order.status}</span></p><p class="text-sm text-slate-500">{data().customers.find(customer => customer.id === order.customerId)?.name ?? "Customer"} · {new Date(order.createdAt ?? 0).toLocaleDateString()}</p></div><strong>${data().lines.filter(line => line.orderId === order.id).reduce((sum, line) => sum + (line.quantity ?? 0) * (line.unitPrice ?? 0), 0).toFixed(2)}</strong></div><ul class="my-3 text-sm divide-y">{data().lines.filter(line => line.orderId === order.id).map(line => <li class="py-1 flex justify-between"><span>{line.quantity} × {line.productName} <span class="text-slate-500">({line.sku}) @ ${(line.unitPrice ?? 0).toFixed(2)}</span></span><span>${((line.quantity ?? 0) * (line.unitPrice ?? 0)).toFixed(2)}</span></li>)}</ul><div class="flex gap-2">{order.status === "draft" && <><button class="rounded border px-3 py-1" onClick={() => beginEdit(order.id)}>Edit draft</button><button class="rounded bg-teal-700 text-white px-3 py-1" onClick={() => void run(() => statusAction(order.id, "confirmed"), "Order confirmed and stock reserved.")}>Confirm</button></>}{order.status === "confirmed" && <button class="rounded bg-slate-900 text-white px-3 py-1" onClick={() => void run(() => statusAction(order.id, "fulfilled"), "Order fulfilled.")}>Mark fulfilled</button>}{(order.status === "draft" || order.status === "confirmed") && <button class="rounded border border-rose-300 text-rose-700 px-3 py-1" onClick={() => void run(() => statusAction(order.id, "cancelled"), "Order cancelled; reserved stock restored.")}>Cancel</button>}</div></section>}</For></div>
+        </article>
+      </Loading>
+    </section>
+  </main>;
+}
+
+export const routes = defineRoutes([{ path: "/", component: App }]);

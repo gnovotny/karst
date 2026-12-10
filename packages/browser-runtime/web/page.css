@@ -1,0 +1,573 @@
+/* Shared by every HTML page in this directory. */
+
+/* The catalog theme's tokens (packages/catalog/src/theme.css), which the UI stylesheet gives Helm and
+   the launcher view, available before runtime boot. They sit in the `theme` layer the UI stylesheet
+   also declares, so once the launcher view links that stylesheet its theme rules win with the same
+   values; pages without it keep these. */
+@layer theme {
+  :root {
+    color-scheme: light dark;
+    --radius: 0.5rem;
+    --background: light-dark(oklch(0.965 0.003 264), oklch(0.212 0.003 264));
+    --foreground: light-dark(oklch(0.205 0.004 264), oklch(0.99 0.002 264));
+    --card: light-dark(oklch(0.997 0.001 264), oklch(0.243 0.004 264));
+    --card-foreground: light-dark(oklch(0.205 0.004 264), oklch(0.99 0.002 264));
+    --muted: light-dark(oklch(0.95 0.005 264), oklch(0.256 0.004 264));
+    --muted-foreground: light-dark(oklch(0.52 0.012 264), oklch(0.69 0.006 264));
+    --destructive: light-dark(oklch(0.52 0.195 29.5), oklch(0.705 0.185 24));
+    --border: light-dark(oklch(0.205 0.004 264 / 0.08), oklch(0.99 0.002 264 / 0.04));
+    --input: light-dark(oklch(0.922 0.004 264), oklch(0.282 0.004 264));
+    --ring: light-dark(oklch(0.52 0.012 264), oklch(0.69 0.006 264));
+    --primary: light-dark(oklch(0.24 0.008 264), oklch(0.945 0.003 264));
+    --primary-foreground: light-dark(oklch(0.99 0.002 264), oklch(0.205 0.004 264));
+    --warning: light-dark(oklch(0.955 0.034 79), oklch(0.305 0.036 75));
+    --warning-foreground: light-dark(oklch(0.505 0.12 54), oklch(0.775 0.165 64));
+  }
+  /* Helm's stored look, which `launch.js` shows on the launcher's static screen (`data-helm-theme`)
+     when it is not the system's. */
+  :root[data-helm-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-helm-theme="dark"] {
+    color-scheme: dark;
+  }
+}
+
+/* The launcher view's font is DM Sans from the shell stylesheet, whose content-addressed URL only
+   the configuration names. Until then these pages draw Arial (Liberation Sans on Linux, metrically
+   the same) scaled and placed to DM Sans's advance widths, ascent and descent, so the text keeps its
+   size, line breaks and position when DM Sans replaces it. */
+@font-face {
+  font-family: "DM Sans Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  font-weight: 400;
+  size-adjust: 104.44%;
+  ascent-override: 94.98%;
+  descent-override: 29.68%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "DM Sans Fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+  font-weight: 700;
+  size-adjust: 100.75%;
+  ascent-override: 98.46%;
+  descent-override: 30.77%;
+  line-gap-override: 0%;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font:
+    16px/1.6 "DM Sans Variable",
+    "DM Sans Fallback",
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+}
+a {
+  color: var(--primary);
+}
+code {
+  font:
+    0.9em ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.muted {
+  color: var(--muted-foreground);
+}
+
+/* A status screen: the runtime page and the sign-in return. It is the launcher view's layout
+   (`page-view/page-view.tsx`) with the view's classes written out, so the view replaces it with only
+   the content changing: the Karst mark beside the screen's content, no card. */
+.screen {
+  box-sizing: border-box;
+  /* Fills the body once the launcher view has linked the shell stylesheet, which makes the body a
+     flex row, until the view replaces this screen. */
+  flex: 1 1 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+}
+.screen *,
+.screen *::before,
+.screen *::after {
+  box-sizing: border-box;
+}
+.screen [hidden] {
+  display: none !important;
+}
+.screen h1,
+.screen p,
+.screen ol {
+  margin: 0;
+}
+/* The columns: `flex w-full flex-col items-center gap-6 px-4 pb-10 pt-[8vh]`, from `sm` (640 px)
+   `flex-row items-start justify-center gap-14 pt-[max(2.5rem,calc((100dvh-17.5rem)*0.42))]`. The
+   top padding places a 17.5rem box (the progress screen's content column) slightly above the
+   viewport's center: it depends on the viewport alone, so no screen's height moves the columns. */
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 8vh 1rem 2.5rem;
+}
+/* The mark: `h-auto w-[150px] shrink-0`, from `sm` `w-[260px] self-start`. */
+.mark {
+  flex-shrink: 0;
+  width: 150px;
+  height: auto;
+}
+/* The mark's column: `flex shrink-0 flex-col items-center gap-4`, from `sm` `self-start`. */
+.mark-column {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+/* The GitHub link under the mark: the catalog Button, `ghost` and `sm`. */
+.github {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 2rem;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+.github:hover {
+  background: light-dark(oklch(0.205 0.004 264 / 0.055), oklch(0.99 0.002 264 / 0.065));
+  color: var(--foreground);
+}
+.github svg {
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+/* The content column: `grid w-full max-w-md min-w-0 gap-6`, its screen `grid min-w-0 gap-5`. */
+.content {
+  display: grid;
+  width: 100%;
+  max-width: 28rem;
+  min-width: 0;
+  gap: 1.5rem;
+}
+@media (min-width: 640px) {
+  .stage {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3.5rem;
+    padding-top: max(2.5rem, calc((100dvh - 17.5rem) * 0.42));
+  }
+  .mark {
+    align-self: flex-start;
+    width: 260px;
+  }
+  .mark-column {
+    align-self: flex-start;
+  }
+}
+/* The title `text-base leading-6 font-semibold tracking-tight`; the message `text-sm`. */
+.card-title {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.card-description {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+  overflow-wrap: break-word;
+}
+.note {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--muted-foreground);
+}
+
+/* `checking` shows the progress, every other static screen the message. */
+html:not([data-page-screen="checking"]) .screen .progress,
+html[data-page-screen="checking"] .screen .message {
+  display: none;
+}
+
+/* The progress: its head (`flex items-center gap-3`, title and spinner), then the catalog Steps,
+   vertical, with the first step current. The message: its head, then the actions. */
+.progress,
+.message {
+  display: grid;
+  gap: 1.25rem;
+}
+.progress-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.steps {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  padding: 0;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+}
+.indicator {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--input);
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.step-title {
+  align-self: center;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.steps li[data-step="current"] .indicator {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.steps li[data-step="current"] .step-title {
+  color: var(--foreground);
+}
+.separator {
+  grid-column-start: 1;
+  grid-row-start: 2;
+  width: 1px;
+  min-height: 1rem;
+  margin: 0.25rem auto;
+  background: var(--input);
+}
+
+/* The message: Helm's confirmation layout (`AlertDialogContent`): the tone icon beside the title,
+   message and Details, then the actions. */
+/* The tone icon hangs outside the column from `sm`, so the title and message keep the column's
+   left edge; on a phone it stands above the title. */
+.message-head {
+  position: relative;
+  display: grid;
+  align-items: start;
+  gap: 7px;
+}
+.message-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+@media (min-width: 640px) {
+  .tone {
+    position: absolute;
+    top: -7px;
+    right: 100%;
+    margin-right: 14px;
+  }
+}
+/* `AlertDialogIcon`, 38 px round: destructive on `unconfigured`, the warning colors otherwise; a
+   laptop on `phone`, an alert otherwise. */
+.tone {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: var(--warning);
+  color: var(--warning-foreground);
+}
+html[data-page-screen="unconfigured"] .tone {
+  background: color-mix(in oklab, var(--destructive) 14%, transparent);
+  color: var(--destructive);
+}
+.tone svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+html[data-page-screen="phone"] .tone-alert,
+html:not([data-page-screen="phone"]) .tone-phone {
+  display: none;
+}
+/* The actions: `flex flex-wrap items-center gap-2`, hidden without a button. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.actions:not(:has(> :not([hidden]))) {
+  display: none;
+}
+/* The catalog Button, default variant, size `sm`. */
+.screen button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.screen button:hover {
+  background: color-mix(in oklab, var(--primary) 85%, transparent);
+}
+.screen button:active {
+  scale: 0.965;
+}
+.screen button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--ring);
+}
+
+/* Details: Helm's section trigger and the view's code box. */
+.screen details {
+  margin-top: 0.25rem;
+}
+.screen summary {
+  display: inline-flex;
+  width: fit-content;
+  margin-left: -3px;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: calc(var(--radius) - 2px);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  list-style: none;
+}
+.screen summary::-webkit-details-marker {
+  display: none;
+}
+.screen summary:hover {
+  color: var(--foreground);
+}
+.screen summary svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  transition: transform 160ms cubic-bezier(0.25, 1, 0.3, 1);
+}
+.screen details[open] summary svg {
+  transform: rotate(90deg);
+}
+.details-box {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--muted) 40%, transparent);
+  color: var(--muted-foreground);
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  overflow-wrap: break-word;
+}
+
+/* The catalog Spinner's look, `size-4`: a ring in the foreground at 10 % (4.5 % in dark), its top
+   quarter in the foreground, one turn every 720 ms. */
+.spinner {
+  display: block;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  color: var(--foreground);
+  animation: page-spin 720ms linear infinite;
+}
+.spinner circle {
+  stroke: light-dark(
+    color-mix(in oklab, var(--foreground) 10%, transparent),
+    color-mix(in oklab, var(--foreground) 4.5%, transparent)
+  );
+}
+@keyframes page-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A progress line: the catalog's ShimmerText (packages/catalog/src/solid/ui/shimmer-text.tsx and
+   the theme's `shimmer` utility, shadcn's) drawn by the static screen, so the view replaces it with
+   only the text changing. The text is painted through `background-clip: text` and one animation
+   sweeps a highlight across it; its trailing dots, outside the lit text, brighten in turn,
+   200 ms apart. */
+.shimmer-line {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--foreground);
+}
+.shimmer {
+  --_spread: calc(3ch + 40px);
+  --_base: currentColor;
+  --_highlight: oklch(from currentColor l c h / calc(alpha * 0.2));
+  background-image: linear-gradient(
+    110deg,
+    var(--_base) calc(50% - var(--_spread)),
+    color-mix(in oklch, var(--_highlight), var(--_base) 50%) calc(50% - var(--_spread) * 0.5),
+    var(--_highlight) 50%,
+    color-mix(in oklch, var(--_highlight), var(--_base) 50%) calc(50% + var(--_spread) * 0.5),
+    var(--_base) calc(50% + var(--_spread))
+  );
+  background-repeat: no-repeat;
+  background-size: calc(200% + var(--_spread) * 2) 100%;
+  background-position: 0 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: page-shimmer 2s linear infinite;
+}
+.dots {
+  white-space: nowrap;
+}
+.dots span {
+  animation: page-dot 1.2s infinite;
+}
+.dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+@keyframes page-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes page-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+  .dots span {
+    animation: none;
+  }
+}
+
+/* The running project's frame fills the page. */
+#page-preview {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#page-preview[hidden] {
+  display: none;
+}
+#page-preview iframe {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+html[data-page-screen="running"],
+html[data-page-screen="running"] body {
+  overflow: hidden;
+}
+
+/* A reading page: privacy note and terms. */
+.document {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.5rem 16px 3rem;
+}
+.document h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  margin: 1rem 0 0.5rem;
+}
+.document h2 {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.document p,
+.document ul {
+  margin: 0.5rem 0;
+}
+.document li {
+  margin: 0.35rem 0;
+}
+.document nav {
+  font-size: 0.95rem;
+  margin-top: 2rem;
+}
+.draft {
+  background: var(--warning);
+  color: var(--warning-foreground);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  font-weight: 600;
+}

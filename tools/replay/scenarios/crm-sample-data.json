@@ -1,0 +1,1088 @@
+{
+  "source": {
+    "project": "karst-20261122t185101z-5598db",
+    "model": "openai-codex/gpt-6-luna, openai-codex/gpt-6.2-sol"
+  },
+  "start": {
+    "starter": "empty",
+    "files": {
+      "src/app-config.ts": "import type { AppConfig } from \"karst/catalog\";\n\nexport const app: AppConfig = {};\n",
+      "src/app.css": "@import \"tailwindcss\";\n@import \"karst/catalog/theme.css\";\n",
+      "src/app.tsx": "import \"./app.css\";\nimport { Meta, Title } from \"@solidjs/meta\";\nimport { provideApp } from \"karst/catalog\";\nimport { Show } from \"solid-js\";\nimport { app } from \"./app-config\";\nimport { Router } from \"./router\";\n\nexport default function App() {\n  provideApp(app);\n  return (\n    <>\n      <Title>{app.title ?? app.name}</Title>\n      <Show when={app.description}>\n        <Meta name=\"description\" content={app.description} />\n      </Show>\n      <Router>{(props) => props.children}</Router>\n    </>\n  );\n}\n",
+      "src/router.ts": "import { pageRoutes } from \"virtual:file-routes\";\nimport { createRouter, intentPreload } from \"@solidjs/router\";\nimport { fileRoutes } from \"@solidjs/router/fs\";\n\nexport const Router = createRouter({ routes: fileRoutes(pageRoutes), preloadLinks: intentPreload() });\n",
+      "src/routes/index.tsx": "export default function Home() {\n  return <main class=\"grid min-h-screen place-items-center text-8xl font-bold\">BLANK</main>;\n}\n"
+    },
+    "database": "sqlite",
+    "sourceMode": "folder"
+  },
+  "turns": [
+    {
+      "prompt": "Build a simple CRM web app with a dashboard and sample data. Include a top dashboard showing total contacts, open deal value, closed-won value, and a pipeline stage breakdown. Add a contacts and deals view with create, edit, filter, and status-update actions (Lead, Qualified, Proposal, Won, Lost) plus a last-contacted date and next follow-up note. Make all controls functional with persistent state and realistic seed data so it works immediately.",
+      "route": "/",
+      "messages": [
+        {
+          "ms": 3663,
+          "calls": [
+            {
+              "id": "t1.s1",
+              "tool": "update_plan",
+              "arguments": {
+                "title": "CRM with dashboard and sample data",
+                "todos": [
+                  {
+                    "content": "Build the CRM dashboard and persistent contact and deal workflows",
+                    "status": "in_progress"
+                  },
+                  {
+                    "content": "Add realistic starting records",
+                    "status": "pending"
+                  },
+                  {
+                    "content": "Check dashboard, filters, and record actions in the app",
+                    "status": "pending"
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 5437,
+          "calls": [
+            {
+              "id": "t1.s2",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "solid",
+                "section": "What changed from 1.x (the AI footgun list)"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s3",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "gaps-and-restrictions"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s4",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "directory"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s5",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "server-operations",
+                "section": "actions, queries and visible state"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s6",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "data",
+                "section": "collection schema and durable operations"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s7",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "data",
+                "section": "starting data"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s8",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "design"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s9",
+              "tool": "source_list",
+              "arguments": {},
+              "recorded": {
+                "status": "listed",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 4515,
+          "calls": [
+            {
+              "id": "t1.s10",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "family/form-inputs"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s11",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "family/formisch"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s12",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "family/select"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s13",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "family/dialog"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s14",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "family/text-field"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s15",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "data",
+                "section": "explicit relationships and aggregates"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s16",
+              "tool": "load_tools",
+              "arguments": {
+                "groups": [
+                  "data"
+                ]
+              },
+              "recorded": {
+                "status": "loaded",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 4559,
+          "calls": [
+            {
+              "id": "t1.s17",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "server-operations",
+                "section": "server functions"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s18",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "component/form-select"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s19",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "component/select"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s20",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "component/dialog"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s21",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "component/form-text-field"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 3650,
+          "calls": [
+            {
+              "id": "t1.s22",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "component/form-date-picker"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s23",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "component/form-number-field"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s24",
+              "tool": "get_guidance",
+              "arguments": {
+                "topic": "catalog",
+                "section": "component/form-text-area"
+              },
+              "recorded": {
+                "status": "served",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 83679,
+          "reasoning": "**Designing CRM dashboard**\n\n**Structuring CRM schemas**",
+          "calls": [
+            {
+              "id": "t1.s25",
+              "tool": "source_edit",
+              "arguments": {
+                "metadata": {
+                  "title": "Build the Lattice CRM workspace",
+                  "description": "Add a live sales dashboard, contact and deal lists, and durable record editing and stage changes."
+                },
+                "files": [
+                  {
+                    "kind": "write",
+                    "path": "src/app-config.ts",
+                    "source": "import type { AppConfig } from \"karst/catalog\";\n\nexport const app: AppConfig = {\n  name: \"Lattice CRM\",\n  description: \"Track contacts, deals, and follow-ups in one sales workspace.\",\n};\n"
+                  },
+                  {
+                    "kind": "write",
+                    "path": "src/app.css",
+                    "source": "@import \"tailwindcss\";\n@import \"karst/catalog/theme.css\";\n\n:root {\n  --background: #f7f8fc;\n  --foreground: #182238;\n  --card: #ffffff;\n  --card-foreground: #182238;\n  --primary: #4d46dc;\n  --primary-foreground: #ffffff;\n  --muted: #f0f2f8;\n  --muted-foreground: #56637a;\n  --accent: #eeedff;\n  --accent-foreground: #4139bb;\n  --border: #e3e7ef;\n  --input: #dfe4ee;\n  --ring: #665de8;\n  --sidebar: #ffffff;\n  --sidebar-foreground: #182238;\n  --sidebar-border: #e3e7ef;\n}\n\n@theme {\n  --font-sans: 'Inter', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;\n  --color-stage-lead: #597de7;\n  --color-stage-qualified: #8b62dc;\n  --color-stage-proposal: #d68b25;\n  --color-stage-won: #20a476;\n  --color-stage-lost: #8290a6;\n  --color-lead-tint: #edf2ff;\n  --color-lead-ink: #3455b4;\n  --color-qualified-tint: #f2edff;\n  --color-qualified-ink: #6841b1;\n  --color-proposal-tint: #fff4de;\n  --color-proposal-ink: #88520e;\n  --color-won-tint: #e5f7ef;\n  --color-won-ink: #167354;\n  --color-lost-tint: #edf0f5;\n  --color-lost-ink: #536076;\n}\n"
+                  },
+                  {
+                    "kind": "write",
+                    "path": "src/crm-schema.ts",
+                    "source": "import { collection } from \"karst/db\";\n\nexport const Contacts = collection(\"contacts\", {\n  name: { type: \"text\", required: true },\n  company: { type: \"text\" },\n  email: { type: \"text\" },\n  stage: { type: \"enum\", values: [\"Lead\", \"Qualified\", \"Proposal\", \"Won\", \"Lost\"], required: true, default: \"Lead\" },\n  lastContacted: { type: \"date\" },\n  followUp: { type: \"text\" },\n}, { title: \"name\" });\n\nexport const Deals = collection(\"deals\", {\n  name: { type: \"text\", required: true },\n  contact: { type: \"relationship\", collection: \"contacts\" },\n  value: { type: \"number\", required: true },\n  stage: { type: \"enum\", values: [\"Lead\", \"Qualified\", \"Proposal\", \"Won\", \"Lost\"], required: true, default: \"Lead\" },\n  lastContacted: { type: \"date\" },\n  followUp: { type: \"text\" },\n}, { title: \"name\" });\n"
+                  },
+                  {
+                    "kind": "write",
+                    "path": "src/crm-operations.ts",
+                    "source": "import { GET } from \"@solidjs/web/server-functions\";\nimport { create, find, update } from \"karst/db\";\n\nexport type Contact = {\n  id: string;\n  name: string | null;\n  email: string | null;\n  company: string | null;\n  stage: string | null;\n  lastContacted: Date | null;\n  followUp: string | null;\n};\n\nexport type Deal = {\n  id: string;\n  name: string | null;\n  contactId: string | null;\n  value: number | null;\n  stage: string | null;\n  lastContacted: Date | null;\n  followUp: string | null;\n};\n\nexport type RecordInput = {\n  name: string;\n  company: string;\n  email: string;\n  contactId: string;\n  value: number | null;\n  stage: string;\n  lastContacted: string;\n  followUp: string;\n};\n\nexport const listContacts = GET(async (): Promise<readonly Contact[]> => {\n  \"use server\";\n  return find({ collection: \"contacts\", select: { id: true, name: true, company: true, email: true, stage: true, lastContacted: true, followUp: true }, sort: [{ name: \"asc\" }], limit: null });\n});\n\nexport const listDeals = GET(async (): Promise<readonly Deal[]> => {\n  \"use server\";\n  return find({ collection: \"deals\", select: { id: true, name: true, contactId: true, value: true, stage: true, lastContacted: true, followUp: true }, sort: [{ name: \"asc\" }], limit: null });\n});\n\nexport async function saveRecord(kind: \"contacts\" | \"deals\", id: string | null, input: RecordInput): Promise<boolean> {\n  \"use server\";\n  const name = input.name.trim();\n  if (!name) return false;\n  const date = input.lastContacted ? new Date(`${input.lastContacted}T00:00:00.000Z`) : null;\n  if (date && (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== input.lastContacted)) return false;\n  const common = { name, stage: input.stage, lastContacted: date, followUp: input.followUp.trim() || null };\n  if (kind === \"contacts\") {\n    const data = { ...common, company: input.company.trim() || null, email: input.email.trim() || null };\n    if (id) await update({ collection: \"contacts\", id, data });\n    else await create({ collection: \"contacts\", data });\n  } else {\n    if (input.value === null || !Number.isFinite(input.value) || input.value < 0) return false;\n    const data = { ...common, contactId: input.contactId === \"unlinked\" ? null : input.contactId, value: input.value };\n    if (id) await update({ collection: \"deals\", id, data });\n    else await create({ collection: \"deals\", data });\n  }\n  return true;\n}\n\nexport async function changeStage(kind: \"contacts\" | \"deals\", id: string, stage: string): Promise<boolean> {\n  \"use server\";\n  if (kind === \"contacts\") await update({ collection: \"contacts\", id, data: { stage } });\n  else await update({ collection: \"deals\", id, data: { stage } });\n  return true;\n}\n"
+                  },
+                  {
+                    "kind": "write",
+                    "path": "src/crm-format.ts",
+                    "source": "export const stages = [\"Lead\", \"Qualified\", \"Proposal\", \"Won\", \"Lost\"];\n\nexport type RecordKind = \"contacts\" | \"deals\";\n\nexport function stageStyle(stage: string | null) {\n  if (stage === \"Qualified\") return { dot: \"bg-stage-qualified\", badge: \"bg-qualified-tint text-qualified-ink\" };\n  if (stage === \"Proposal\") return { dot: \"bg-stage-proposal\", badge: \"bg-proposal-tint text-proposal-ink\" };\n  if (stage === \"Won\") return { dot: \"bg-stage-won\", badge: \"bg-won-tint text-won-ink\" };\n  if (stage === \"Lost\") return { dot: \"bg-stage-lost\", badge: \"bg-lost-tint text-lost-ink\" };\n  return { dot: \"bg-stage-lead\", badge: \"bg-lead-tint text-lead-ink\" };\n}\n\nexport function money(value: number) {\n  return new Intl.NumberFormat(\"en-US\", { style: \"currency\", currency: \"USD\", minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }).format(value);\n}\n\nexport function dateText(date: Date | null) {\n  if (!date) return \"—\";\n  return new Intl.DateTimeFormat(\"en-US\", { month: \"short\", day: \"numeric\", year: \"numeric\", timeZone: \"UTC\" }).format(new Date(date));\n}\n\nexport function initials(name: string | null) {\n  return name?.trim().split(/\\s+/).slice(0, 2).map(word => word.charAt(0).toUpperCase()).join(\"\") || \"?\";\n}\n"
+                  },
+                  {
+                    "kind": "write",
+                    "path": "src/crm-editor.tsx",
+                    "source": "import { createOptimistic, createSignal, Show, untrack } from \"solid-js\";\nimport { action, useAction } from \"@solidjs/router\";\nimport { Button, createForm, Dialog, DialogContent, DialogTitle, DialogDescription, FieldGroup, Form, FormischField, FormTextField, FormTextArea, FormDatePicker, FormSelect, FormNumberField, v } from \"karst/catalog\";\nimport { stages } from \"./crm-format\";\nimport type { RecordKind } from \"./crm-format\";\nimport { saveRecord } from \"./crm-operations\";\nimport type { Contact, Deal } from \"./crm-operations\";\n\nconst saveEntry = action(saveRecord);\nconst Schema = v.object({\n  name: v.pipe(v.string(), v.trim(), v.nonEmpty(\"Enter a name.\")),\n  company: v.string(),\n  email: v.union([v.literal(\"\"), v.pipe(v.string(), v.trim(), v.email(\"Enter a valid email address.\"))]),\n  contactId: v.string(),\n  value: v.optional(v.pipe(v.number(), v.minValue(0, \"Enter a nonnegative amount.\"))),\n  stage: v.picklist(stages),\n  lastContacted: v.optional(v.date(\"Enter a complete date.\")),\n  followUp: v.string(),\n});\n\nexport type EditorSelection = { kind: RecordKind; row?: Contact | Deal };\n\nexport function RecordEditor(props: { selection: EditorSelection; contacts: readonly Contact[]; close: () => void; saved: (message: string) => void }) {\n  const selection = untrack(() => props.selection);\n  const row = selection.row;\n  const isDeal = selection.kind === \"deals\";\n  const noun = isDeal ? \"deal\" : \"contact\";\n  const form = createForm({ schema: Schema, initialInput: {\n    name: row?.name ?? \"\",\n    company: row && \"company\" in row ? row.company ?? \"\" : \"\",\n    email: row && \"email\" in row ? row.email ?? \"\" : \"\",\n    contactId: row && \"contactId\" in row ? row.contactId ?? \"unlinked\" : \"unlinked\",\n    value: row && \"value\" in row ? row.value ?? 0 : isDeal ? 0 : undefined,\n    stage: row?.stage ?? \"Lead\",\n    lastContacted: row?.lastContacted ? new Date(row.lastContacted) : undefined,\n    followUp: row?.followUp ?? \"\",\n  } });\n  const runSave = useAction(saveEntry);\n  const [saving, setSaving] = createOptimistic(false);\n  const [error, setError] = createSignal(\"\");\n\n  async function submit(input: v.InferOutput<typeof Schema>) {\n    if (saving()) return;\n    if (isDeal && input.value === undefined) {\n      setError(\"Enter a deal value.\");\n      return;\n    }\n    setError(\"\");\n    setSaving(true);\n    try {\n      const ok = await runSave(selection.kind, row?.id ?? null, { ...input, value: input.value ?? null, lastContacted: input.lastContacted?.toISOString().slice(0, 10) ?? \"\" });\n      if (!ok) {\n        setError(\"Check the record details and try again.\");\n        return;\n      }\n      props.saved(`${isDeal ? \"Deal\" : \"Contact\"} ${row ? \"updated\" : \"added\"}.`);\n      props.close();\n    } catch {\n      setError(\"Could not save. Your changes are still here; please try again.\");\n    }\n  }\n\n  return (\n    <Dialog open={true} onOpenChange={open => { if (!open && !saving()) props.close(); }}>\n      <DialogContent class=\"max-h-[90dvh] overflow-y-auto sm:max-w-[34rem]\">\n        <DialogTitle>{row ? \"Edit\" : \"New\"} {noun}</DialogTitle>\n        <DialogDescription>{isDeal ? \"Track an opportunity and its next step.\" : \"Keep relationship details and follow-ups in one place.\"}</DialogDescription>\n        <Form of={form} onSubmit={submit} class=\"mt-1 grid gap-5\">\n          <FieldGroup class=\"grid gap-4\">\n            <FormischField of={form} path={[\"name\"]}>{field => <FormTextField field={field} label={isDeal ? \"Deal name\" : \"Full name\"} required disabled={saving()} />}</FormischField>\n            <Show when={isDeal} fallback={\n              <div class=\"grid gap-4 sm:grid-cols-2\">\n                <FormischField of={form} path={[\"company\"]}>{field => <FormTextField field={field} label=\"Company\" disabled={saving()} />}</FormischField>\n                <FormischField of={form} path={[\"email\"]}>{field => <FormTextField field={field} label=\"Email\" type=\"email\" disabled={saving()} />}</FormischField>\n              </div>\n            }>\n              <div class=\"grid gap-4 sm:grid-cols-2\">\n                <FormischField of={form} path={[\"contactId\"]}>{field => <FormSelect field={field} label=\"Linked contact\" disabled={saving()} options={[\"unlinked\", ...props.contacts.map(contact => contact.id)]} optionLabels={Object.fromEntries([[\"unlinked\", \"No linked contact\"], ...props.contacts.map(contact => [contact.id, [contact.name, contact.company].filter(Boolean).join(\" · \")])])} />}</FormischField>\n                <FormischField of={form} path={[\"value\"]}>{field => <FormNumberField field={field} label=\"Deal value (USD)\" min={0} step={0.01} required disabled={saving()} />}</FormischField>\n              </div>\n            </Show>\n            <div class=\"grid gap-4 sm:grid-cols-2\">\n              <FormischField of={form} path={[\"stage\"]}>{field => <FormSelect field={field} label=\"Stage\" options={stages} required disabled={saving()} />}</FormischField>\n              <FormischField of={form} path={[\"lastContacted\"]}>{field => <FormDatePicker field={field} label=\"Last contacted\" disabled={saving()} />}</FormischField>\n            </div>\n            <FormischField of={form} path={[\"followUp\"]}>{field => <FormTextArea field={field} label=\"Next follow-up note\" rows={3} disabled={saving()} />}</FormischField>\n          </FieldGroup>\n          <Show when={error()}><p role=\"alert\" class=\"text-sm text-destructive\">{error()}</p></Show>\n          <div class=\"flex justify-end gap-2 border-t border-border pt-4\">\n            <Button type=\"button\" variant=\"outline\" disabled={saving()} onClick={() => props.close()}>Cancel</Button>\n            <Button type=\"submit\" disabled={saving()}>{saving() ? \"Saving…\" : row ? \"Save changes\" : `Add ${noun}`}</Button>\n          </div>\n        </Form>\n      </DialogContent>\n    </Dialog>\n  );\n}\n"
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "refused",
+                "codes": [
+                  "KST_TYPE_ERROR"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "ms": 120746,
+          "reasoning": "**Designing stage helper**",
+          "calls": [
+            {
+              "id": "t1.s26",
+              "tool": "source_edit",
+              "arguments": {
+                "metadata": {
+                  "title": "Build the Lattice CRM workspace",
+                  "description": "Provide an interactive sales overview and persistent contact and deal workflows."
+                },
+                "files": [
+                  {
+                    "kind": "replace",
+                    "path": "src/crm-operations.ts",
+                    "replacements": [
+                      {
+                        "oldText": "export async function saveRecord",
+                        "newText": "function isStage(stage: string): stage is \"Lead\" | \"Qualified\" | \"Proposal\" | \"Won\" | \"Lost\" {\n  return stage === \"Lead\" || stage === \"Qualified\" || stage === \"Proposal\" || stage === \"Won\" || stage === \"Lost\";\n}\n\nexport async function saveRecord"
+                      },
+                      {
+                        "oldText": "  if (!name) return false;",
+                        "newText": "  if (!name || !isStage(input.stage)) return false;"
+                      },
+                      {
+                        "oldText": "  if (kind === \"contacts\") await update({ collection: \"contacts\", id, data: { stage } });",
+                        "newText": "  if (!isStage(stage)) return false;\n  if (kind === \"contacts\") await update({ collection: \"contacts\", id, data: { stage } });"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "write",
+                    "path": "src/crm-dashboard.tsx",
+                    "source": "import { createMemo, For, Show } from \"solid-js\";\nimport { ArrowRight, BriefcaseBusiness, CircleCheck, Clock3, UsersRound } from \"@lucide/solid\";\nimport { Button } from \"karst/catalog\";\nimport { dateText, initials, money, stages, stageStyle } from \"./crm-format\";\nimport type { Contact, Deal } from \"./crm-operations\";\n\nexport function Dashboard(props: { contacts: readonly Contact[]; deals: readonly Deal[]; onStage: (stage: string) => void; onContact: (contact: Contact) => void }) {\n  const totals = createMemo(() => stages.map(stage => {\n    const group = props.deals.filter(deal => deal.stage === stage);\n    return { stage, count: group.length, value: group.reduce((sum, deal) => sum + (deal.value ?? 0), 0) };\n  }));\n  const open = createMemo(() => totals().slice(0, 3).reduce((sum, group) => sum + group.value, 0));\n  const openCount = createMemo(() => totals().slice(0, 3).reduce((sum, group) => sum + group.count, 0));\n  const followUps = createMemo(() => props.contacts.filter(contact => contact.followUp && contact.stage !== \"Won\" && contact.stage !== \"Lost\").slice().sort((a, b) => (b.lastContacted ? new Date(b.lastContacted).getTime() : 0) - (a.lastContacted ? new Date(a.lastContacted).getTime() : 0)).slice(0, 3));\n  return (\n    <div class=\"space-y-5\">\n      <section aria-label=\"CRM totals\" class=\"grid gap-4 sm:grid-cols-3\">\n        <article class=\"rounded-xl border border-border bg-card p-5 shadow-sm shadow-foreground/3\">\n          <div class=\"flex items-center justify-between gap-2\"><h2 class=\"text-sm font-medium text-muted-foreground\">Total contacts</h2><span class=\"grid size-9 place-items-center rounded-lg bg-lead-tint text-lead-ink\"><UsersRound class=\"size-[18px]\" /></span></div>\n          <p class=\"mt-1 text-[30px] leading-10 font-semibold tracking-tight tabular-nums\">{props.contacts.length}</p>\n          <p class=\"mt-1 text-xs text-muted-foreground\">Across all contact stages</p>\n        </article>\n        <article class=\"rounded-xl border border-border bg-card p-5 shadow-sm shadow-foreground/3\">\n          <div class=\"flex items-center justify-between gap-2\"><h2 class=\"text-sm font-medium text-muted-foreground\">Open deal value</h2><span class=\"grid size-9 place-items-center rounded-lg bg-qualified-tint text-qualified-ink\"><BriefcaseBusiness class=\"size-[18px]\" /></span></div>\n          <p class=\"mt-1 text-[30px] leading-10 font-semibold tracking-tight tabular-nums\">{money(open())}</p>\n          <p class=\"mt-1 text-xs text-muted-foreground\">{openCount()} {openCount() === 1 ? \"deal\" : \"deals\"} in progress</p>\n        </article>\n        <article class=\"rounded-xl border border-border bg-card p-5 shadow-sm shadow-foreground/3\">\n          <div class=\"flex items-center justify-between gap-2\"><h2 class=\"text-sm font-medium text-muted-foreground\">Closed-won value</h2><span class=\"grid size-9 place-items-center rounded-lg bg-won-tint text-won-ink\"><CircleCheck class=\"size-[18px]\" /></span></div>\n          <p class=\"mt-1 text-[30px] leading-10 font-semibold tracking-tight tabular-nums\">{money(totals()[3].value)}</p>\n          <p class=\"mt-1 text-xs text-muted-foreground\">{totals()[3].count} {totals()[3].count === 1 ? \"deal\" : \"deals\"} won</p>\n        </article>\n      </section>\n      <div class=\"grid gap-5 xl:grid-cols-[1.5fr_1fr]\">\n        <section class=\"min-w-0 rounded-xl border border-border bg-card p-5 shadow-sm shadow-foreground/3\">\n          <div class=\"flex flex-wrap items-start justify-between gap-2\">\n            <div><h2 class=\"font-semibold tracking-tight\">Deal pipeline</h2><p class=\"mt-0.5 text-xs text-muted-foreground\">Deal count and value by stage</p></div>\n            <span class=\"rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground\">{props.deals.length} total</span>\n          </div>\n          <div class=\"my-4 flex h-2.5 overflow-hidden rounded-full bg-muted\" aria-hidden=\"true\">\n            <For each={totals()}>{group => <div class={stageStyle(group.stage).dot} style={{ width: `${props.deals.length ? group.count / props.deals.length * 100 : 0}%` }} />}</For>\n          </div>\n          <div class=\"grid gap-0.5\">\n            <For each={totals()}>{group => (\n              <Button variant=\"ghost\" class=\"grid h-7 w-full grid-cols-[1fr_auto_6rem] items-center gap-3 px-2 text-xs\" aria-label={`See ${group.stage} deals`} onClick={() => props.onStage(group.stage)}>\n                <span class=\"flex items-center gap-2 justify-self-start\"><span class={`size-2 rounded-full ${stageStyle(group.stage).dot}`} />{group.stage}</span>\n                <span class=\"text-muted-foreground tabular-nums\">{group.count} {group.count === 1 ? \"deal\" : \"deals\"}</span>\n                <span class=\"justify-self-end font-semibold tabular-nums\">{money(group.value)}</span>\n              </Button>\n            )}</For>\n          </div>\n        </section>\n        <section class=\"min-w-0 rounded-xl border border-border bg-card p-5 shadow-sm shadow-foreground/3\">\n          <div class=\"flex items-start justify-between gap-4\">\n            <div><h2 class=\"font-semibold tracking-tight\">Follow-up queue</h2><p class=\"mt-0.5 text-xs text-muted-foreground\">Next steps for recently contacted people</p></div>\n            <span class=\"grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground\"><Clock3 class=\"size-4\" /></span>\n          </div>\n          <ul class=\"mt-3 divide-y divide-border\">\n            <For each={followUps()} fallback={<li class=\"py-5 text-sm text-muted-foreground\">No follow-up notes on active contacts.</li>}>{contact => (\n              <li class=\"flex items-center gap-3 py-3\">\n                <span class={`grid size-8 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${stageStyle(contact.stage).badge}`} aria-hidden=\"true\">{initials(contact.name)}</span>\n                <div class=\"min-w-0 flex-1\"><div class=\"flex flex-wrap items-baseline gap-x-2 gap-y-0.5\"><p class=\"truncate text-sm font-semibold\">{contact.name}</p><Show when={contact.lastContacted}><span class=\"text-[11px] text-muted-foreground\">{dateText(contact.lastContacted)}</span></Show></div><p class=\"truncate text-xs text-muted-foreground\" title={contact.followUp ?? \"\"}>{contact.followUp}</p></div>\n                <Button variant=\"ghost\" size=\"icon\" class=\"size-8 shrink-0 text-muted-foreground\" aria-label={`Edit ${contact.name}`} onClick={() => props.onContact(contact)}><ArrowRight class=\"size-4\" /></Button>\n              </li>\n            )}</For>\n          </ul>\n        </section>\n      </div>\n    </div>\n  );\n}\n"
+                  },
+                  {
+                    "kind": "write",
+                    "path": "src/routes/index.tsx",
+                    "source": "import { createMemo, createOptimistic, createSignal, Errored, For, Loading, Show } from \"solid-js\";\nimport { action, query, useAction } from \"@solidjs/router\";\nimport { withLiveRefresh } from \"karst/reactive-data\";\nimport { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, TextField, TextFieldInput } from \"karst/catalog\";\nimport { BriefcaseBusiness, ChevronRight, LayoutDashboard, Network, Pencil, Plus, Search, UsersRound } from \"@lucide/solid\";\nimport { Dashboard } from \"../crm-dashboard\";\nimport { stages, stageStyle, initials, dateText, money } from \"../crm-format\";\nimport type { RecordKind } from \"../crm-format\";\nimport { RecordEditor } from \"../crm-editor\";\nimport type { EditorSelection } from \"../crm-editor\";\nimport { changeStage, listContacts, listDeals } from \"../crm-operations\";\nimport type { Contact, Deal } from \"../crm-operations\";\n\nconst contactsQuery = withLiveRefresh(query(listContacts, \"crm-contacts\"));\nconst dealsQuery = withLiveRefresh(query(listDeals, \"crm-deals\"));\nconst updateStage = action(changeStage);\nconst allStages = [\"All stages\", ...stages];\ntype Page = \"overview\" | RecordKind;\n\nfunction StagePicker(props: { label: string; value: string; filter?: boolean; disabled?: boolean; change: (value: string) => void }) {\n  return (\n    <Select<string> options={props.filter ? allStages : stages} value={props.value} disallowEmptySelection disabled={props.disabled} onChange={value => { if (value) props.change(value); }} itemComponent={item => <SelectItem item={item.item}>{item.item.rawValue}</SelectItem>}>\n      <SelectTrigger aria-label={props.label} class={props.filter ? \"h-9 w-full min-w-[8.5rem] bg-card sm:w-auto\" : `h-7 w-[6.7rem] rounded-full border-transparent px-2.5 text-xs font-semibold shadow-none ${stageStyle(props.value).badge}`}>\n        <SelectValue<string>>{state => state.selectedOption()}</SelectValue>\n      </SelectTrigger>\n      <SelectContent />\n    </Select>\n  );\n}\n\nexport default function Home() {\n  return (\n    <Errored fallback={<main class=\"p-8\" role=\"alert\">The CRM couldn’t load. Refresh to try again.</main>}>\n      <Loading fallback={<main class=\"p-8\" role=\"status\">Loading your workspace…</main>}><Workspace /></Loading>\n    </Errored>\n  );\n}\n\nfunction Workspace() {\n  const contacts = createMemo(() => contactsQuery());\n  const deals = createMemo(() => dealsQuery());\n  const [page, setPage] = createSignal<Page>(\"overview\");\n  const [kind, setKind] = createSignal<RecordKind>(\"contacts\");\n  const [search, setSearch] = createSignal(\"\");\n  const [filter, setFilter] = createSignal(\"All stages\");\n  const [editor, setEditor] = createSignal<EditorSelection | null>(null);\n  const [notice, setNotice] = createSignal(\"\");\n  const [problem, setProblem] = createSignal(\"\");\n  const [updating, setUpdating] = createOptimistic(false);\n  const runStage = useAction(updateStage);\n  const isDeals = () => kind() === \"deals\";\n  const currentLabel = () => page() === \"overview\" ? \"Overview\" : page() === \"contacts\" ? \"Contacts\" : \"Deals\";\n  const contactsById = createMemo(() => new Map(contacts().map(contact => [contact.id, contact])));\n  const records = createMemo(() => {\n    const text = search().trim().toLowerCase();\n    const stage = filter();\n    const rows: readonly (Contact | Deal)[] = isDeals() ? deals() : contacts();\n    return rows.filter(row => {\n      if (stage !== \"All stages\" && stage !== row.stage) return false;\n      const contact = \"contactId\" in row ? contactsById().get(row.contactId ?? \"\") : row;\n      return !text || [row.name, contact?.name, contact?.company, contact?.email, row.followUp].some(value => value?.toLowerCase().includes(text));\n    });\n  });\n\n  function selectKind(next: RecordKind) {\n    setKind(next);\n    setSearch(\"\");\n    setFilter(\"All stages\");\n  }\n  function navigate(next: Page) {\n    setPage(next);\n    selectKind(next === \"overview\" ? \"contacts\" : next);\n  }\n  function viewStage(stage: string) {\n    navigate(\"deals\");\n    setFilter(stage);\n  }\n  function openEditor(selection: EditorSelection) {\n    setProblem(\"\");\n    setNotice(\"\");\n    setEditor(selection);\n  }\n  async function changeRowStage(row: Contact | Deal, stage: string) {\n    if (updating() || row.stage === stage) return;\n    setProblem(\"\");\n    setNotice(\"\");\n    setUpdating(true);\n    try {\n      const ok = await runStage(\"contactId\" in row ? \"deals\" : \"contacts\", row.id, stage);\n      if (ok) setNotice(`${row.name} moved to ${stage}.`);\n      else setProblem(\"The stage could not be changed. Please try again.\");\n    } catch {\n      setProblem(\"The stage could not be changed. Please try again.\");\n    }\n  }\n\n  return (\n    <div class=\"min-h-screen bg-background font-sans text-foreground lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]\">\n      <aside class=\"flex flex-col border-b border-sidebar-border bg-sidebar px-4 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0\">\n        <div class=\"flex h-16 items-center gap-3 px-2 lg:h-[74px]\"><div class=\"grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary text-primary-foreground\"><Network class=\"size-[19px]\" /></div><div><p class=\"text-sm leading-tight font-bold tracking-tight\">Lattice CRM</p><p class=\"mt-0.5 text-[11px] text-muted-foreground\">Sales workspace</p></div></div>\n        <nav aria-label=\"Workspace\" class=\"flex flex-wrap gap-1 pb-3 lg:mt-5 lg:flex-col lg:pb-0\">\n          <p class=\"mb-2 hidden px-2 text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase lg:block\">Workspace</p>\n          <Button variant=\"ghost\" aria-current={page() === \"overview\" ? \"page\" : undefined} class={`h-10 justify-start gap-3 px-3 text-sm ${page() === \"overview\" ? \"bg-accent font-semibold text-accent-foreground\" : \"text-muted-foreground\"}`} onClick={() => navigate(\"overview\")}><LayoutDashboard class=\"size-4\" /> Overview</Button>\n          <Button variant=\"ghost\" aria-current={page() === \"contacts\" ? \"page\" : undefined} class={`h-10 justify-start gap-3 px-3 text-sm ${page() === \"contacts\" ? \"bg-accent font-semibold text-accent-foreground\" : \"text-muted-foreground\"}`} onClick={() => navigate(\"contacts\")}><UsersRound class=\"size-4\" /> Contacts</Button>\n          <Button variant=\"ghost\" aria-current={page() === \"deals\" ? \"page\" : undefined} class={`h-10 justify-start gap-3 px-3 text-sm ${page() === \"deals\" ? \"bg-accent font-semibold text-accent-foreground\" : \"text-muted-foreground\"}`} onClick={() => navigate(\"deals\")}><BriefcaseBusiness class=\"size-4\" /> Deals</Button>\n        </nav>\n        <div class=\"mt-auto hidden items-center gap-2 border-t border-sidebar-border px-2 py-5 text-xs text-muted-foreground lg:flex\"><span class=\"size-2 rounded-full bg-stage-won\" /> CRM workspace</div>\n      </aside>\n      <div class=\"min-w-0\">\n        <header class=\"flex h-14 items-center gap-2.5 border-b border-border bg-card px-5 text-xs text-muted-foreground lg:px-8\"><span>Workspace</span><ChevronRight class=\"size-3.5\" /><span class=\"font-semibold text-foreground\">{currentLabel()}</span></header>\n        <main class=\"mx-auto max-w-[1500px] space-y-5 px-4 py-6 sm:px-6 lg:px-8\">\n          <div class=\"flex flex-wrap items-end justify-between gap-4 pb-1\">\n            <div>\n              <h1 class=\"text-[30px] leading-tight font-bold tracking-[-0.035em] sm:text-[34px]\">{page() === \"overview\" ? \"Sales overview\" : currentLabel()}</h1>\n              <p class=\"mt-1.5 text-sm text-muted-foreground\">{page() === \"overview\" ? \"Track your relationships, deal pipeline, and next steps.\" : isDeals() ? \"Manage opportunities from first conversation to close.\" : \"Manage your relationships and keep follow-ups on track.\"}</p>\n            </div>\n            <div class=\"flex flex-wrap gap-2\">\n              <Show when={page() !== \"deals\"}><Button variant={page() === \"overview\" ? \"outline\" : \"default\"} class=\"gap-2\" onClick={() => openEditor({ kind: \"contacts\" })}><Plus class=\"size-4\" /> New contact</Button></Show>\n              <Show when={page() !== \"contacts\"}><Button class=\"gap-2\" onClick={() => openEditor({ kind: \"deals\" })}><Plus class=\"size-4\" /> New deal</Button></Show>\n            </div>\n          </div>\n          <Show when={page() === \"overview\"}><Dashboard contacts={contacts()} deals={deals()} onStage={viewStage} onContact={row => openEditor({ kind: \"contacts\", row })} /></Show>\n          <section aria-label={isDeals() ? \"Deals list\" : \"Contacts list\"} class=\"min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-sm shadow-foreground/3\">\n            <div class=\"flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5\">\n              <Show when={page() === \"overview\"} fallback={<h2 class=\"font-semibold\">{isDeals() ? \"All deals\" : \"All contacts\"}</h2>}>\n                <div class=\"inline-flex items-center gap-1 rounded-lg bg-muted p-1\" role=\"group\" aria-label=\"Record view\">\n                  <Button size=\"sm\" variant=\"ghost\" aria-pressed={!isDeals()} class={`h-8 gap-2 px-3 ${!isDeals() ? \"bg-card font-semibold shadow-sm\" : \"text-muted-foreground\"}`} onClick={() => selectKind(\"contacts\")}><UsersRound class=\"size-4\" /> Contacts</Button>\n                  <Button size=\"sm\" variant=\"ghost\" aria-pressed={isDeals()} class={`h-8 gap-2 px-3 ${isDeals() ? \"bg-card font-semibold shadow-sm\" : \"text-muted-foreground\"}`} onClick={() => selectKind(\"deals\")}><BriefcaseBusiness class=\"size-4\" /> Deals</Button>\n                </div>\n              </Show>\n              <div class=\"flex w-full flex-wrap items-center gap-2 sm:w-auto\">\n                <TextField value={search()} onChange={setSearch} class=\"relative min-w-[10rem] flex-1 sm:w-52\"><Search class=\"pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground\" /><TextFieldInput class=\"h-9 pl-9\" type=\"search\" aria-label={isDeals() ? \"Search deals\" : \"Search contacts\"} placeholder={isDeals() ? \"Search deals…\" : \"Search contacts…\"} /></TextField>\n                <StagePicker filter label=\"Filter by stage\" value={filter()} change={setFilter} />\n              </div>\n            </div>\n            <Show when={notice()}><p class=\"border-b border-border bg-won-tint px-5 py-2 text-sm text-won-ink\" role=\"status\">{notice()}</p></Show>\n            <Show when={problem()}><p class=\"border-b border-border px-5 py-2 text-sm text-destructive\" role=\"alert\">{problem()}</p></Show>\n            <div class=\"overflow-x-auto\">\n              <table class=\"w-full min-w-[690px] border-collapse text-left text-sm\">\n                <thead class=\"border-b border-border bg-muted/55 text-xs text-muted-foreground\"><tr>\n                  <th scope=\"col\" class=\"px-5 py-3 font-semibold\">{isDeals() ? \"Deal\" : \"Name\"}</th>\n                  <th scope=\"col\" class=\"px-3 py-3 font-semibold\">{isDeals() ? \"Value\" : \"Company\"}</th>\n                  <th scope=\"col\" class=\"px-3 py-3 font-semibold\">Stage</th>\n                  <th scope=\"col\" class=\"px-3 py-3 font-semibold whitespace-nowrap\">Last contacted</th>\n                  <th scope=\"col\" class=\"px-3 py-3 font-semibold\">Next follow-up</th>\n                  <th scope=\"col\" class=\"px-5 py-3 text-right font-semibold\">Actions</th>\n                </tr></thead>\n                <tbody class=\"divide-y divide-border\">\n                  <For each={records()} fallback={<tr><td colspan=\"6\" class=\"px-5 py-10 text-center text-muted-foreground\">{search() || filter() !== \"All stages\" ? \"No records match these filters.\" : `No ${kind()} yet.`}<Show when={search() || filter() !== \"All stages\"}><div class=\"mt-2\"><Button variant=\"outline\" size=\"sm\" onClick={() => selectKind(kind())}>Clear filters</Button></div></Show></td></tr>}>{row => (\n                    <tr class=\"hover:bg-muted/30\">\n                      <th scope=\"row\" class=\"px-5 py-3 text-left font-normal\"><div class=\"flex items-center gap-3\"><span class={`grid size-8 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${stageStyle(row.stage).badge}`} aria-hidden=\"true\">{initials(row.name)}</span><div><p class=\"font-semibold whitespace-nowrap\">{row.name ?? \"—\"}</p><p class=\"text-xs text-muted-foreground whitespace-nowrap\">{\"email\" in row ? row.email : contactsById().get(row.contactId ?? \"\")?.name ?? \"No linked contact\"}</p></div></div></th>\n                      <td class=\"px-3 py-3 whitespace-nowrap\">{\"company\" in row ? row.company ?? \"—\" : money(row.value ?? 0)}</td>\n                      <td class=\"px-3 py-3\"><StagePicker label={`Change stage for ${row.name}`} value={row.stage ?? \"Lead\"} disabled={updating()} change={stage => { void changeRowStage(row, stage); }} /></td>\n                      <td class=\"px-3 py-3 whitespace-nowrap text-muted-foreground\">{dateText(row.lastContacted)}</td>\n                      <td class=\"max-w-64 px-3 py-3 text-xs leading-5 text-muted-foreground\">{row.followUp || \"—\"}</td>\n                      <td class=\"px-5 py-3 text-right\"><Button size=\"icon\" variant=\"ghost\" class=\"size-8 text-muted-foreground\" aria-label={`Edit ${row.name}`} onClick={() => openEditor({ kind: kind(), row })}><Pencil class=\"size-4\" /></Button></td>\n                    </tr>\n                  )}</For>\n                </tbody>\n              </table>\n            </div>\n            <div class=\"border-t border-border px-5 py-3 text-xs text-muted-foreground\">Showing {records().length} of {isDeals() ? deals().length : contacts().length} {kind()}</div>\n          </section>\n        </main>\n      </div>\n      <Show when={editor()} keyed>{selection => <RecordEditor selection={selection} contacts={contacts()} close={() => setEditor(null)} saved={setNotice} />}</Show>\n    </div>\n  );\n}\n"
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "refused",
+                "codes": [
+                  "KST_TYPE_ERROR"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "ms": 4224,
+          "calls": [
+            {
+              "id": "t1.s27",
+              "tool": "source_edit",
+              "arguments": {
+                "metadata": {
+                  "title": "Build the Lattice CRM workspace",
+                  "description": "Provide an interactive sales overview and persistent contact and deal workflows."
+                },
+                "files": [
+                  {
+                    "kind": "replace",
+                    "path": "src/routes/index.tsx",
+                    "replacements": [
+                      {
+                        "oldText": "aria-pressed={!isDeals()}",
+                        "newText": "aria-pressed={!isDeals() ? \"true\" : \"false\"}"
+                      },
+                      {
+                        "oldText": "aria-pressed={isDeals()}",
+                        "newText": "aria-pressed={isDeals() ? \"true\" : \"false\"}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "saved",
+                "codes": [],
+                "rendered": {
+                  "outcome": "partly-shown"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ms": 2840,
+          "calls": [
+            {
+              "id": "t1.s28",
+              "tool": "data_count",
+              "arguments": {
+                "collection": "contacts"
+              },
+              "recorded": {
+                "status": "fetched",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s29",
+              "tool": "data_count",
+              "arguments": {
+                "collection": "deals"
+              },
+              "recorded": {
+                "status": "fetched",
+                "codes": []
+              }
+            },
+            {
+              "id": "t1.s30",
+              "tool": "data_schema",
+              "arguments": {
+                "collection": "deals"
+              },
+              "recorded": {
+                "status": "described",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 7109,
+          "reasoning": "**Testing initial opening**",
+          "calls": [
+            {
+              "id": "t1.s31",
+              "tool": "app_observe",
+              "arguments": {
+                "intent": "Check the workspace and dashboard load"
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 6133,
+          "reasoning": "**Seeding starting rows**",
+          "calls": [
+            {
+              "id": "t1.s32",
+              "tool": "update_plan",
+              "arguments": {
+                "title": "CRM with dashboard and sample data",
+                "todos": [
+                  {
+                    "content": "Build the CRM dashboard and persistent contact and deal workflows",
+                    "status": "in_progress"
+                  },
+                  {
+                    "content": "Add realistic starting records",
+                    "status": "pending"
+                  },
+                  {
+                    "content": "Check dashboard, filters, and record actions in the app",
+                    "status": "pending"
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 2563,
+          "calls": [
+            {
+              "id": "t1.s33",
+              "tool": "app_act",
+              "arguments": {
+                "intent": "Open the contact form and check its fields",
+                "snapshotId": "page_6_BdeagZ9tqmYFEO",
+                "steps": [
+                  {
+                    "kind": "click",
+                    "t": 4
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 4029,
+          "calls": [
+            {
+              "id": "t1.s34",
+              "tool": "app_act",
+              "arguments": {
+                "intent": "Create the first example contact through the form",
+                "snapshotId": "page_WcCqGBHRDy_2_mRE",
+                "steps": [
+                  {
+                    "kind": "fill",
+                    "t": 1,
+                    "text": "Amara Bennett"
+                  },
+                  {
+                    "kind": "fill",
+                    "t": 2,
+                    "text": "Meridian Studio"
+                  },
+                  {
+                    "kind": "fill",
+                    "t": 3,
+                    "text": "amara.bennett@example.com"
+                  },
+                  {
+                    "kind": "fill",
+                    "t": 9,
+                    "text": "Send a recap and confirm who will join the discovery call."
+                  },
+                  {
+                    "kind": "click",
+                    "t": 11
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 2630,
+          "calls": [
+            {
+              "id": "t1.s35",
+              "tool": "update_plan",
+              "arguments": {
+                "title": "CRM with dashboard and sample data",
+                "todos": [
+                  {
+                    "content": "Build the CRM dashboard and persistent contact and deal workflows",
+                    "status": "completed"
+                  },
+                  {
+                    "content": "Add realistic starting records",
+                    "status": "in_progress"
+                  },
+                  {
+                    "content": "Check dashboard, filters, and record actions in the app",
+                    "status": "pending"
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 8881,
+          "calls": [
+            {
+              "id": "t1.s36",
+              "tool": "data_create",
+              "arguments": {
+                "collection": "contacts",
+                "data": [
+                  {
+                    "name": "Ben Ortiz",
+                    "company": "Beacon Logistics",
+                    "email": "ben.ortiz@example.com",
+                    "stage": "Proposal",
+                    "lastContacted": "2026-11-20",
+                    "followUp": "Send revised rollout plan with a second warehouse option."
+                  },
+                  {
+                    "name": "Chloe Martin",
+                    "company": "Harbor Health",
+                    "email": "chloe.martin@example.com",
+                    "stage": "Qualified",
+                    "lastContacted": "2026-11-19",
+                    "followUp": "Set up a workflow review with the operations team."
+                  },
+                  {
+                    "name": "Diego Ramos",
+                    "company": "Juniper Foods",
+                    "email": "diego.ramos@example.com",
+                    "stage": "Lead",
+                    "lastContacted": "2026-11-16",
+                    "followUp": "Share a case study before the first discovery call."
+                  },
+                  {
+                    "name": "Ella Park",
+                    "company": "Northstar Labs",
+                    "email": "ella.park@example.com",
+                    "stage": "Won",
+                    "lastContacted": "2026-11-17",
+                    "followUp": "Confirm attendees for the kickoff."
+                  },
+                  {
+                    "name": "Farah Malik",
+                    "company": "Pine & Finch",
+                    "email": "farah.malik@example.com",
+                    "stage": "Lost",
+                    "lastContacted": "2026-11-07",
+                    "followUp": "Reconnect during next year’s budget planning."
+                  },
+                  {
+                    "name": "Jordan Reed",
+                    "company": "Ridgeway Retail",
+                    "email": "jordan.reed@example.com",
+                    "stage": "Proposal",
+                    "lastContacted": "2026-11-18",
+                    "followUp": "Review procurement questions before the pricing call."
+                  },
+                  {
+                    "name": "Mei Tan",
+                    "company": "Slate Analytics",
+                    "email": "mei.tan@example.com",
+                    "stage": "Won",
+                    "lastContacted": "2026-11-14",
+                    "followUp": "Send the onboarding checklist to the project lead."
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "created",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 13470,
+          "calls": [
+            {
+              "id": "t1.s37",
+              "tool": "data_create",
+              "arguments": {
+                "collection": "deals",
+                "data": [
+                  {
+                    "name": "Beacon warehouse rollout",
+                    "contactId": {
+                      "$text": "t1.s36",
+                      "match": "\"ids\":\\[(?:\"[^\"]*\",){0}\"([^\"]*)\""
+                    },
+                    "value": 24000,
+                    "stage": "Proposal",
+                    "lastContacted": "2026-11-20",
+                    "followUp": "Send a revised quote for the two-site rollout."
+                  },
+                  {
+                    "name": "Harbor intake automation",
+                    "contactId": {
+                      "$text": "t1.s36",
+                      "match": "\"ids\":\\[(?:\"[^\"]*\",){1}\"([^\"]*)\""
+                    },
+                    "value": 16500,
+                    "stage": "Qualified",
+                    "lastContacted": "2026-11-19",
+                    "followUp": "Confirm the intake volume and integration requirements."
+                  },
+                  {
+                    "name": "Juniper reporting pilot",
+                    "contactId": {
+                      "$text": "t1.s36",
+                      "match": "\"ids\":\\[(?:\"[^\"]*\",){2}\"([^\"]*)\""
+                    },
+                    "value": 8500,
+                    "stage": "Lead",
+                    "lastContacted": "2026-11-16",
+                    "followUp": "Book a discovery call with the reporting lead."
+                  },
+                  {
+                    "name": "Northstar annual agreement",
+                    "contactId": {
+                      "$text": "t1.s36",
+                      "match": "\"ids\":\\[(?:\"[^\"]*\",){3}\"([^\"]*)\""
+                    },
+                    "value": 32000,
+                    "stage": "Won",
+                    "lastContacted": "2026-11-17",
+                    "followUp": "Schedule the implementation kickoff."
+                  },
+                  {
+                    "name": "Pine & Finch storefront integration",
+                    "contactId": {
+                      "$text": "t1.s36",
+                      "match": "\"ids\":\\[(?:\"[^\"]*\",){4}\"([^\"]*)\""
+                    },
+                    "value": 12000,
+                    "stage": "Lost",
+                    "lastContacted": "2026-11-07",
+                    "followUp": "Check in when next year’s budget opens."
+                  },
+                  {
+                    "name": "Ridgeway inventory sync",
+                    "contactId": {
+                      "$text": "t1.s36",
+                      "match": "\"ids\":\\[(?:\"[^\"]*\",){5}\"([^\"]*)\""
+                    },
+                    "value": 28750,
+                    "stage": "Proposal",
+                    "lastContacted": "2026-11-18",
+                    "followUp": "Confirm the final scope with procurement."
+                  },
+                  {
+                    "name": "Slate analytics onboarding",
+                    "contactId": {
+                      "$text": "t1.s36",
+                      "match": "\"ids\":\\[(?:\"[^\"]*\",){6}\"([^\"]*)\""
+                    },
+                    "value": 17500,
+                    "stage": "Won",
+                    "lastContacted": "2026-11-14",
+                    "followUp": "Send the signed scope to the delivery team."
+                  },
+                  {
+                    "name": "Slate reporting expansion",
+                    "contactId": {
+                      "$text": "t1.s36",
+                      "match": "\"ids\":\\[(?:\"[^\"]*\",){6}\"([^\"]*)\""
+                    },
+                    "value": 13500,
+                    "stage": "Qualified",
+                    "lastContacted": "2026-11-14",
+                    "followUp": "Confirm which teams need access in phase two."
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "created",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 6951,
+          "reasoning": "**Locating deal creation**",
+          "calls": [
+            {
+              "id": "t1.s38",
+              "tool": "app_act",
+              "arguments": {
+                "intent": "Open the deal editor to check creation with existing contacts",
+                "snapshotId": "page_o6WeGQ_f5hkcFpq8",
+                "steps": [
+                  {
+                    "kind": "click",
+                    "t": 5
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 15946,
+          "reasoning": "**Filling deal number**",
+          "calls": [
+            {
+              "id": "t1.s39",
+              "tool": "app_act",
+              "arguments": {
+                "intent": "Save a pipeline deal through the deal form",
+                "snapshotId": "page_rxXUCURAGxmDM57s",
+                "steps": [
+                  {
+                    "kind": "fill",
+                    "t": 1,
+                    "text": "Meridian client portal pilot"
+                  },
+                  {
+                    "kind": "fill",
+                    "t": 3,
+                    "text": "12000"
+                  },
+                  {
+                    "kind": "fill",
+                    "t": 11,
+                    "text": "Confirm pilot scope and schedule a technical walkthrough."
+                  },
+                  {
+                    "kind": "click",
+                    "t": 13
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 3073,
+          "calls": [
+            {
+              "id": "t1.s40",
+              "tool": "update_plan",
+              "arguments": {
+                "title": "CRM with dashboard and sample data",
+                "todos": [
+                  {
+                    "content": "Build the CRM dashboard and persistent contact and deal workflows",
+                    "status": "completed"
+                  },
+                  {
+                    "content": "Add realistic starting records",
+                    "status": "completed"
+                  },
+                  {
+                    "content": "Check dashboard, filters, and record actions in the app",
+                    "status": "in_progress"
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 6768,
+          "reasoning": "**Checking Pipeline target**",
+          "calls": [
+            {
+              "id": "t1.s41",
+              "tool": "app_act",
+              "arguments": {
+                "intent": "Drill into Lead deals from the dashboard",
+                "snapshotId": "page_DgZNVZFNF6R6ujPq",
+                "steps": [
+                  {
+                    "kind": "click",
+                    "t": 6
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 8158,
+          "reasoning": "**Restricting results to Meridian**",
+          "calls": [
+            {
+              "id": "t1.s42",
+              "tool": "app_act",
+              "arguments": {
+                "intent": "Search for the Meridian deal and open its stage choices",
+                "snapshotId": "page_NjGy7Z2RB8A3kEWt",
+                "steps": [
+                  {
+                    "kind": "fill",
+                    "t": 5,
+                    "text": "Meridian"
+                  },
+                  {
+                    "kind": "click",
+                    "t": 9
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 2719,
+          "calls": [
+            {
+              "id": "t1.s43",
+              "tool": "app_act",
+              "arguments": {
+                "intent": "Move the Meridian deal to Qualified and return to the dashboard",
+                "snapshotId": "page_XQ7zlReJIXHzyMSh",
+                "steps": [
+                  {
+                    "kind": "click",
+                    "t": 10
+                  },
+                  {
+                    "kind": "click",
+                    "t": 1
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 3144,
+          "calls": [
+            {
+              "id": "t1.s44",
+              "tool": "data_find",
+              "arguments": {
+                "collection": "deals",
+                "where": {
+                  "name": {
+                    "equals": "Meridian client portal pilot"
+                  }
+                },
+                "select": {
+                  "stage": true,
+                  "value": true,
+                  "followUp": true
+                }
+              },
+              "recorded": {
+                "status": "fetched",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 8123,
+          "reasoning": "**Checking source coverage**",
+          "calls": [
+            {
+              "id": "t1.s45",
+              "tool": "update_plan",
+              "arguments": {
+                "title": "CRM with dashboard and sample data",
+                "todos": [
+                  {
+                    "content": "Build the CRM dashboard and persistent contact and deal workflows",
+                    "status": "completed"
+                  },
+                  {
+                    "content": "Add realistic starting records",
+                    "status": "completed"
+                  },
+                  {
+                    "content": "Check dashboard, filters, and record actions in the app",
+                    "status": "completed"
+                  }
+                ]
+              },
+              "recorded": {
+                "status": "ok",
+                "codes": []
+              }
+            }
+          ]
+        },
+        {
+          "ms": 4936,
+          "text": "**Lattice CRM** is ready to use with 8 sample contacts and 9 sample deals.\n\n- **Dashboard:** See total contacts, open deal value, closed-won value, and the count and value of deals in each stage. Click a stage to open its filtered deal list.\n- **Contacts and deals:** Create, edit, search, and filter records. Change stages directly from either list: Lead, Qualified, Proposal, Won, or Lost.\n- **Follow-ups:** Record a last-contacted date and next follow-up note on both contacts and deals. Changes persist across reloads.\n\nSign-in is not enabled. Enable it and restart the app before entering sensitive customer data."
+        }
+      ]
+    }
+  ]
+}

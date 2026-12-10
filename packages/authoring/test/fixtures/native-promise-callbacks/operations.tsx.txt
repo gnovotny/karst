@@ -1,0 +1,73 @@
+import { GET } from "@solidjs/web/server-functions";
+import { create, find, update, remove } from "karst/db";
+
+export async function listProjects(): Promise<readonly { id: string; name: string | null }[]> {
+  "use server";
+  return find({ collection: "projects", select: { id: true, name: true }, sort: [{ name: "asc" }], limit: null });
+}
+
+export const listTasks = GET(async (): Promise<readonly {
+  id: string; projectId: string | null; projectName: string | null; title: string | null;
+  notes: string | null; priority: "low" | "medium" | "high" | null; dueDate: Date | null; done: boolean | null;
+}[]> => {
+  "use server";
+  return find({ collection: "tasks", select: {
+    id: true, projectId: true, project: { name: true }, title: true, notes: true,
+    priority: true, dueDate: true, done: true,
+  }, sort: [{ title: "asc" }], limit: null }).then(rows => rows.map(row => ({
+    id: row.id, projectId: row.projectId, projectName: row.project?.name ?? null,
+    title: row.title, notes: row.notes, priority: row.priority, dueDate: row.dueDate, done: row.done,
+  })));
+});
+
+export async function addProject(name: string): Promise<boolean> {
+  "use server";
+  const value = name.trim();
+  if (!value) throw new Error("Enter a project name.");
+  await create({ collection: "projects", data: { name: value } });
+  return true;
+}
+
+export async function renameProject(id: string, name: string): Promise<boolean> {
+  "use server";
+  const value = name.trim();
+  if (!value) throw new Error("Enter a project name.");
+  await update({ collection: "projects", id, data: { name: value } });
+  return true;
+}
+
+export async function addTask(projectId: string, title: string, notes: string, priority: string, dueDate: string): Promise<boolean> {
+  "use server";
+  const value = title.trim();
+  if (!value) throw new Error("Enter a task title.");
+  if (!["low", "medium", "high"].includes(priority)) throw new Error("Choose a valid priority.");
+  await create({ collection: "tasks", data: {
+    projectId, title: value, notes: notes.trim() || null, priority,
+    dueDate: dueDate ? new Date(`${dueDate}T00:00:00.000Z`) : null,
+  } });
+  return true;
+}
+
+export async function updateTask(id: string, title: string, notes: string, priority: string, dueDate: string): Promise<boolean> {
+  "use server";
+  const value = title.trim();
+  if (!value) throw new Error("Enter a task title.");
+  if (!["low", "medium", "high"].includes(priority)) throw new Error("Choose a valid priority.");
+  await update({ collection: "tasks", id, data: {
+    title: value, notes: notes.trim() || null, priority,
+    dueDate: dueDate ? new Date(`${dueDate}T00:00:00.000Z`) : null,
+  } });
+  return true;
+}
+
+export async function setTaskDone(id: string, done: boolean): Promise<boolean> {
+  "use server";
+  await update({ collection: "tasks", id, data: { done } });
+  return true;
+}
+
+export async function deleteTask(id: string): Promise<boolean> {
+  "use server";
+  await remove({ collection: "tasks", id });
+  return true;
+}

@@ -1,0 +1,31 @@
+diff --git a/dist/agent-loop.js b/dist/agent-loop.js
+index cf5c4200c557dc8aac150c0903e21f64e24ccea1..2dd3920c1153fe63291da7e69f6c27afd797ac65 100644
+--- a/dist/agent-loop.js
++++ b/dist/agent-loop.js
+@@ -530,6 +530,11 @@ async function prepareToolCall(currentContext, assistantMessage, toolCall, confi
+         };
+     }
+     catch (error) {
++        // A thrown `toolResult` answers the call as given (see `AgentTool.prepareArguments`).
++        if (typeof error === "object" && error !== null && typeof error.toolResult === "object" && error.toolResult !== null) {
++            const result = error.toolResult;
++            return { kind: "immediate", result, isError: result.isError === true };
++        }
+         return {
+             kind: "immediate",
+             result: createErrorToolResult(error instanceof Error ? error.message : String(error)),
+diff --git a/dist/types.d.ts b/dist/types.d.ts
+index 755596931fb25f42b9921af432a39e2bbd9dabb6..4d1b9996e263ce6a27b2cdc6b1e063888ffc1211 100755
+--- a/dist/types.d.ts
++++ b/dist/types.d.ts
+@@ -421,6 +421,10 @@ export interface AgentTool<TParameters extends object = object, TDetails = any>
+     /**
+      * Optional compatibility shim for raw tool-call arguments before schema validation.
+      * Must return an object that matches `TParameters`.
++     *
++     * To answer the call without running it, throw an error with a `toolResult` property: the loop
++     * records that result unchanged, as an error only if it sets `isError: true`. Any other error
++     * becomes an error result holding its message.
+      */
+     prepareArguments?: (args: unknown) => AgentToolParams<TParameters>;
+     /**

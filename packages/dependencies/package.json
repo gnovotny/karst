@@ -1,0 +1,32 @@
+{
+  "name": "@karst/dependencies",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "license": "AGPL-3.0-only",
+  "exports": {
+    "./diagnostics": "./src/diagnostics.ts",
+    "./identity": "./src/identity.ts",
+    "./lockfile": "./src/lockfile.ts",
+    "./release": "./src/release.ts",
+    "./files": "./src/files.ts",
+    "./files-node": "./src/files-node.ts",
+    "./resolver": "./src/resolver.ts",
+    "./specifier": "./src/specifier.ts",
+    "./installer": "./src/installer.ts",
+    "./installer-archive": "./src/installer-archive.ts",
+    "./vendor": "./src/vendor.ts"
+  },
+  "scripts": {
+    "build": "tsrs -p tsconfig.build.json",
+    "typecheck": "tsrs -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@karst/crypto": "workspace:*",
+    "resolve.exports": "2.0.3",
+    "semver": "7.8.5",
+    "yaml": "2.9.0"
+  }
+}

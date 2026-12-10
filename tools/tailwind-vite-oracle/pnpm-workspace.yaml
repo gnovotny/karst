@@ -1,0 +1,3 @@
+# pnpm 11 reads project settings from THIS file. Do NOT pass `--ignore-workspace`.
+autoInstallPeers: false
+allowBuilds: {}

@@ -1,0 +1,16 @@
+// stylesheet
+import "./App.css";
+import { ProjectsRecordList } from "./components/projects-record-list";
+
+// landing
+export default function App() {
+  const caption = /* inline caption */ "Projects";
+  return (
+    <main>{/* content */}
+      <h1>
+        Projects
+      </h1>
+      <ProjectsRecordList />
+    </main>
+  );
+}

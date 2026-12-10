@@ -1,0 +1,77 @@
+import { create, find, findOne, remove, update } from "karst/db";
+
+export async function loadWorkspace() {
+  "use server";
+  const [locations, rooms, equipment, members, bookings, reservations, changes] = await Promise.all([
+    find({ collection: "location", limit: null }), find({ collection: "room", limit: null }),
+    find({ collection: "equipment", limit: null }), find({ collection: "member", limit: null }),
+    find({ collection: "booking", limit: null }), find({ collection: "reservation", limit: null }),
+    find({ collection: "booking_change", limit: null }),
+  ]);
+  return { locations, rooms, equipment, members, bookings, reservations, changes };
+}
+
+export async function saveResource(kind: string, id: string | null, name: string, locationId: string, detail: string) {
+  "use server";
+  const collection = kind === "room" ? "room" : kind === "equipment" ? "equipment" : "location";
+  const data = kind === "room" ? { name: name.trim(), locationId, capacity: Number(detail) || 1 }
+    : kind === "equipment" ? { name: name.trim(), locationId, quantity: Number(detail) || 1 }
+    : { name: name.trim(), address: detail };
+  if (!name.trim()) throw new Error("Enter a resource name.");
+  if (id) await update({ collection, id, data }); else await create({ collection, data });
+  return true;
+}
+
+export async function saveMember(id: string | null, name: string, email: string) {
+  "use server";
+  if (!name.trim()) throw new Error("Enter a member name.");
+  if (id) await update({ collection: "member", id, data: { name: name.trim(), email } });
+  else await create({ collection: "member", data: { name: name.trim(), email } });
+  return true;
+}
+
+export async function saveBooking(input: { id: string | null; memberId: string; roomId: string; start: string; end: string; status: "draft" | "confirmed" | "cancelled" | "waitlisted"; equipment: { id: string; quantity: number }[]; recurrenceUntil: string; timezone: string }) {
+  "use server";
+  const start = new Date(input.start); const end = new Date(input.end);
+  if (!input.memberId || !input.roomId || !Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) throw new Error("Choose a member, room, and valid time range.");
+  const all = await find({ collection: "booking", limit: null });
+  const existingReservations = await find({ collection: "reservation", limit: null });
+  const peers = all.filter(row => row.id !== input.id && (row.status === "confirmed" || row.status === "waitlisted") && new Date(row.start ?? 0) < end && new Date(row.end ?? 0) > start);
+  const roomConflict = peers.some(row => row.roomId === input.roomId && row.status === "confirmed");
+  const pools = await find({ collection: "equipment", limit: null });
+  for (const requested of input.equipment) {
+    const pool = pools.find(row => row.id === requested.id);
+    if (!pool || requested.quantity < 0) throw new Error("Invalid equipment quantity.");
+    const occupied = peers.filter(row => row.status === "confirmed").reduce((sum, row) => sum + existingReservations.filter(item => item.bookingId === row.id && item.equipmentId === requested.id).reduce((n, item) => n + (item.quantity ?? 0), 0), 0);
+    if (input.status === "confirmed" && occupied + requested.quantity > (pool.quantity ?? 0)) throw new Error("Equipment capacity conflict. No reservations were changed.");
+  }
+  if (input.status === "confirmed" && roomConflict) throw new Error("Room conflict. No reservations were changed.");
+  let bookingId = input.id;
+  if (bookingId) await update({ collection: "booking", id: bookingId, data: { memberId: input.memberId, roomId: input.roomId, start, end, status: input.status, recurrenceUntil: input.recurrenceUntil ? new Date(`${input.recurrenceUntil}T23:59:59.999Z`) : null } });
+  else bookingId = (await create({ collection: "booking", data: { memberId: input.memberId, roomId: input.roomId, start, end, status: input.status, recurrenceUntil: input.recurrenceUntil ? new Date(`${input.recurrenceUntil}T23:59:59.999Z`) : null } })).id;
+  await removeManyReservations(bookingId);
+  if (input.status === "confirmed") for (const item of input.equipment) if (item.quantity > 0) await create({ collection: "reservation", data: { bookingId, equipmentId: item.id, quantity: item.quantity } });
+  await create({ collection: "booking_change", data: { bookingId, message: `${input.id ? "Updated" : "Created"} ${input.status} booking`, at: new Date() } });
+  return true;
+}
+
+async function removeManyReservations(bookingId: string) {
+  const rows = await find({ collection: "reservation", where: { bookingId: { equals: bookingId } }, limit: null });
+  for (const row of rows) await remove({ collection: "reservation", id: row.id });
+}
+
+export async function cancelBooking(id: string) {
+  "use server";
+  const booking = await findOne({ collection: "booking", where: { id: { equals: id } } });
+  if (!booking) throw new Error("Booking not found.");
+  if (booking.status === "cancelled") return true;
+  if (booking.status === "confirmed") {
+    await removeManyReservations(id);
+    const peers = await find({ collection: "booking", limit: null });
+    const waiting = peers.filter(row => row.status === "waitlisted" && row.roomId === booking.roomId && new Date(row.start ?? 0) < new Date(booking.end ?? 0) && new Date(row.end ?? 0) > new Date(booking.start ?? 0)).sort((a, b) => new Date(a.start ?? 0).getTime() - new Date(b.start ?? 0).getTime());
+    if (waiting[0]) await update({ collection: "booking", id: waiting[0].id, data: { status: "confirmed" } });
+  }
+  await update({ collection: "booking", id, data: { status: "cancelled" } });
+  await create({ collection: "booking_change", data: { bookingId: id, message: "Booking cancelled; reservations released", at: new Date() } });
+  return true;
+}

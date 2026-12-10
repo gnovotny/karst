@@ -1,0 +1,44 @@
+{
+  "schema": "karst-live-brief-manifest-v1",
+  "frozenAt": "2026-11-25",
+  "question": "Sweep cell luna high at main 144fc04afb531d9fc6deb30cdcb0ab32291f795a, one repetition of seven briefs per instruction set [HUMAN 2026-11-26]. Each arm read against its own purpose, never ranked [HUMAN 2026-11-25]: default as the reference; hand-written for text-edit misses (refused and drafted source edits, parse errors, ok); templates-first for hand edits where a template serves (handEdits, editedScaffold) and scaffold coverage. Read per trial: hand edits and which files, refusals by code, structural operations (app.update, instance.update, field adds), follow-ups that save, ok. The pooled hand edits and refusals across cells rank the next causes to close [HUMAN 2026-11-26]. Descriptive, no thresholds. Invalid trials are not counted.",
+  "provider": {
+    "harness": "pi",
+    "model": "openai-codex/gpt-6-luna",
+    "reasoning": "high"
+  },
+  "budget": {
+    "maxToolCalls": 120,
+    "deadlineMs": 900000
+  },
+  "arms": [
+    {
+      "id": "default",
+      "ref": "144fc04afb531d9fc6deb30cdcb0ab32291f795a"
+    },
+    {
+      "id": "hand-written",
+      "ref": "144fc04afb531d9fc6deb30cdcb0ab32291f795a",
+      "instructionSet": ["coder"],
+      "promptMarker": "Before you write a page that reads or writes records"
+    },
+    {
+      "id": "templates-first",
+      "ref": "144fc04afb531d9fc6deb30cdcb0ab32291f795a",
+      "instructionSet": ["assembler"],
+      "promptMarker": "Scaffold first, then edit source."
+    }
+  ],
+  "briefs": [
+    "customers-orders",
+    "todo",
+    "tracker",
+    "support-dashboard",
+    "class-booking",
+    "kanban",
+    "cafe-menu"
+  ],
+  "repetitions": 1,
+  "orderSeed": 1126,
+  "scoring": "A trial is ok when the build and follow-up turns finish within budget and deadline, each audit round is clean, every assertion holds, the follow-up's expected text is new in main, and the brief's seed rows are in the database. Page errors, an empty main and BLANK fail a round; console errors are counted, not scored. Unprovable results are inconclusive and score neither way. A trial whose arm check fails is invalid and is not counted. Hand edits per trial (handEdits), the scaffold metrics (structuralOps, editedScaffold, scaffolded, templateCalls, searchedFirst) and refusals by code are read per trial; descriptive, no thresholds."
+}

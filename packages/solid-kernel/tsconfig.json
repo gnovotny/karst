@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vitest/globals"],
+    // Two RECORDED exemptions from tsconfig.base.json. noImplicitAny:false is upstream
+    // solid-signals' own setting; verbatimModuleSyntax:false is upstream packages/solid's posture
+    // (solid-signals sets it true — package-wide this is the looser of the two halves). Without
+    // them 153 diagnostics need source edits. They also cover the ~40 Karst-authored lines here.
+    "noImplicitAny": false,
+    "verbatimModuleSyntax": false,
+    // The vendored halves import each other by their upstream names; resolved here, never rewritten.
+    "paths": {
+      "@solidjs/signals": ["./signals/src/index.ts"],
+      "@solidjs/signals/attribution": ["./signals/src/attribution.ts"],
+      "solid-js": ["./solid/src/index.ts"],
+      "solid-js/internal": ["./solid/src/internal.ts"]
+    }
+  },
+  "include": ["signals", "solid", "test", "types", "web/delegated-event-slot.ts", "web/web.d.ts", "vitest.config.ts"],
+  // Upstream's runtime tests are upstream's to type; Vitest runs them. Each pin ships some that are
+  // not type-clean under Karst's compiler, so the whole trees are out rather than a per-pin list.
+  "exclude": ["signals/tests", "solid/test"]
+}
