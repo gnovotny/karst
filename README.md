@@ -45,7 +45,7 @@ development pipeline:
    Refused changes leave the last accepted revision running.
 5. **Deliver:** accepted revisions update the server and connected browsers, keeping UI state where possible.
 
-<!-- TODO: Add a short recording of an app changing during an agent turn. -->
+[![Karst demo showing an app changing during an agent turn](https://github.com/user-attachments/assets/837fc71f-76a8-4464-b982-bef7cc4c4edb)](https://karstbox.port80.ch/)
 
 ## Key features
 

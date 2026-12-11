@@ -4158,7 +4158,7 @@ export const DIAGNOSTICS = {
     fault: "system",
     repairId: "report-system-fault",
     meaning:
-      "Interpreted client update refused by the host — another activation/image, an inactive instance or an update already applying refuses without replacing the running revision. `preview-basis-mismatch` refuses a preview that does not name the actual saved predecessor. `state-origin-ambiguous` refuses before provisional execution when duplicate live state origins cannot be restored exactly if activation fails. The actual saved DOM and state remain running. Params `{reason,detail}` use `ProgramClientUpdateRefusalRepairParams` below.",
+      "Interpreted client update refused by the host — another activation/image, an inactive instance or an update already applying refuses without replacing the running revision. `preview-basis-mismatch` refuses a preview that does not name the actual saved predecessor. `state-origin-ambiguous` refuses a preview or same-revision refresh whose affected state cannot be restored exactly. An accepted revision can reset unpaired state in place. The actual saved DOM and state remain running. Params `{reason,detail}` use `ProgramClientUpdateRefusalRepairParams` below.",
     repairNotes: "`{reason,detail}`",
   },
   KST_PROGRAM_CLIENT_UPDATE_NOT_IN_PLACE: {

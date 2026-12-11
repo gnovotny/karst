@@ -6170,7 +6170,7 @@ export default function App() {
         // Reconciliation's read: the release's unit is the candidate but for its spans.
         const unit = runningUnitV1(facet, PATH)!;
         expect(unit.unitId).toBe(release.prepared.units.get(PATH)!.id);
-        expect(unit.moduleId).toBe(moduleId);
+        if (moduleId !== undefined) expect(unit.moduleId).toBe(moduleId);
       } catch (error) {
         saved = refusal(error);
       }
@@ -6215,15 +6215,47 @@ export default function App() {
     },
   );
 
-  it("refuses both the candidate and the saved release when a For callback holds a signal", async () => {
-    // Every update of the component refuses: a state without a source origin cannot be restored if
-    // activation fails (KST_INTERPRETED_CLIENT_UPDATE_REFUSED state-origin-ambiguous). The page keeps the saved values.
+  it("skips the preview and installs the saved release with only unpaired signals reset", async () => {
     const { preview, saved } = await journey(
       { id: "box", kind: "attribute", name: "title", text: "crate" },
       LISTED,
     );
     expect(preview).toEqual({ refused: "KST_INTERPRETED_CLIENT_UPDATE_REFUSED" });
-    expect(saved).toEqual({ refused: "KST_INTERPRETED_CLIENT_UPDATE_REFUSED" });
+    expect(saved).toEqual({
+      edited: "crate",
+      signals: ["n0", "m0", "c3"],
+      resets: [
+        "KST_CLIENT_STATE_RESET app/main.tsx#App n,setN",
+        "KST_CLIENT_STATE_RESET app/main.tsx#App m,setM",
+      ],
+    });
+  });
+
+  it("reports state lost restoring the running page when a release aborts after apply", async () => {
+    const page = await rendered(LISTED);
+    const edit = { id: "box", kind: "attribute", name: "title", text: "crate" } as const;
+    try {
+      const release = await savedRelease(page.before, edit);
+      const graph = (await page.stage(release)).graph();
+      const handle = interpretedGraphOf(page.facet).handle;
+      const previous = handle.lastUpdate;
+      graph.apply();
+      graph.abort();
+      solid.flush();
+      expect(handle.lastUpdate).toBe(previous);
+      expect(observe(page.host, edit, [])).toEqual({
+        edited: "box",
+        signals: ["n0", "m0", "c3"],
+        resets: [],
+      });
+      await page.reveal(release, await page.stage(release));
+      const resets = observe(page.host, edit, handle.lastUpdate?.resets ?? []).resets;
+      // Both the rollback and the next successful apply reset the two unmatched signals.
+      expect(resets.filter((row) => row.endsWith(" n,setN"))).toHaveLength(2);
+      expect(resets.filter((row) => row.endsWith(" m,setM"))).toHaveLength(2);
+    } finally {
+      page.close();
+    }
   });
 
   const TITLE = { id: "title", kind: "text", text: "Quarterly results" } as const;

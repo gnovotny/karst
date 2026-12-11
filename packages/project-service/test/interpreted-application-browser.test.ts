@@ -1388,4 +1388,33 @@ describe("interpreted and mixed live edits", () => {
     expect(await counter(main)).toBe("1");
     await clean(main);
   }, 240_000);
+  it("delivers an accepted revision in the same document when counter state is ambiguous", async () => {
+    const watched = await openPage(context);
+    const { page } = watched;
+    const path = "src/page0.tsx";
+    const before = `import { createSignal } from "solid-js";
+export function Page0() {
+  const [draft, setDraft] = createSignal("");
+  const [[count, setCount]] = [createSignal(0)];
+  const [other] = createSignal(0);
+  return <section><input id="draft" value={draft()} onInput={event => setDraft(event.currentTarget.value)} />
+    <button id="ambiguous" onClick={() => setCount(count() + 1)}>{count() + other()}</button>
+    <output id="release">before</output></section>;
+}`;
+    try {
+      await saveServed("source_edit", write({ [path]: before }));
+      await page.goto(lane.runtime.browserUrl);
+      await page.locator("#draft").fill("keep this text");
+      await page.locator("#ambiguous").click();
+      await expect.poll(() => text(watched, "#ambiguous")).toBe("1");
+      const document = await page.evaluateHandle(() => window.document);
+      await saveServed("source_edit", write({ [path]: before.replace(">before<", ">after<") }));
+      await expect.poll(() => text(watched, "#release"), { timeout: 60_000 }).toBe("after");
+      expect(await page.evaluate((previous) => previous === window.document, document)).toBe(true);
+      expect(await page.locator("#draft").inputValue()).toBe("keep this text");
+      expect(await text(watched, "#ambiguous")).toBe("0");
+    } finally {
+      await page.close();
+    }
+  }, 120_000);
 });

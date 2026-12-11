@@ -2121,6 +2121,8 @@ export interface ClientInterpreterInstanceUpdate {
   readonly execution: QualifiedSharedNfExecution;
   readonly view: NfRecordView;
   readonly revisionId: string;
+  /** An unsaved preview must be able to restore the running state exactly on cancel. */
+  readonly preview?: true;
   readonly sourceOrigins?: InterpreterSourceOriginsV1;
   readonly stateCorrespondence?: InterpreterStateCorrespondenceV1;
   /**
@@ -5448,31 +5450,34 @@ export function createClientInterpreterInstance(
         (ref) => `${ref.modulePath}#${ref.localName}`,
       ),
     );
-    const checked = new Set<HotRecord>();
-    const ambiguous = (record: HotRecord): boolean => {
-      if (checked.has(record)) return false;
-      checked.add(record);
-      return (
-        record.committed.some((state) => state.value !== undefined && state.origin === null) ||
-        record.committedChildren.some(
-          (child) =>
-            (child.origin === null &&
-              (child.committed.length > 0 || child.committedChildren.length > 0)) ||
-            ambiguous(child),
-        )
-      );
-    };
-    const impacted = [...affected].flatMap((key) => [
-      ...(liveRecords.get(key) ?? []),
-      ...(moduleRecords.has(key) ? [moduleRecords.get(key)!] : []),
-    ]);
-    if (impacted.some(ambiguous))
-      return refusedUpdate(
-        clientInterpreterUpdateRefusal(
-          "state-origin-ambiguous",
-          "retained source occurrence cannot support transactional rollback",
-        ),
-      );
+    // A refresh or preview must be reversible. A release may reset unpaired state on its re-runs.
+    if (!reports || target.preview === true) {
+      const checked = new Set<HotRecord>();
+      const ambiguous = (record: HotRecord): boolean => {
+        if (checked.has(record)) return false;
+        checked.add(record);
+        return (
+          record.committed.some((state) => state.value !== undefined && state.origin === null) ||
+          record.committedChildren.some(
+            (child) =>
+              (child.origin === null &&
+                (child.committed.length > 0 || child.committedChildren.length > 0)) ||
+              ambiguous(child),
+          )
+        );
+      };
+      const impacted = [...affected].flatMap((key) => [
+        ...(liveRecords.get(key) ?? []),
+        ...(moduleRecords.has(key) ? [moduleRecords.get(key)!] : []),
+      ]);
+      if (impacted.some(ambiguous))
+        return refusedUpdate(
+          clientInterpreterUpdateRefusal(
+            "state-origin-ambiguous",
+            "retained source occurrence cannot support transactional rollback",
+          ),
+        );
+    }
     const running = identity;
     const previousOrigins = sourceOrigins;
     const previousPlacementModules = placementModules;
@@ -5736,6 +5741,7 @@ export function createClientInterpreterInstance(
         }
       }
       if (attempt.failure === undefined) {
+        const previousUpdate = lastUpdate;
         let settled = false;
         /** Set before a deferred transaction can commit; an immediate commit does not read it. */
         let result: ClientInterpreterUpdateResult | undefined;
@@ -5820,6 +5826,11 @@ export function createClientInterpreterInstance(
           pairingEpoch++;
           attempt.matched.clear();
           const revertRuns = attempt.runs.length;
+          const revertingRelease = reports && target.preview !== true;
+          if (revertingRelease) {
+            lastUpdate = previousUpdate;
+            attempt.resets.length = 0;
+          }
           // The host boundary's reset renders the view again, so that attempt re-runs at once.
           const owing = owe && rebound && attempt.reset === undefined;
           /** The owed re-runs, and what an abort settles after its own. */
@@ -5863,6 +5874,7 @@ export function createClientInterpreterInstance(
             );
             owes = owing;
             // An abort has no result: what the revert drops is reported by the next update that lands.
+            if (revertingRelease) lateResets.push(...attempt.resets);
             lateResets.push(...revertChildren(attempt.runs.slice(revertRuns)));
             revertLibraries(attempt.runs.slice(revertRuns), owing);
           } catch (error) {
@@ -5936,7 +5948,8 @@ export function createClientInterpreterInstance(
         }
       });
       retireAttemptedRuns();
-      for (const record of attempt.ran) promote(record);
+      // Reverted component runs promoted their own records in closeRun. Module bindings
+      // were restored without re-evaluation and retain their previous committed state.
       takeLate();
       const resets = [...late, ...attempt.resets];
       resets.push(...revertChildren(attempt.runs.slice(revertRuns)));

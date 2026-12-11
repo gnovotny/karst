@@ -1019,8 +1019,11 @@ Interpreted application and program client declarations share one update transac
   body, and saved code holding it calls the saved body instead of refusing. An abort or refusal belongs to the instance that minted it or whose own entry first caught it (`ABORT_OWNERS`, `shared-client-adapter.ts`); an instance that meets another's through a call into that instance's code throws an ordinary `Error` naming it (the abort as `cause`) to its caller and does not stop for it, and a boundary of the instance that meets one unrouted (native code under its tree called the other's function) handles that `Error` as an ordinary throw.
 - The host refuses an update before anything runs and keeps the running revision (KST_INTERPRETED_CLIENT_UPDATE_REFUSED):
   another activation or image, an inactive instance, an update already applying, a preview whose
-  predecessor is not the running revision, or an affected instance holding state whose call has
-  no source origin (`state-origin-ambiguous`), which a revert could not restore.
+  predecessor is not the running revision, or a preview or same-revision refresh whose affected state
+  lacks the identity needed for rollback (`state-origin-ambiguous`). An accepted revision proceeds
+  in place. A signal or store without a proved match starts fresh, as does a child instance that
+  cannot be paired. The update reports the resets. If activation fails, the running revision resumes
+  with any unpaired state initialized afresh. A release aborted after provisional application restores the prior update result and reports resets from the rollback on the next settled update. Restored module bindings retain their committed state records.
 - A failed update (KST_PROGRAM_CLIENT_UPDATE_FAILED) retains or restores the running revision and reports the failure separately from a newer
   settled or saved head. Ambient effects and writes through borrowed host objects are not rolled back.
 - A changed non-declaration module statement, external roster, module profile or execution profile,

@@ -1085,7 +1085,7 @@ async function start(
       setPartial(successor.partialProjectionId !== undefined);
       let transaction: ReturnType<ClientInterpreterInstance["beginUpdate"]>;
       try {
-        transaction = instance.beginUpdate(target);
+        transaction = instance.beginUpdate({ ...target, preview: true });
       } catch (error) {
         setPartial(false);
         throw error;

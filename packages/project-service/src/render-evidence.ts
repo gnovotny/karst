@@ -737,12 +737,9 @@ const SOURCE_SITE = new RegExp(
  * fault (`retry-after`), so the result's guide names it and says to retry. The
  * gateway appends the authored location to the message (` at path:line`, also in
  * `params.location`); the entry's text leaves it out and carries it as `location`, which a chat
- * without the project target is not shown. Any other diagnostic with a cause message or detail is
- * an `error` whose text is its code, its message and that cause (`CODE: message: cause`): the page
- * leaves out an uncaught error a diagnostic posted just before reports, so without it a halted page
- * (KST_UNCAUGHT_REACTIVE_ERROR_WITHOUT_OWNER, no authored owner) would log nothing, and a detail
- * alone may be only an id (an update refusal's activation id) that says nothing of the failure.
- * Each entry of an event the page marked `preview` (an unsaved preview step's) has `preview: true`.
+ * without the project target is not shown. Other diagnostics with a cause message or detail
+ * retain their code and fault as page evidence, including when a save counts no failure for them.
+ * Their text identifies the operation and cause. An unsaved preview step carries `preview: true`.
  */
 export function diagnosticLogEntry(event: {
   readonly fault: "user" | "system";
@@ -799,9 +796,11 @@ export function diagnosticLogEntry(event: {
   const uncoded = said.startsWith(`${code}: `) ? said.slice(code.length + 2) : said;
   // A message that already says its cause as thrown (a stop's ends with it) is not followed by it
   // again; the bound rewords and cuts the cause, so the thrown text is compared.
-  const text = uncoded.includes(raw) ? `${code}: ${uncoded}` : `${code}: ${uncoded}: ${cause}`;
+  const text = uncoded.includes(raw) ? uncoded : `${uncoded}: ${cause}`;
   return Object.freeze({
-    kind: "error",
+    kind: "page-failure",
+    code,
+    fault: event.fault,
     text: boundedReportText(text, PROJECT_PAGE_EVENT_TEXT_MAX)!,
     ...mark,
   });

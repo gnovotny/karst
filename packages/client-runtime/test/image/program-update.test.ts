@@ -1294,6 +1294,28 @@ export function Main() {
     expect(failures).toEqual([]);
   });
 
+  it("keeps the restored module signal available for matching after a failed candidate", async () => {
+    const source = `import { createSignal } from "solid-js";
+const initial = 1;
+const [total, setTotal] = createSignal(initial);
+export function Main() { return <button id="total" onClick={() => setTotal(total() + 1)}>{total()}</button>; }`;
+    const { mount: live, host } = await mount(installApp(), source, []);
+    click(host, "total");
+    const broken = source
+      .replace("createSignal(initial)", "createSignal(99)")
+      .replace("return <button", 'throw new Error("render failed"); return <button');
+    expect(await live.update(await envelope(broken, T))).toMatchObject({
+      ok: false,
+      revisionId: R,
+    });
+    expect(text(host, "total")).toBe("2");
+    const next = source.replace("initial = 1", "initial = 3");
+    expect(await live.update(await envelope(next, `mpr1_b3:${"e".repeat(32)}`))).toMatchObject({
+      ok: true,
+    });
+    expect(text(host, "total")).toBe("2");
+  });
+
   it("re-evaluates an edited memo over a kept signal and a join over a kept literal in place", async () => {
     const app = installApp();
     const failures: ClientInterpreterFailure[] = [];
@@ -1466,7 +1488,7 @@ export function Main() {
     expect(failures).toEqual([]);
   });
 
-  it("refuses an update before activation when a repeated call in one component initializes no declaration of its own", async () => {
+  it("resets only the unpaired signal when a repeated call in one component initializes no declaration of its own", async () => {
     const app = installApp();
     const failures: ClientInterpreterFailure[] = [];
     // `a`'s call is its declaration's initializer (#1035); the array element's equal call is not.
@@ -1474,25 +1496,22 @@ export function Main() {
 export function Main() { const [a, setA] = createSignal(0); const [[b]] = [createSignal(0)]; return <button id="value" onClick={() => setA(a() + 1)}>{a() + ":" + b()}</button>; }`;
     const { mount: live, host } = await mount(app, source, failures);
     click(host, "value");
-    const node = host.querySelector("button");
     const result = await live.update(
       await envelope(source.replace("<button id=", '<button title="next" id='), T),
     );
     expect(result).toMatchObject({
-      ok: false,
-      revisionId: R,
-      diagnostics: [
-        { code: "KST_INTERPRETED_CLIENT_UPDATE_REFUSED", reason: "state-origin-ambiguous" },
-      ],
+      ok: true,
+      revisionId: T,
+      resets: expect.arrayContaining([expect.objectContaining({ code: "KST_CLIENT_STATE_RESET" })]),
     });
-    expect(host.querySelector("button")).toBe(node);
+    expect(host.querySelector("button")?.title).toBe("next");
     expect(text(host, "value")).toBe("1:0");
     click(host, "value");
     expect(text(host, "value")).toBe("2:0");
     expect(failures).toEqual([]);
   });
 
-  it("refuses an update when a nested declaration shadows a repeated signal call's names", async () => {
+  it("resets ambiguous signals when a nested declaration shadows a repeated signal call's names", async () => {
     const app = installApp();
     const failures: ClientInterpreterFailure[] = [];
     const source = `import { createSignal } from "solid-js";
@@ -1508,13 +1527,11 @@ export function Main() {
       await envelope(source.replace("<button id=", '<button title="next" id='), T),
     );
     expect(result).toMatchObject({
-      ok: false,
-      revisionId: R,
-      diagnostics: [
-        { code: "KST_INTERPRETED_CLIENT_UPDATE_REFUSED", reason: "state-origin-ambiguous" },
-      ],
+      ok: true,
+      revisionId: T,
+      resets: expect.arrayContaining([expect.objectContaining({ code: "KST_CLIENT_STATE_RESET" })]),
     });
-    expect(text(host, "value")).toBe("x 2");
+    expect(text(host, "value")).toBe("x 0");
     expect(failures).toEqual([]);
   });
 

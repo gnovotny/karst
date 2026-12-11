@@ -519,9 +519,9 @@ export interface AppRequestDiagnosticV1 {
  *   `diagnosticGuide` carries no `stop` for it. A component failure Karst's preview lock caused,
  *   which a save result does not count, is logged under the lock's code
  *   (KST_PREVIEW_BLOCKS_DATA_ACCESS or KST_PREVIEW_BLOCKS_UPLOAD_GRANT) with `fault: "user"`, the
- *   code's own: retry once the preview ends.
- * - `error`, `rejection`: an uncaught error or an unhandled rejection no page failure reports, or
- *   the cause message of a coded diagnostic that is not a page failure.
+ *   code's own: retry once the preview ends. Other coded diagnostics with a cause message or detail
+ *   carry their code, fault and explanatory text even when a save counts no failure.
+ * - `error`, `rejection`: an uncaught error or an unhandled rejection no page failure reports.
  * - `console`: a `console.error` or `console.warn` call.
  * - `route`: the tab's address changed to `address` (path, query and hash).
  * - `document`: a document of the tab began reporting, on `address`: the page loaded or reloaded.

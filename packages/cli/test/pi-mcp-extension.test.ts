@@ -19,6 +19,7 @@ import { explain } from "@karst/authoring-surface";
 import { sourceTargetToolSpecsV1 } from "@karst/authoring-surface/source-target-tools";
 import { SOURCE_MUTATION_STOPPED_V1 } from "@karst/authoring-surface/source-mutation-stopped";
 import {
+  APP_OBSERVE_TOOL_SPEC,
   ASK_QUESTIONS_TOOL_SPEC,
   AWAIT_PROGRAM_TOOL_SPEC,
   encodeAwaitProgramResult,
@@ -1968,17 +1969,21 @@ describe("standard source stream and durable private identity", () => {
       };
     };
     /** The explanation the host serves of `code`: a system row without `retry` stops for review. */
-    const explanation = () => {
-      const value = explain(code);
+    const explanation = (observedCode: string) => {
+      const value = explain(observedCode);
       if ("diagnostic" in value || value.fault !== "system" || value.retry === true)
-        throw new Error(`${code} no longer stops for review`);
+        throw new Error(`${observedCode} no longer stops for review`);
       return resultOf({
         revision: 1,
         outcome: "served",
         value: { ...value, agentAction: "stop-for-review" },
       });
     };
-    const roster = orderedTools([...standardSpecs, specOf("explain_diagnostic")]);
+    const roster = orderedTools([
+      ...standardSpecs,
+      specOf("explain_diagnostic"),
+      APP_OBSERVE_TOOL_SPEC,
+    ]);
     /** A bridge answering each source_edit with the next of `replies`; it counts the writes sent. */
     const started = async (replies: PiMcpBridgeCallResult[]) => {
       const pi = fakePi();
@@ -1990,7 +1995,9 @@ describe("standard source stream and durable private identity", () => {
           client({
             listTools: async () => ({ tools: listedToolSpecsV1(roster) }),
             callTool: async (input) => {
-              if (input.name === "explain_diagnostic") return explanation();
+              if (input.name === "explain_diagnostic")
+                return explanation(String(input.arguments?.code));
+              if (input.name === "app_observe") return replies.shift()!;
               sent.writes++;
               return replies.shift()!;
             },
@@ -2002,8 +2009,8 @@ describe("standard source stream and durable private identity", () => {
       );
       const write = (id: string) =>
         pi.tools.get("source_edit")!.execute(id, { files: [] }, undefined);
-      const explainCode = () =>
-        pi.tools.get("explain_diagnostic")!.execute("explain", { code }, undefined);
+      const explainCode = (observedCode = code) =>
+        pi.tools.get("explain_diagnostic")!.execute("explain", { code: observedCode }, undefined);
       return { pi, sent, write, explainCode };
     };
     const personSays = (pi: ReturnType<typeof fakePi>) =>
@@ -2033,6 +2040,32 @@ describe("standard source stream and durable private identity", () => {
       await explainCode();
       await write("next");
       expect(sent.writes).toBe(2);
+    });
+
+    it("allows a write after observing and explaining a browser update refusal", async () => {
+      const refusal = "KST_INTERPRETED_CLIENT_UPDATE_REFUSED";
+      const value = {
+        outcome: "ok",
+        log: {
+          entries: [
+            {
+              kind: "page-failure",
+              fault: "system",
+              code: refusal,
+              preview: true,
+              text: "application update refused (state-origin-ambiguous)",
+            },
+          ],
+        },
+      };
+      const observation = { ...resultOf(value), structuredContent: value };
+      const { pi, sent, explainCode, write } = await started([observation, savedWith([])]);
+      await pi.tools
+        .get("app_observe")!
+        .execute("observe", { intent: "Check the browser update", route: "/" }, undefined);
+      await explainCode(refusal);
+      await write("next");
+      expect(sent.writes).toBe(1);
     });
 
     it("still fences an explanation of a code the run never saw, saw in its own diagnostic, or saw before the person's message", async () => {

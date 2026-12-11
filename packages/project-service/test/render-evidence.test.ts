@@ -1700,7 +1700,7 @@ describe("the event log", () => {
       ).not.toHaveProperty("location");
   });
 
-  it("takes an uncounted diagnostic with a cause message or detail as an error led by its code and message, and nothing from one with neither", () => {
+  it("logs a coded page diagnostic with its fault, message and cause, and skips one with neither cause nor detail", () => {
     // KST_UNCAUGHT_REACTIVE_ERROR_WITHOUT_OWNER (no authored owner) halts the page as a system fault; the page leaves out its
     // uncaught error, since the diagnostic reports it.
     expect(
@@ -1718,8 +1718,10 @@ describe("the event log", () => {
         },
       }),
     ).toEqual({
-      kind: "error",
-      text: "KST_UNCAUGHT_REACTIVE_ERROR_WITHOUT_OWNER: unclaimed reactive error: Cannot read properties of undefined (reading 'id')",
+      kind: "page-failure",
+      code: "KST_UNCAUGHT_REACTIVE_ERROR_WITHOUT_OWNER",
+      fault: "system",
+      text: "unclaimed reactive error: Cannot read properties of undefined (reading 'id')",
     });
     expect(
       diagnosticLogEntry({
@@ -1731,8 +1733,10 @@ describe("the event log", () => {
         },
       }),
     ).toEqual({
-      kind: "error",
-      text: "KST_HYDRATION_FAILED: hydration failed: hydration mismatch at <main>",
+      kind: "page-failure",
+      code: "KST_HYDRATION_FAILED",
+      fault: "system",
+      text: "hydration failed: hydration mismatch at <main>",
     });
     // An authored import() the module broker refused, posted even when app code caught it.
     expect(
@@ -1753,8 +1757,10 @@ describe("the event log", () => {
         },
       }),
     ).toEqual({
-      kind: "error",
-      text: 'KST_DYNAMIC_IMPORT_NOT_ADMITTED: authored dynamic import target was not admitted: import("https://esm.sh/js-chess-engine@2.4.6") in src/chess.ts',
+      kind: "page-failure",
+      code: "KST_DYNAMIC_IMPORT_NOT_ADMITTED",
+      fault: "user",
+      text: 'authored dynamic import target was not admitted: import("https://esm.sh/js-chess-engine@2.4.6") in src/chess.ts',
     });
     // A detail that is only an id says what failed through the code and message before it: an
     // application update refused because the page's instance had stopped (the gateway's message
@@ -1769,10 +1775,12 @@ describe("the event log", () => {
         },
       }),
     ).toEqual({
-      kind: "error",
-      text: "KST_INTERPRETED_CLIENT_UPDATE_REFUSED: application update refused (instance-inactive): b3:78c53c11da5af62123db8633223bc2be",
+      kind: "page-failure",
+      code: "KST_INTERPRETED_CLIENT_UPDATE_REFUSED",
+      fault: "system",
+      text: "application update refused (instance-inactive): b3:78c53c11da5af62123db8633223bc2be",
     });
-    // A counted diagnostic with a slot that is junk is not a page failure: its cause is an error.
+    // A malformed slot is omitted from the log.
     expect(
       diagnosticLogEntry({
         fault: "user",
@@ -1782,7 +1790,12 @@ describe("the event log", () => {
           message: "KST_AUTHORED_CODE_FAILED: client diagnostic",
         },
       }),
-    ).toEqual({ kind: "error", text: "KST_AUTHORED_CODE_FAILED: client diagnostic: boom" });
+    ).toEqual({
+      kind: "page-failure",
+      code: "KST_AUTHORED_CODE_FAILED",
+      fault: "user",
+      text: "client diagnostic: boom",
+    });
     // A message that already says its cause (a stop's message ends with it) is not followed by it
     // again.
     expect(
@@ -1796,8 +1809,10 @@ describe("the event log", () => {
         },
       }),
     ).toEqual({
-      kind: "error",
-      text: "KST_PROGRAM_CLIENT_RENDER_REFUSED: client render refused (system-abort): closure has no module evaluator",
+      kind: "page-failure",
+      code: "KST_PROGRAM_CLIENT_RENDER_REFUSED",
+      fault: "system",
+      text: "client render refused (system-abort): closure has no module evaluator",
     });
     // The message says the cause as thrown, before the entry's text bound reworded it (a line
     // break becomes a space): it is not repeated.
@@ -1812,8 +1827,10 @@ describe("the event log", () => {
         },
       }),
     ).toEqual({
-      kind: "error",
-      text: "KST_PROGRAM_CLIENT_RENDER_REFUSED: client render refused (system-abort): closure failed at line 2",
+      kind: "page-failure",
+      code: "KST_PROGRAM_CLIENT_RENDER_REFUSED",
+      fault: "system",
+      text: "client render refused (system-abort): closure failed at line 2",
     });
     const uncounted = report({
       code: "KST_UNCAUGHT_REACTIVE_ERROR_WITHOUT_OWNER",
@@ -1831,6 +1848,23 @@ describe("the event log", () => {
         },
       }),
     ).toBeUndefined();
+  });
+
+  it("keeps an observed state-origin refusal in page evidence when the agent asks for its explanation", () => {
+    const code = "KST_INTERPRETED_CLIENT_UPDATE_REFUSED";
+    const entry = diagnosticLogEntry({
+      fault: "system",
+      params: {
+        reason: "state-origin-ambiguous",
+        detail: "retained source occurrence cannot support transactional rollback",
+      },
+      diagnostic: { code, message: "application update refused (state-origin-ambiguous)" },
+      preview: true,
+    });
+    const result = { log: { entries: [entry] } };
+    expect(
+      diagnosticGuideCodesV1(result, (key) => (key === code ? { stop: true } : undefined)),
+    ).toEqual(new Map([[code, false]]));
   });
 
   it("takes what a document did with a release, with a reason only when it is a plain token", () => {
@@ -1887,8 +1921,10 @@ describe("the event log", () => {
         preview: true,
       }),
     ).toEqual({
-      kind: "error",
-      text: "KST_INTERPRETED_CLIENT_UPDATE_REFUSED: application update refused (instance-inactive): b3:d2b6",
+      kind: "page-failure",
+      code: "KST_INTERPRETED_CLIENT_UPDATE_REFUSED",
+      fault: "system",
+      text: "application update refused (instance-inactive): b3:d2b6",
       preview: true,
     });
     expect(

@@ -719,9 +719,9 @@ export default function App() { const data = createMemo(() => load("${label}"));
       app.close();
     }
   });
-  it("rows released after an update are reported by the saved update after a refused one", async () => {
+  it("rows released after an update are reported by the saved update after a refused preview", async () => {
     // `Other`'s second signal call repeats its first and initializes no declaration: it has no source
-    // origin of its own, so an update that changes `Other` refuses.
+    // origin of its own, so a preview that changes `Other` refuses.
     const source = (
       label: string,
       list: boolean,
@@ -744,7 +744,7 @@ export default function App() {
       expect(app.handle.lastUpdate).toMatchObject({ ok: true, resets: [] });
       app.host.querySelector<HTMLButtonElement>("#show")!.click();
       solid.flush();
-      await expect(app.update(source("before", true, "y"), "saved")).rejects.toMatchObject({
+      await expect(app.update(source("before", true, "y"), "preview")).rejects.toMatchObject({
         code: "KST_INTERPRETED_CLIENT_UPDATE_REFUSED",
         fault: "system",
         params: { reason: "state-origin-ambiguous" },

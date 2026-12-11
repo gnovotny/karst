@@ -1271,6 +1271,7 @@ function installCandidate(
     attachments?.preview(true);
     try {
       transaction = live.beginUpdate({
+        preview: true,
         execution: prepared.execution,
         view: prepared.view,
         addedEntriesDefined: true,
