@@ -217,8 +217,8 @@ export function homePlaceholderMessageV1(
     ),
     // After a move / is the moved list, so the Check asks that every page be reachable from /.
     movable.length > 0
-      ? 'Check: the status is "saved", app_observe on / shows the moved list or what you wrote there, and every other page the request needs is reachable by links starting at /.'
-      : 'Check: the status is "saved", app_observe on / shows what you put there, and / links to the other pages the request needs.',
+      ? 'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows the moved list or what you wrote there. Check that links starting at / reach every other page the request needs.'
+      : 'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows what you put there. Check that / links to the other pages the request needs.',
   ];
   return lines.join("\n");
 }

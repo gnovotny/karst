@@ -1055,7 +1055,9 @@ describe("agent MCP stdio proxy", () => {
     const second = await host.launch("second", "ffeeddccbbaa99887766554433221100");
     const refused = await second.call(1, "bash", script);
     expect(refused.isError).toBe(true);
-    expect(JSON.stringify(refused.content)).toMatch(/An earlier write is unsettled.*recover_write/);
+    expect(JSON.stringify(refused.content)).toMatch(
+      /This write was not sent.*An earlier write is unsettled.*recover_write/,
+    );
     expect(hostCalls.map(({ name }) => name)).toEqual(["bash"]);
 
     const recovered = await second.call(2, "recover_write", {});

@@ -87,7 +87,7 @@ export function homeRemovedMessageV1(params: {
     "Saved. This save removed the page at /, so / now shows no page: the app answers it with its not-found page.",
     ...homeChoiceLinesV1(place, params.pages),
     params.pages.length > 0
-      ? 'Check: the status is "saved", app_observe on / shows the moved list or what you wrote there, and every other page the request needs is reachable by links starting at /.'
-      : 'Check: the status is "saved", app_observe on / shows the page you placed there, and / links to the other pages the request needs.',
+      ? 'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows the moved list or what you wrote there. Check that links starting at / reach every other page the request needs.'
+      : 'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows the page you placed there. Check that / links to the other pages the request needs.',
   ].join("\n");
 }

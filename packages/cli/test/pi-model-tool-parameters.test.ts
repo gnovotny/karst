@@ -5,7 +5,7 @@ import { sourceTargetToolSpecsV1 } from "@karst/authoring-surface/source-target-
 import {
   piToolArguments,
   withGroupNamedNotFound,
-  withoutEagerToolInputStreaming,
+  anthropicToolInputStreaming,
 } from "../src/project/pi-mcp-extension.js";
 
 type Schema = Record<string, unknown>;
@@ -429,18 +429,58 @@ describe("the schema a model reads", () => {
     expect(withGroupNamedNotFound([user, other, kept], groupOf)).toBeUndefined();
   });
 
-  test("an Anthropic request asks the API to check each tool input", () => {
-    const tool = { name: "t", input_schema: { type: "object" }, eager_input_streaming: true };
-    const payload = { model: "m", tools: [tool, { name: "u", input_schema: {} }] };
-    expect(withoutEagerToolInputStreaming(payload)).toEqual({
-      model: "m",
-      tools: [
-        { name: "t", input_schema: { type: "object" } },
-        { name: "u", input_schema: {} },
-      ],
+  test("Anthropic preview tools keep eager input unless the operator requests buffering", () => {
+    const previews = ["apply_patch", "application_write", "source_edit"];
+    const names = [...previews, "bash", "source_read"];
+    const tools = names.map((name) => ({ name, input_schema: {}, eager_input_streaming: true }));
+    const payload = { tools };
+    expect(anthropicToolInputStreaming(payload, false)).toEqual({
+      tools: tools.map((tool) =>
+        previews.includes(tool.name) ? tool : { name: tool.name, input_schema: {} },
+      ),
     });
-    const plain = { model: "m", tools: [{ name: "u", input_schema: {} }] };
-    expect(withoutEagerToolInputStreaming(plain)).toBe(plain);
+    expect(anthropicToolInputStreaming(payload, true)).toEqual({
+      tools: names.map((name) => ({ name, input_schema: {} })),
+    });
+    const unsupported = { tools: [{ name: "source_edit", input_schema: {} }] };
+    expect(anthropicToolInputStreaming(unsupported, false)).toBe(unsupported);
+  });
+
+  test.each([false, true])(
+    "applies the streaming policy to mid-chat tools with buffering %s",
+    (bufferPreviews) => {
+      const definition = (name: string, eager: boolean) => ({
+        type: "tool_addition",
+        tool: {
+          type: "tool_definition",
+          definition: { name, input_schema: {}, ...(eager ? { eager_input_streaming: true } : {}) },
+        },
+      });
+      const makeRequest = (preview: boolean, other: boolean) => {
+        const blocks = [
+          definition("source_edit", preview),
+          definition("set_program_profile", other),
+        ];
+        return {
+          messages: [
+            { role: "user", content: "continue" },
+            { role: "system", content: [{ type: "text", text: "updated tools" }, ...blocks] },
+          ],
+        };
+      };
+      expect(anthropicToolInputStreaming(makeRequest(true, true), bufferPreviews)).toEqual(
+        makeRequest(!bufferPreviews, false),
+      );
+    },
+  );
+
+  test("drops the request-wide streaming beta and retains unrelated Anthropic betas", () => {
+    const beta = "fine-grained-tool-streaming-2025-05-14";
+    for (const buffer of [true, false]) {
+      expect(anthropicToolInputStreaming({ betas: ["oauth-2025-04-20", beta] }, buffer)).toEqual({
+        betas: ["oauth-2025-04-20"],
+      });
+    }
   });
 
   test("an optional null inside an operation is dropped; a nullable one is kept", () => {

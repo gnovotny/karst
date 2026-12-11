@@ -58,6 +58,10 @@ A write result's status says what happened:
 
 Repair from observed source plus confirmed exact edits.
 
+When a task needs multiple edits, send one write call at a time, including application_write and
+source-editing tools. Wait for its result. If it saved or was unchanged, continue with the next
+edit. Otherwise, follow the result’s guidance before continuing.
+
 A competing save invalidates an older draft; it stays until you merge or discard it, and a retry
 first rereads current source. A missing or uncertain result may have committed: call recover_write
 before any retry; when it reports unknown-invocation, read the draft to learn whether the edit
@@ -108,8 +112,8 @@ which a page fill replaces. In a new project / renders the starter placeholder.
 shows a page you created or links to the pages.
 
 <!-- when: role=project, tool:app_observe -->
-Done when app_observe with route "/" returns that content: for a home page that lists recipes, a
-recipe's title.
+Call app_observe with {"intent":"Check the home page","route":"/"}. The result should show the
+requested content. For a home page that lists recipes, look for a recipe's title.
 
 <!-- when: role=project, !tool:app_observe -->
 Done when the page that / renders (its file page, or its route in createRouter) shows that content:

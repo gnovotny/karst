@@ -1,6 +1,10 @@
 import { listedToolSpecsV1 } from "@karst/authoring-surface/diagnostic-guide";
 import { lstat, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { createAssistantMessageEventStream } from "@earendil-works/pi-ai";
+import {
+  createAssistantMessageEventStream,
+  parseToolCallArguments,
+  type ToolCall,
+} from "@earendil-works/pi-ai";
 import {
   AWAIT_PROGRAM_TOOL_SPEC,
   encodeAwaitProgramResult,
@@ -88,6 +92,7 @@ async function harness(
     profile?: PiPresentationProfile;
     tools?: readonly PiMcpBridgeToolSpec[];
     call?: PiMcpBridgeClient["callTool"];
+    notifySourcePreview?: PiMcpBridgeClient["notifySourcePreview"];
     restoredTools?: readonly string[];
     restore?: "resume" | "fork";
     connect?: () => Promise<PiMcpBridgeClient>;
@@ -121,6 +126,9 @@ async function harness(
       options.connect ??
       (async () => ({
         listTools: async () => ({ tools: listedToolSpecsV1(selected) }),
+        ...(options.notifySourcePreview
+          ? { notifySourcePreview: options.notifySourcePreview }
+          : {}),
         async callTool(input, signalOptions) {
           calls.push(input);
           return (
@@ -558,6 +566,11 @@ describe("selected Pi read composition", () => {
   async function scriptedReplies(
     h: Awaited<ReturnType<typeof harness>>,
     onRequest: (count: number) => void = () => {},
+    batches: readonly (readonly (
+      | string
+      | { name: string; args: ToolCall["arguments"] }
+      | { name: string; deltas: string[] }
+    )[])[] = [],
   ) {
     h.modelRuntime.registerProvider("end-scripted", {
       api: "openai-responses",
@@ -582,13 +595,25 @@ describe("selected Pi read composition", () => {
       requests.push(structuredClone(context.messages));
       onRequest(requests.length);
       const stream = createAssistantMessageEventStream();
+      const batch = batches[requests.length - 1];
+      const reason: "stop" | "toolUse" = batch === undefined ? "stop" : "toolUse";
       const message = {
         role: "assistant" as const,
-        content: [{ type: "text" as const, text: `Done ${String(requests.length)}` }],
+        content:
+          batch === undefined
+            ? [{ type: "text" as const, text: `Done ${String(requests.length)}` }]
+            : batch.map((call, index) => ({
+                type: "toolCall" as const,
+                name: typeof call === "string" ? call : call.name,
+                ...(typeof call !== "string" && "deltas" in call
+                  ? parseToolCallArguments(call.deltas.join(""))
+                  : { arguments: typeof call === "string" ? {} : call.args }),
+                id: `call-${requests.length}-${index}`,
+              })),
         api: model.api,
         provider: model.provider,
         model: model.id,
-        stopReason: "stop" as const,
+        stopReason: reason,
         timestamp: Date.now(),
         usage: {
           input: 0,
@@ -599,12 +624,197 @@ describe("selected Pi read composition", () => {
           cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
         },
       };
-      stream.push({ type: "done", reason: "stop", message });
+      if (batch !== undefined) {
+        stream.push({ type: "start", partial: message });
+        for (const [contentIndex, toolCall] of message.content.entries()) {
+          if (toolCall.type !== "toolCall") continue;
+          stream.push({ type: "toolcall_start", contentIndex, partial: message });
+          const call = batch[contentIndex]!;
+          if (typeof call !== "string" && "deltas" in call) {
+            for (const delta of call.deltas)
+              stream.push({ type: "toolcall_delta", contentIndex, delta, partial: message });
+          }
+          stream.push({ type: "toolcall_end", contentIndex, toolCall, partial: message });
+        }
+      }
+      stream.push({ type: "done", reason, message });
       stream.end(message);
       return stream;
     };
     return requests;
   }
+
+  it.each(["saved", "unchanged", "drafted", "refused", "confirmation-required", "uncertain"])(
+    "orders writes and observation in a Pi reply after %s",
+    async (status) => {
+      let pageSaved = false;
+      const batch = ["application_write", "source_edit", "app_observe"];
+      const h = await harness({
+        profile: "direct",
+        tools: ["app_observe", "application_write", "recover_write", "source_edit"].map((name) =>
+          spec(name),
+        ),
+        call: async ({ name }) => {
+          if (name === "application_write") return domain({ status });
+          if (name === "source_edit") {
+            await Promise.resolve();
+            pageSaved = true;
+            return domain({ status: "saved" });
+          }
+          return domain({ outcome: "ok", pageSaved });
+        },
+      });
+      // A fresh reply can inspect the app even after an earlier batch stopped.
+      await scriptedReplies(h, undefined, [batch, ["app_observe"]]);
+      await h.session.prompt("Edit the application and check the page");
+      const success = status === "saved" || status === "unchanged";
+      expect(h.calls.map((call) => call.name)).toEqual(
+        success ? [...batch, "app_observe"] : ["application_write", "app_observe"],
+      );
+      const results = h.session.messages.filter((message) => message.role === "toolResult");
+      expect(results.map((result) => result.isError)).toEqual([false, !success, !success, false]);
+      if (success)
+        expect(results[2]?.content).toEqual(modelText({ outcome: "ok", pageSaved: true }));
+      else expect(JSON.stringify(results[2]?.content)).toContain("This call was not sent");
+    },
+  );
+
+  it("keeps an executed app action's result when its reply also loads and calls an inactive writer", async () => {
+    const h = await harness({
+      profile: "direct",
+      tools: ["app_act", "recover_write", "set_program_profile", "source_edit"].map((name) =>
+        spec(name, toolGroupOfV1(name)),
+      ),
+      call: async ({ name }) =>
+        name === "app_act" ? domain({ outcome: "ok" }) : domain({ status: "refused" }),
+    });
+    expect(h.session.getActiveToolNames()).not.toContain("set_program_profile");
+    await scriptedReplies(h, undefined, [
+      [
+        { name: "load_tools", args: { groups: ["programs-admin"] } },
+        "set_program_profile",
+        "app_act",
+      ],
+      ["set_program_profile", "app_act"],
+    ]);
+    await h.session.prompt("Load the profile tool and use the app");
+    expect(h.calls.map((call) => call.name)).toEqual(["app_act", "set_program_profile"]);
+    const results = h.session.messages.filter((message) => message.role === "toolResult");
+    expect(results[1]?.isError).toBe(true);
+    expect(results[2]).toMatchObject({ isError: false, content: modelText({ outcome: "ok" }) });
+    expect(results[4]).toMatchObject({
+      isError: true,
+      content: [{ type: "text", text: expect.stringContaining("This call was not sent") }],
+    });
+  });
+
+  it("settles a streamed preview and reports malformed final JSON without dispatching the edit", async () => {
+    const source = sourceTargetToolSpecsV1({ protocols: ["source-edit"] }).find(
+      (tool) => tool.name === "source_edit",
+    )!;
+    const events: unknown[] = [];
+    const h = await harness({
+      profile: "direct",
+      tools: [spec("recover_write"), source],
+      notifySourcePreview: async ({ event }) => {
+        events.push(event);
+      },
+    });
+    const deltas = [
+      '{"files":[{"kind":"write","path":"src/a.ts",',
+      '"source":"export const a = 1;"}]}}',
+    ];
+    const requests = await scriptedReplies(h, undefined, [[{ name: "source_edit", deltas }]]);
+    await h.session.prompt("Edit the file");
+    expect(h.calls).toHaveLength(0);
+    expect(events).toEqual([
+      { phase: "start", toolName: "source_edit" },
+      ...deltas.map((delta) => ({ phase: "delta", delta })),
+      { phase: "arguments-end" },
+      { phase: "settled" },
+    ]);
+    const result = h.session.messages.find((message) => message.role === "toolResult");
+    expect(result).toMatchObject({
+      isError: true,
+      content: [
+        { type: "text", text: expect.stringContaining('Invalid arguments for tool "source_edit"') },
+      ],
+    });
+    expect(requests[1]).toContainEqual(
+      expect.objectContaining({ role: "toolResult", content: result?.content }),
+    );
+  });
+
+  it("continues after Pi coerces a source edit's dryRun argument", async () => {
+    const source = sourceTargetToolSpecsV1({ protocols: ["source-edit"] }).find(
+      (tool) => tool.name === "source_edit",
+    )!;
+    const h = await harness({
+      profile: "direct",
+      tools: [spec("app_observe"), spec("recover_write"), source],
+    });
+    await scriptedReplies(h, undefined, [
+      [
+        {
+          name: "source_edit",
+          args: { dryRun: "true", files: [{ kind: "write", path: "src/a.ts", source: "" }] },
+        },
+        "app_observe",
+      ],
+    ]);
+    await h.session.prompt("Assess the edit and inspect the app");
+    expect(h.calls.map((call) => call.name)).toEqual(["source_edit", "app_observe"]);
+    expect(h.calls[0]?.arguments.dryRun).toBe(true);
+  });
+
+  it("settles an invalid trailing edit's preview and recovers the second write", async () => {
+    const previews: string[] = [];
+    const source = sourceTargetToolSpecsV1({ protocols: ["source-edit"] }).find(
+      (tool) => tool.name === "source_edit",
+    )!;
+    const h = await harness({
+      profile: "direct",
+      tools: [spec("application_write"), spec("recover_write"), source],
+      notifySourcePreview: async ({ event, _meta }) => {
+        if (_meta["io.karst/tool-call-id"] === "call-1-2") previews.push(String(event.phase));
+      },
+      call: async ({ name }) => {
+        if (name === "application_write") return domain({ status: "saved" });
+        if (name === "source_edit") return domain({ status: "uncertain" });
+        expect(previews).toEqual(["start", "arguments-end", "settled"]);
+        return domain({ outcome: "recovered", result: { status: "saved" } });
+      },
+    });
+    const trailingResults: unknown[] = [];
+    h.session.subscribe((event) => {
+      if (event.type === "tool_execution_end" && event.toolCallId === "call-1-2")
+        trailingResults.push(event.result.content);
+    });
+    await scriptedReplies(h, undefined, [
+      [
+        "application_write",
+        { name: "source_edit", args: { files: [{ kind: "write", path: "src/a.ts", source: "" }] } },
+        { name: "source_edit", args: { files: "invalid" } },
+      ],
+      ["recover_write"],
+    ]);
+    await h.session.prompt("Edit the application");
+    expect(h.calls.map((call) => call.name)).toEqual([
+      "application_write",
+      "source_edit",
+      "recover_write",
+    ]);
+    expect(h.calls[2]?._meta["io.karst/invocation"]).toEqual(
+      h.calls[1]?._meta["io.karst/invocation"],
+    );
+    const results = h.session.messages.filter((message) => message.role === "toolResult");
+    expect(results[2]).toMatchObject({
+      isError: true,
+      content: [{ type: "text", text: expect.stringContaining("This call was not sent") }],
+    });
+    expect(trailingResults).toEqual([results[2]?.content]);
+    expect(results[3]?.isError).toBe(false);
+  });
 
   const shapeOf = (h: Awaited<ReturnType<typeof harness>>) =>
     h.session.messages.map((message) =>

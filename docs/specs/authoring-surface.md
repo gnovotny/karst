@@ -201,7 +201,7 @@ naming the cause and the next step: `recover_write` after a write the bridge hol
 after a `recover_write`, one resend after a read (`PI_RESENDABLE_READ_TOOLS`: the script reads, the data reads,
 `data_schema`, `read_server_failures`, `read_page_context` and `view_revision`), and otherwise a read of what the call changes
 before any resend, since it may have applied (`callThrewDetail`, `pi-mcp-extension.ts`); a call its run stopped says
-so, with the same next step by tool (`stoppedCallDetail`); an unsettled write record refuses writes, naming `recover_write`.
+so, with the same next step by tool (`stoppedCallDetail`); an unsettled write record refuses a new write before sending it. The refusal says to wait if the earlier write is still running, use `recover_write` if its result is missing or uncertain, and read that result before deciding whether the new write still applies.
 
 The bridge also declares `update_plan` (`plan-tool.ts`) to the project role (Helm and application chats, terminal Pi),
 never to a program chat (`planToolGrantedV1`), and the prompt adds one rule for it. A terminal Claude client has no
@@ -467,7 +467,13 @@ discardedPaths?}]}` (`source-target-results.schemas.ts`):
   off. `full` is a recorded exposure, HRD-409: fetched content can carry instructions to the agent,
   `curl -X POST` can send project source out, and the host's unauthenticated loopback routes are reachable.
 - **Pi bridge** (`pi-mcp-extension.ts`). `bash` registers with `executionMode: "sequential"`, so Pi never runs two
-  scripts of one turn at once. A roster is a source-target surface (`sourceTargetSurface`) when `recover_write` sits
+  scripts of one turn at once. On a source-target surface `apply_patch`, `source_edit`, `bash`, `accept_draft`,
+  `discard_draft`, `set_program_profile` and `application_write` request sequential execution:
+  Pi runs calls in the same assistant reply in order, including a following observation, when the reply calls an active source-target writer.
+  Loading a writer changes the active roster for the next reply. After a saved, unchanged or
+  discarded write, or bash that ran without an edit, dispatch continues. A write needing attention (including a
+  missing result) leaves later calls in that reply unsent, including calls Pi would refuse during argument validation. The agent chooses its next call in a new reply.
+  A roster is a source-target surface (`sourceTargetSurface`) when `recover_write` sits
   beside `apply_patch`, `source_edit` or `bash`; such a roster, a bash-only one included, gets the attachment metadata,
   the keyless refusal and the target-mutation recovery fence, while preview renderers and argument streaming stay with
   the preview tools (`SOURCE_PREVIEW_TOOL_NAMES_V1`); a call the fence refuses unsent settles its preview at once. The
@@ -505,7 +511,10 @@ discardedPaths?}]}` (`source-target-results.schemas.ts`):
   agent to wait for its result (`recover_write` included). A result that settles nothing passes unchanged; a later
   launch resuming the session recovers a record.
 
-**Executing previews.** The Pi bridge forwards each argument delta of the tools in `SOURCE_PREVIEW_TOOL_NAMES_V1`
+**Executing previews.** For Anthropic Messages, Pi keeps provider-supported eager input streaming on the three
+preview tools, including definitions added mid-chat, so code reaches Helm and the app during generation. Other tools use buffered input. Routes with only the request-wide streaming beta buffer all tool inputs. Setting
+`KARST_PI_BUFFER_ANTHROPIC_TOOL_INPUT=1` in the native launch environment also buffers the preview tools.
+The Pi bridge forwards each argument delta of the tools in `SOURCE_PREVIEW_TOOL_NAMES_V1`
 (`source-preview-tools.ts`: `apply_patch`, `source_edit`, `application_write`) with the call's `io.karst/tool-call-id`,
 and the agent server admits only their `start`. The `source-preview` notification (`start`, `delta` of at most 2 MiB,
 `arguments-end`, `settled`, `cancel`) drives `source-target-previews.ts`: a target or basis absent when the first file

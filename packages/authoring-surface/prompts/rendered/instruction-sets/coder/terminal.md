@@ -12,7 +12,7 @@ A terminal attachment: the standard policy without a question host.
 - Policy: `standard`, role `project`
 - Protocols: `bash`, `patch`, `source-edit`
 - Project facts: starter `empty`
-- Prompt: 29217 bytes, `sha256:8ae078e49a7dc0b716970f14b8cb58c2dc19559d292bbd97b49b9f2812a797f1` (the name of its `.karst/logs/agent-prompts/` file)
+- Prompt: 29478 bytes, `sha256:2a0554a81c46752090a5723f65bb64ce1fa433b868029b437afa389f460a2c70` (the name of its `.karst/logs/agent-prompts/` file)
 - Tools (40, descriptions and input schemas in [tools.md](../../tools.md); a deferred tool shows its group): [`accept_draft`](../../tools.md#accept_draft), [`application_read`](../../tools.md#application_read), [`application_write`](../../tools.md#application_write), [`apply_patch`](../../tools.md#apply_patch), [`assembly_list`](../../tools.md#assembly_list) (`template-instances`), [`assembly_read`](../../tools.md#assembly_read) (`template-instances`), [`bash`](../../tools.md#bash), [`cleanup_database`](../../tools.md#cleanup_database) (`cleanup-database`), [`data_aggregate`](../../tools.md#data_aggregate) (`data`), [`data_count`](../../tools.md#data_count) (`data`), [`data_create`](../../tools.md#data_create) (`data`), [`data_distinct`](../../tools.md#data_distinct) (`data`), [`data_find`](../../tools.md#data_find) (`data`), [`data_remove`](../../tools.md#data_remove) (`data`), [`data_schema`](../../tools.md#data_schema) (`data`), [`data_update`](../../tools.md#data_update) (`data`), [`dependency_add`](../../tools.md#dependency_add) (`dependencies`), [`dependency_remove`](../../tools.md#dependency_remove) (`dependencies`), [`dependency_update`](../../tools.md#dependency_update) (`dependencies`), [`discard_draft`](../../tools.md#discard_draft), [`explain_diagnostic`](../../tools.md#explain_diagnostic), [`get_guidance`](../../tools.md#get_guidance), [`read_history`](../../tools.md#read_history) (`history`), [`read_programs`](../../tools.md#read_programs), [`recover_write`](../../tools.md#recover_write), [`reprint`](../../tools.md#reprint) (`reprint`), [`restore_program`](../../tools.md#restore_program) (`programs-admin`), [`restore_revision`](../../tools.md#restore_revision) (`history`), [`save_program`](../../tools.md#save_program), [`set_program_profile`](../../tools.md#set_program_profile) (`programs-admin`), [`source_edit`](../../tools.md#source_edit), [`source_list`](../../tools.md#source_list), [`source_read`](../../tools.md#source_read), [`source_search`](../../tools.md#source_search), [`template_instance_list`](../../tools.md#template_instance_list) (`template-instances`), [`template_instance_read`](../../tools.md#template_instance_read) (`template-instances`), [`template_read`](../../tools.md#template_read), [`template_search`](../../tools.md#template_search), [`update_history`](../../tools.md#update_history) (`history`), [`view_revision`](../../tools.md#view_revision) (`history`)
 - Declared: 19 tools with [`load_tools`](../../tools.md#load_tools) and [`update_plan`](../../tools.md#update_plan), 42204 bytes; deferred until `load_tools` loads their group: 23 tools in 7 groups, 19938 bytes (measured as [tools.md](../../tools.md) says)
 
@@ -40,7 +40,7 @@ A terminal attachment: the standard policy without a question host.
 | `project:facts` | 1690 |
 | `project:styling` | 2632 |
 | `outcomes:targets` | 653 |
-| `outcomes:statuses` | 2170 |
+| `outcomes:statuses` | 2431 |
 | `outcomes:structure` | 2130 |
 | `outcomes:diagnostics` | 475 |
 | `protocols:bash` | 1340 |
@@ -287,6 +287,8 @@ A drafted result keeps your edit in the draft, and its diagnostics name each lin
 - Send another source edit that fixes what each diagnostic names, with any line the fix needs, such as an import or a parameter type; the rest of the draft stays as it is. It saves the whole draft once every diagnostic is fixed, and a drafted result names what remains.
 - accept_draft retries admission of the draft unchanged and saves it when it passes: call it when a drafted result names nothing left to fix. When it is refused, fix what it names with another source edit.
 - Keep the draft: discard_draft throws away every file in it, and writing them again from scratch repeats the same mistakes. Discard only work the user no longer wants, or an invalidated draft.
+
+When a task needs multiple edits, send one write call at a time, including application_write and source-editing tools. Wait for its result. If it saved or was unchanged, continue with the next edit. Otherwise, follow the result’s guidance before continuing.
 
 A competing save invalidates an older draft; it is retained for explicit merge or discard, never silently rebased, and a retry first rereads current source. A missing or uncertain result may have committed: call recover_write before any retry; when it reports unknown-invocation, read the draft to learn whether the edit landed.
 

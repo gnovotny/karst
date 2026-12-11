@@ -246,7 +246,7 @@ async function settleProxyRecoveryCall(
     // An unreadable result settles nothing; the record stays for recover_write.
     return;
   }
-  if (settlement !== "settled") return;
+  if (settlement !== "settled" && settlement !== "continue") return;
   // Two recoveries of one record may settle; the later must not clear a newer mutation's record.
   if ((await loadSourceTargetRecoveryV1(call.path))?.invocationId === record.invocationId)
     await clearSourceTargetRecoveryV1(call.path);

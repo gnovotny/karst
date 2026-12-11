@@ -200,6 +200,10 @@ its diagnostic names what to correct in the edit. Repair in place until a result
 - Keep the draft: discard_draft throws away every file in it, and writing them again from scratch
   repeats the same mistakes. Discard only work the user no longer wants, or an invalidated draft.
 
+When a task needs multiple edits, send one write call at a time, including application_write and
+source-editing tools. Wait for its result. If it saved or was unchanged, continue with the next
+edit. Otherwise, follow the result’s guidance before continuing.
+
 A competing save invalidates an older draft; it is retained for explicit merge or discard, never
 silently rebased, and a retry first rereads current source. A missing or uncertain result may have
 committed: call recover_write before any retry; when it reports unknown-invocation, read the

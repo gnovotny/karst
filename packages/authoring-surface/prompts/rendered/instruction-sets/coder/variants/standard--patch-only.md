@@ -13,7 +13,7 @@ The standard policy, with the question tools, in Helm's own chat (no row owner),
 - Policy: `standard`, role `project`
 - Protocols: `patch`
 - Project facts: starter `empty`
-- Prompt: 28748 bytes, `sha256:ad65c919a49efca5c541f4708178688fb64b42ae638c3e8539534b7d25a5f978` (the name of its `.karst/logs/agent-prompts/` file)
+- Prompt: 29073 bytes, `sha256:9d7e9093d1083bc960be18575159638d37da69b6556552817eb5c038840d0f88` (the name of its `.karst/logs/agent-prompts/` file)
 - Tools (45, descriptions and input schemas in [tools.md](../../../tools.md); a deferred tool shows its group): [`accept_draft`](../../../tools.md#accept_draft), [`app_act`](../../../tools.md#app_act), [`app_observe`](../../../tools.md#app_observe), [`application_read`](../../../tools.md#application_read), [`application_write`](../../../tools.md#application_write), [`apply_patch`](../../../tools.md#apply_patch), [`ask_questions`](../../../tools.md#ask_questions), [`assembly_list`](../../../tools.md#assembly_list) (`template-instances`), [`assembly_read`](../../../tools.md#assembly_read) (`template-instances`), [`attachment_save`](../../../tools.md#attachment_save), [`await_program`](../../../tools.md#await_program), [`cleanup_database`](../../../tools.md#cleanup_database) (`cleanup-database`), [`data_aggregate`](../../../tools.md#data_aggregate) (`data`), [`data_count`](../../../tools.md#data_count) (`data`), [`data_create`](../../../tools.md#data_create) (`data`), [`data_distinct`](../../../tools.md#data_distinct) (`data`), [`data_find`](../../../tools.md#data_find) (`data`), [`data_remove`](../../../tools.md#data_remove) (`data`), [`data_schema`](../../../tools.md#data_schema) (`data`), [`data_update`](../../../tools.md#data_update) (`data`), [`dependency_add`](../../../tools.md#dependency_add) (`dependencies`), [`dependency_remove`](../../../tools.md#dependency_remove) (`dependencies`), [`dependency_update`](../../../tools.md#dependency_update) (`dependencies`), [`discard_draft`](../../../tools.md#discard_draft), [`explain_diagnostic`](../../../tools.md#explain_diagnostic), [`get_guidance`](../../../tools.md#get_guidance), [`read_history`](../../../tools.md#read_history) (`history`), [`read_page_context`](../../../tools.md#read_page_context), [`read_programs`](../../../tools.md#read_programs), [`read_server_failures`](../../../tools.md#read_server_failures) (`server-failures`), [`recover_write`](../../../tools.md#recover_write), [`reprint`](../../../tools.md#reprint) (`reprint`), [`restore_program`](../../../tools.md#restore_program) (`programs-admin`), [`restore_revision`](../../../tools.md#restore_revision) (`history`), [`save_program`](../../../tools.md#save_program), [`set_program_profile`](../../../tools.md#set_program_profile) (`programs-admin`), [`source_list`](../../../tools.md#source_list), [`source_read`](../../../tools.md#source_read), [`source_search`](../../../tools.md#source_search), [`template_instance_list`](../../../tools.md#template_instance_list) (`template-instances`), [`template_instance_read`](../../../tools.md#template_instance_read) (`template-instances`), [`template_read`](../../../tools.md#template_read), [`template_search`](../../../tools.md#template_search), [`update_history`](../../../tools.md#update_history) (`history`), [`view_revision`](../../../tools.md#view_revision) (`history`)
 - Declared: 23 tools with [`load_tools`](../../../tools.md#load_tools) and [`update_plan`](../../../tools.md#update_plan), 48929 bytes; deferred until `load_tools` loads their group: 24 tools in 8 groups, 20582 bytes (measured as [tools.md](../../../tools.md) says)
 
@@ -44,8 +44,8 @@ The standard policy, with the question tools, in Helm's own chat (no row owner),
 | `project:facts` | 1690 |
 | `project:styling` | 2632 |
 | `outcomes:targets` | 335 |
-| `outcomes:statuses` | 2170 |
-| `outcomes:structure` | 2084 |
+| `outcomes:statuses` | 2431 |
+| `outcomes:structure` | 2148 |
 | `outcomes:diagnostics` | 475 |
 | `protocols:patch` | 1125 |
 | `project:inline-source` | 1700 |
@@ -303,6 +303,8 @@ A drafted result keeps your edit in the draft, and its diagnostics name each lin
 - accept_draft retries admission of the draft unchanged and saves it when it passes: call it when a drafted result names nothing left to fix. When it is refused, fix what it names with another source edit.
 - Keep the draft: discard_draft throws away every file in it, and writing them again from scratch repeats the same mistakes. Discard only work the user no longer wants, or an invalidated draft.
 
+When a task needs multiple edits, send one write call at a time, including application_write and source-editing tools. Wait for its result. If it saved or was unchanged, continue with the next edit. Otherwise, follow the result’s guidance before continuing.
+
 A competing save invalidates an older draft; it is retained for explicit merge or discard, never silently rebased, and a retry first rereads current source. A missing or uncertain result may have committed: call recover_write before any retry; when it reports unknown-invocation, read the draft to learn whether the edit landed.
 
 status confirmation-required saves nothing. Show the exact confirmation reasons to the human. Only after the human explicitly approves, send the returned assessmentId and reasons, copied exactly, as confirmation. When reasons is empty and the result lists misfits, do not call accept_draft: ask the person to choose each row's value on the change card in Studio. Read get_guidance topic revisions section "Confirmations" before acting on the result.
@@ -321,7 +323,7 @@ A hunk copied from a write result's patch text into a Patch applies.
 
 Pages: a page fill, a recipe or a hand-written route adds its pages at their own paths; a routePath a route already serves refuses, / included, unless its page file is still the starter's placeholder, which a page fill replaces. In a new project / renders the starter placeholder. / shows what the request says the home page shows; when the request names no home page content, / shows a page you created or links to the pages.
 
-Done when app_observe with route "/" returns that content: for a home page that lists recipes, a recipe's title.
+Call app_observe with {"intent":"Check the home page","route":"/"}. The result should show the requested content. For a home page that lists recipes, look for a recipe's title.
 
 The host links each static page a fill, an application_write create or a recipe adds from the app's navigation, adding an AppShell when there is none. A one-entry write without link, or a batch entry's unlinked paths, names pages the host could not link. Link them yourself, as you link a hand-written route.
 

@@ -279,7 +279,7 @@ function homeDraftLead({ file, paths }: HomeDraft): string[] {
     `${HEADER} Your last turn ended with the working draft not saved, so / still shows the starter's empty page. The draft holds your edits to ${listed}.`,
     `Keep this draft: its ${file} is already your home page. discard_draft would delete every file above.`,
     "Fix what the diagnostics of your last drafted result name, with source_edit replacements: each edit checks the whole draft again, and the first that passes saves it. With nothing left to fix, call accept_draft.",
-    'Check: the status is "saved", and app_observe on / shows your home page.',
+    'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows your home page.',
   ];
 }
 

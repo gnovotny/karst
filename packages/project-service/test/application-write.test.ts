@@ -17734,7 +17734,7 @@ describe("page fills under file pages write route files", () => {
           'Only if no page fits that, do this instead: send source_edit {"files":[{"kind":"write","path":"src/routes/index.tsx","source":"export default function Home() {\\n  return <main>…</main>;\\n}\\n"}]}, with what the request\'s home page shows in place of … and a link to each other page it needs, such as <a href="/customers">…</a>; every page then keeps its URL.',
           "For /customers:",
           "For /ceramic-orders:",
-          'Check: the status is "saved", app_observe on / shows the moved list or what you wrote there, and every other page the request needs is reachable by links starting at /.',
+          'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows the moved list or what you wrote there. Check that links starting at / reach every other page the request needs.',
         ]);
         expect(notice.repair).toEqual({
           id: "place-home-page",
@@ -18530,7 +18530,7 @@ describe("page fills under file pages write route files", () => {
           "If /customers shows what the request's home page (/) shows and the request does not give the URL /customers, send the update below exactly as printed, as one application_write. It moves /customers to /, so /customers stops serving; the collection's records and the assembly's other pages stay.",
           'Only if not, do this instead: send source_edit {"files":[{"kind":"write","path":"src/routes/index.tsx","source":"export default function Home() {\\n  return <main>…</main>;\\n}\\n"}]}, with what the request\'s home page shows in place of … and a link to each other page it needs, such as <a href="/customers">…</a>; /customers then keeps its URL.',
           "For /customers:",
-          'Check: the status is "saved", app_observe on / shows the moved list or what you wrote there, and every other page the request needs is reachable by links starting at /.',
+          'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows the moved list or what you wrote there. Check that links starting at / reach every other page the request needs.',
         ]);
         const moved = await h.call(printedMove(notice.message, "/customers"));
         expect(moved.status, JSON.stringify(moved)).toBe("saved");

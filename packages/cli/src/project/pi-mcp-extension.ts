@@ -23,6 +23,7 @@ import {
 } from "@karst/authoring-surface/final-authoring-surface";
 import { lazyJsonSchemaValidator } from "@karst/authoring-surface/lazy-json-schema-validator";
 import { DATA_READ_TOOLS_V1 } from "@karst/authoring-surface/data-tools-contract";
+import { isSourceDryRunV1 } from "@karst/authoring-surface/source-target-contract";
 import { SOURCE_MUTATION_STOPPED_V1 } from "@karst/authoring-surface/source-mutation-stopped";
 import {
   diagnosticGuideCodesV1,
@@ -297,6 +298,23 @@ export type PiBeforeAgentStartEvent = {
   | { readonly messageType: "custom"; readonly message: unknown }
 );
 
+interface PiEndedMessage {
+  readonly role: string;
+  readonly provider?: string;
+  readonly model?: string;
+  readonly stopReason?: string;
+  readonly errorMessage?: string;
+  readonly timestamp?: number;
+  readonly toolName?: string;
+  readonly toolCallId?: string;
+  readonly isError?: boolean;
+  readonly content?: unknown;
+  readonly details?: unknown;
+}
+
+const BATCH_WRITE_STOPPED =
+  "This call was not sent. Read the earlier write result before choosing the next call.";
+
 export interface PiMessageUpdateEvent {
   readonly type: "message_update";
   readonly assistantMessageEvent: {
@@ -523,22 +541,13 @@ export interface PiExtensionApi {
     event: "agent_start",
     handler: (event: unknown, context?: PiExtensionContext) => void | Promise<void>,
   ): void;
-  /** Pi persists `event.message` after its handlers; this extension never replaces it. */
+  /** Pi persists the replacement when a stopped batch overrides a local argument refusal. */
   on(
     event: "message_end",
     handler: (
-      event: {
-        readonly message: {
-          readonly role: string;
-          readonly provider?: string;
-          readonly model?: string;
-          readonly stopReason?: string;
-          readonly errorMessage?: string;
-          readonly timestamp?: number;
-        };
-      },
+      event: { readonly message: PiEndedMessage },
       context?: PiExtensionContext,
-    ) => void | Promise<void>,
+    ) => void | Promise<void | { readonly message: PiEndedMessage }>,
   ): void;
   on(
     event: "agent_settled",
@@ -580,12 +589,6 @@ export interface PiExtensionApi {
   on(event: "cache_warming_decision", handler: () => { readonly action: "warm" | "stop" }): void;
 }
 
-/**
- * An Anthropic Messages request without `eager_input_streaming` on its tools. Pi sets it on every
- * tool, and with it the API stops checking that a tool input is valid JSON: claude-haiku-5-5 sent
- * calls with one bracket too many, which reach a tool as `{}`. Without it the API checks each input
- * before streaming it, so the arguments arrive in larger pieces. Other payloads are returned as is.
- */
 /**
  * `messages` with Pi's own "Tool <name> not found" answer naming the group, for a granted grouped
  * tool called before `load_tools` loaded its group. Pi answers such a call before any extension hook
@@ -737,20 +740,66 @@ function modelTranscript(
   return withGroupNamedNotFound(timed?.messages ?? messages, groupOf) ?? timed;
 }
 
-export function withoutEagerToolInputStreaming(payload: unknown): unknown {
+/** Copy an Anthropic wire array only when a declaration inside it changes. */
+function mapAnthropicItems(items: unknown, rewrite: (item: unknown) => unknown): unknown {
+  if (!Array.isArray(items)) return items;
+  let changed: unknown[] | undefined;
+  for (const [index, item] of items.entries()) {
+    const next = rewrite(item);
+    if (next === item) continue;
+    changed ??= items.slice() as unknown[];
+    changed[index] = next;
+  }
+  return changed ?? items;
+}
+
+/** Apply per-tool streaming to Pi's initial roster and its later tool definitions. */
+export function anthropicToolInputStreaming(payload: unknown, bufferPreviews: boolean): unknown {
   if (payload === null || typeof payload !== "object") return payload;
-  const tools = (payload as { readonly tools?: unknown }).tools;
-  if (!Array.isArray(tools)) return payload;
-  const eager = (tool: unknown) =>
-    tool !== null && typeof tool === "object" && "eager_input_streaming" in tool;
-  if (!tools.some(eager)) return payload;
+  const request = payload as Record<string, unknown>;
+  function definition(value: unknown): unknown {
+    const tool = value as Record<string, unknown> | null | undefined;
+    if (tool?.eager_input_streaming === undefined) return value;
+    if (
+      !bufferPreviews &&
+      typeof tool.name === "string" &&
+      SOURCE_PREVIEW_TOOL_NAMES_V1.has(tool.name)
+    )
+      return value;
+    const { eager_input_streaming: _dropped, ...buffered } = tool;
+    return buffered;
+  }
+
+  const tools = mapAnthropicItems(request.tools, definition);
+  const messages = mapAnthropicItems(request.messages, (item) => {
+    const message = item as { role?: string; content?: unknown } | null;
+    if (message?.role !== "system") return item;
+    const content = mapAnthropicItems(message.content, (item) => {
+      const block = item as {
+        type?: string;
+        tool?: { type?: string; definition?: unknown };
+      } | null;
+      if (block?.type !== "tool_addition" || block.tool?.type !== "tool_definition") return item;
+      const next = definition(block.tool.definition);
+      return next === block.tool.definition
+        ? item
+        : { ...block, tool: { ...block.tool, definition: next } };
+    });
+    return content === message.content ? item : { ...message, content };
+  });
+  // Older routes offer only a request-wide switch, so they buffer every tool.
+  const legacyBeta = "fine-grained-tool-streaming-2025-05-14";
+  const betas =
+    Array.isArray(request.betas) && request.betas.includes(legacyBeta)
+      ? request.betas.filter((beta) => beta !== legacyBeta)
+      : request.betas;
+  if (tools === request.tools && messages === request.messages && betas === request.betas)
+    return payload;
   return {
-    ...payload,
-    tools: tools.map((tool: unknown) => {
-      if (!eager(tool)) return tool;
-      const { eager_input_streaming: _dropped, ...rest } = tool as Record<string, unknown>;
-      return rest;
-    }),
+    ...request,
+    ...(tools !== request.tools && { tools }),
+    ...(messages !== request.messages && { messages }),
+    ...(betas !== request.betas && { betas }),
   };
 }
 
@@ -2301,6 +2350,11 @@ export function createPiMcpExtension(
     const scriptCalls = new Set<string>();
     const isScriptCall = (toolCallId: string): boolean =>
       [...scriptCalls].some((id) => toolCallId.startsWith(`${id}/`));
+    // Pi emits each sequential tool result before preparing the next call in the reply.
+    let batchWriters: readonly string[] = [];
+    let batchStopped = false;
+    let dryRunCall: string | undefined;
+    let completedWrite: string | undefined;
     const stoppedGenerations = new Map<string, PiGenerationStop>();
     let generationDiagnostic:
       | {
@@ -2515,7 +2569,10 @@ export function createPiMcpExtension(
       const model = context?.model;
       let payload =
         model?.api === "anthropic-messages"
-          ? withoutEagerToolInputStreaming(event.payload)
+          ? anthropicToolInputStreaming(
+              event.payload,
+              process.env.KARST_PI_BUFFER_ANTHROPIC_TOOL_INPUT === "1",
+            )
           : event.payload;
       const signedIn =
         model?.provider === "anthropic" &&
@@ -2570,6 +2627,8 @@ export function createPiMcpExtension(
       const stopped = stoppedGenerations.get(event.toolCallId);
       if (stopped !== undefined)
         return Object.freeze({ block: true, reason: stopped.message, terminate: true });
+      if (batchStopped) return { block: true, reason: BATCH_WRITE_STOPPED };
+      if (isSourceDryRunV1(event.toolName, event.input)) dryRunCall = event.toolCallId;
       return undefined;
     });
 
@@ -2607,10 +2666,45 @@ export function createPiMcpExtension(
       // A retry or a queued follow-up starts another agent loop within the same run.
       runStartedAt ??= Date.now();
     });
-    pi.on("message_end", (event) => {
+    pi.on("message_end", async (event) => {
       const message = event.message;
       karstOutputCap.observe(message);
+      if (
+        sourceTargetSurface &&
+        message.role === "toolResult" &&
+        message.toolCallId !== undefined
+      ) {
+        const id = message.toolCallId;
+        // An invalid call can finish during Pi argument preparation, before tool_call or execute.
+        if (activePreviewCalls.delete(id)) await sendPreview(id, { phase: "settled" });
+        if (batchStopped) {
+          return {
+            message: {
+              ...message,
+              isError: true,
+              content: [{ type: "text", text: BATCH_WRITE_STOPPED }],
+              details: {},
+            },
+          };
+        }
+        if (
+          message.toolName !== undefined &&
+          batchWriters.includes(message.toolName) &&
+          id !== dryRunCall
+        ) {
+          batchStopped = id !== completedWrite || message.isError === true;
+        }
+      }
       if (message.role === "assistant") {
+        // load_tools can change the active roster while this reply runs. Pi dispatches
+        // against the roster it started with, including for tool-not-found results.
+        if (sourceTargetSurface)
+          batchWriters = pi
+            .getActiveTools()
+            .filter((name) => registeredTools.has(name) && isSourceTargetMutationV1(name, {}));
+        batchStopped = false;
+        dryRunCall = undefined;
+        completedWrite = undefined;
         const record = webSearchResponse?.record();
         webSearchResponse = undefined;
         // Pi resends no errored or aborted reply, so neither keeps a record.
@@ -2984,7 +3078,10 @@ export function createPiMcpExtension(
               label: spec.name,
               description: spec.description,
               parameters: modelToolParametersV1(parameters),
-              prepareArguments: (args: unknown) => piToolArguments(spec.name, parameters, args),
+              prepareArguments: (args: unknown) => {
+                if (batchStopped) throw new Error(BATCH_WRITE_STOPPED);
+                return piToolArguments(spec.name, parameters, args);
+              },
               ...(spec.outputSchema === undefined ? {} : { outputSchema: spec.outputSchema }),
               // `deferred`: callable from scripts, but declared to the model only once `load_tools` activates it.
               exposure: grouped.has(spec.name)
@@ -2993,8 +3090,11 @@ export function createPiMcpExtension(
                   ? ("direct" as const)
                   : ("model-only" as const),
               namespace: PI_TOOL_NAMESPACE,
-              // A bash write set is whole files from one observation: a parallel call would refuse draft-moved.
-              ...(spec.name === "bash" ? { executionMode: "sequential" as const } : {}),
+              // Pi orders the whole reply when any registered tool in it requests sequential execution.
+              ...((sourceTargetSurface && isSourceTargetMutationV1(spec.name, {})) ||
+              spec.name === "bash"
+                ? { executionMode: "sequential" as const }
+                : {}),
               ...generation,
               ...sourceRenderers,
               async execute(
@@ -3138,10 +3238,12 @@ export function createPiMcpExtension(
                     pending: targetRecovery,
                     result,
                   });
-                  if (settlement === "settled") {
+                  if (settlement === "settled" || settlement === "continue") {
                     if (recoveryRecordPath !== undefined)
                       await clearSourceTargetRecoveryV1(recoveryRecordPath);
                     targetRecovery = undefined;
+                    if (settlement === "continue" && runMutationStop === undefined)
+                      completedWrite = toolCallId;
                   } else if (settlement === "unsettled") {
                     throw refusal(
                       "tool-call-failed",

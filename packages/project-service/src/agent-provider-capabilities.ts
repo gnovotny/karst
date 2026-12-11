@@ -297,7 +297,11 @@ export function providerEnvironmentAllowance(
 ): ProviderEnvironmentAllowance {
   const provider = harness === "claude" ? CLAUDE_PROVIDER_ENVIRONMENT : PI_PROVIDER_ENVIRONMENT;
   return Object.freeze({
-    names: Object.freeze([...PROVIDER_BASE_ENVIRONMENT.names, ...provider.names]),
+    names: Object.freeze([
+      ...PROVIDER_BASE_ENVIRONMENT.names,
+      ...provider.names,
+      ...(harness === "pi" ? ["KARST_PI_BUFFER_ANTHROPIC_TOOL_INPUT"] : []),
+    ]),
     prefixes: Object.freeze([...PROVIDER_BASE_ENVIRONMENT.prefixes, ...provider.prefixes]),
   });
 }

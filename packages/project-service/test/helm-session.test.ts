@@ -3799,7 +3799,7 @@ describe("HelmSession automatic continuation", () => {
           "Saved. / still shows the starter's empty page (src/routes/index.tsx), and this write added a page at /volunteers.",
           "The request contains the path /volunteers, so /volunteers keeps its URL.",
           'Send source_edit {"files":[{"kind":"write","path":"src/routes/index.tsx","source":"export default function Home() {\\n  return <main>…</main>;\\n}\\n"}]}, with what the request\'s home page shows in place of … and a link to each other page it needs, such as <a href="/volunteers">…</a>.',
-          'Check: the status is "saved", app_observe on / shows what you put there, and / links to the other pages the request needs.',
+          'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows what you put there. Check that / links to the other pages the request needs.',
         ]);
         expect(sent!.content).not.toContain("assembly.update");
       },
@@ -3898,7 +3898,7 @@ describe("HelmSession automatic continuation", () => {
         "Automatic continuation; the person did not write this message. Your last turn ended with the working draft not saved, so / still shows the starter's empty page. The draft holds your edits to src/components/app-shell.tsx, src/routes/authors/[slug].tsx, src/routes/index.tsx, src/routes/newsletter.ts, src/routes/stories/[id].tsx and src/routes/stories/index.tsx.",
         "Keep this draft: its src/routes/index.tsx is already your home page. discard_draft would delete every file above.",
         "Fix what the diagnostics of your last drafted result name, with source_edit replacements: each edit checks the whole draft again, and the first that passes saves it. With nothing left to fix, call accept_draft.",
-        'Check: the status is "saved", and app_observe on / shows your home page.',
+        'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows your home page.',
       ]);
       expect(sent!.content).not.toContain(note.message);
     });

@@ -285,6 +285,36 @@ describe("turn reading", () => {
     ).toEqual(eligible);
   });
 
+  test("an invalid app observation followed by a successful retry leaves a saved turn eligible", () => {
+    const invalid = tool("app_observe", {
+      args: { route: "/" },
+      result: mcp("app_observe", {
+        outcome: "refused",
+        diagnostics: [
+          {
+            code: "KST_SOURCE_REQUEST_INVALID",
+            fault: "user",
+            message: "app_observe argument intent is required",
+            repair: {
+              id: "fix-source-request",
+              params: { reason: "request-shape", field: "intent" },
+            },
+          },
+        ],
+      }),
+    });
+    const observed = tool("app_observe", {
+      args: { route: "/", intent: "Check the home page" },
+      result: mcp("app_observe", { outcome: "ok", ended: "completed", page: { route: "/" } }),
+    });
+    expect(
+      read([
+        user("Build a pond site"),
+        assistant([edit("source_edit", "saved"), invalid, observed, reply]),
+      ]),
+    ).toEqual(eligible);
+  });
+
   test("a refusal followed by a save of its path is eligible", () => {
     expect(
       read([

@@ -75,7 +75,7 @@ export async function clearSourceTargetRecoveryV1(path: string): Promise<void> {
 
 /** The refusal of a target mutation while a recovery record is pending. */
 export const PENDING_SOURCE_RECOVERY_REFUSAL =
-  "An earlier write is unsettled, so writes wait. Next: call recover_write with no arguments, then send this call again.";
+  "This write was not sent. An earlier write is unsettled. Wait for its result if it is still running. If its result is missing or uncertain, call recover_write with no arguments. Read the earlier result, then resend this call if it still applies.";
 
 const TARGET_MUTATION_TOOLS: ReadonlySet<string> = new Set([
   "apply_patch",
@@ -127,6 +127,7 @@ export function recoverWriteArgumentsV1(
 /**
  * How a successful (`isError` absent) target-mutation or `recover_write` result bears on the
  * pending record:
+ * - `continue`: a successful write (or bash run without an edit) permits the next batched call.
  * - `settled`: clear it. A terminal status, an early coded refusal, a `ran` bash without an edit,
  *   `recovered` with a terminal result, or `unknown-invocation` for the pending target.
  * - `unsettled`: a target mutation whose result establishes no known outcome; keep the record and
@@ -138,7 +139,7 @@ export function sourceTargetSettlementV1(input: {
   readonly targetMutation: boolean;
   readonly pending: SourceTargetRecoveryV1 | undefined;
   readonly result: { readonly content: readonly unknown[]; readonly structuredContent?: unknown };
-}): "settled" | "unsettled" | "pending" {
+}): "continue" | "settled" | "unsettled" | "pending" {
   const { toolName, targetMutation, pending, result } = input;
   const text = (
     result.content.find(
@@ -215,6 +216,11 @@ export function sourceTargetSettlementV1(input: {
       /* A malformed absence cannot release the pending identity. */
     }
   }
+  if (
+    targetMutation &&
+    (ranWithoutEdit || status === "saved" || status === "unchanged" || status === "discarded")
+  )
+    return "continue";
   if (absent || (terminal && (toolName !== "recover_write" || value?.outcome === "recovered")))
     return "settled";
   if (targetMutation && status !== "uncertain" && value?.outcome !== "refused") return "unsettled";

@@ -961,7 +961,7 @@ describe("the note on write results", () => {
     expect(notice!.message.split("\n")).toEqual([
       "Saved. This save removed the page at /, so / now shows no page: the app answers it with its not-found page.",
       'Create a route for / with application_write {"kind":"route.create","path":"/","component":{"kind":"component","path":"<page module>","name":"<component>"}} whose component shows what the request\'s home page shows and links the other pages it needs.',
-      'Check: the status is "saved", app_observe on / shows the page you placed there, and / links to the other pages the request needs.',
+      'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows the page you placed there. Check that / links to the other pages the request needs.',
     ]);
   });
 });

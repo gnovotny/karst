@@ -58,6 +58,7 @@ describe("Helm Pi configuration", () => {
       noProviderCredentialSource(projectRoot, {
         ...env,
         PI_CACHE_RETENTION: "long",
+        KARST_PI_BUFFER_ANTHROPIC_TOOL_INPUT: "1",
         TZ: "UTC",
         OPENAI_API_KEY: "",
       }),

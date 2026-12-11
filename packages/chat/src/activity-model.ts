@@ -1441,6 +1441,8 @@ function appDecoder(part: HelmToolCall): RowFacts | null {
   if (row === null) return null;
   if (row.outcome === "refused") {
     const [diagnostic] = diagnosticsOf(row);
+    if (diagnostic?.code === "KST_SOURCE_REQUEST_INVALID")
+      return refusedFacts("Could not use the app", row);
     const reason = record(record(diagnostic?.repair)?.params)?.reason;
     if (diagnostic?.code !== "KST_APP_OBSERVATION_UNAVAILABLE" || !keyOf(APP_REFUSAL_WORDS, reason))
       return null;

@@ -12,7 +12,7 @@ The program preset restricted to its own program: no project target, no attachme
 - Policy: `program`, role `program`, bound program `sales-dashboard`
 - Protocols: `bash`, `patch`, `source-edit`
 - Project facts: none
-- Prompt: 18528 bytes, `sha256:18e57e83e968701226441ed359db3a29031f579a71bf85a6a9fd4c49462eb489` (the name of its `.karst/logs/agent-prompts/` file)
+- Prompt: 18789 bytes, `sha256:85542252095d7c226d6357a57b72c360f1e2671316b4c0663b3e0ed22571526b` (the name of its `.karst/logs/agent-prompts/` file)
 - Tools (25, descriptions and input schemas in [tools.md](../../tools.md); a deferred tool shows its group): [`accept_draft`](../../tools.md#accept_draft), [`app_act`](../../tools.md#app_act), [`app_observe`](../../tools.md#app_observe), [`application_write`](../../tools.md#application_write), [`apply_patch`](../../tools.md#apply_patch), [`ask_questions`](../../tools.md#ask_questions), [`assembly_list`](../../tools.md#assembly_list) (`template-instances`), [`assembly_read`](../../tools.md#assembly_read) (`template-instances`), [`await_program`](../../tools.md#await_program), [`bash`](../../tools.md#bash), [`discard_draft`](../../tools.md#discard_draft), [`explain_diagnostic`](../../tools.md#explain_diagnostic), [`get_guidance`](../../tools.md#get_guidance), [`read_page_context`](../../tools.md#read_page_context), [`read_programs`](../../tools.md#read_programs), [`recover_write`](../../tools.md#recover_write), [`set_program_profile`](../../tools.md#set_program_profile) (`programs-admin`), [`source_edit`](../../tools.md#source_edit), [`source_list`](../../tools.md#source_list), [`source_read`](../../tools.md#source_read), [`source_search`](../../tools.md#source_search), [`template_instance_list`](../../tools.md#template_instance_list) (`template-instances`), [`template_instance_read`](../../tools.md#template_instance_read) (`template-instances`), [`template_read`](../../tools.md#template_read), [`template_search`](../../tools.md#template_search)
 - Declared: 21 tools with [`load_tools`](../../tools.md#load_tools), 47347 bytes; deferred until `load_tools` loads their group: 5 tools in 2 groups, 2175 bytes (measured as [tools.md](../../tools.md) says)
 
@@ -42,7 +42,7 @@ The program preset restricted to its own program: no project target, no attachme
 | `guidance:server-operations` | 249 |
 | `guidance:data` | 305 |
 | `outcomes:targets` | 546 |
-| `outcomes:statuses` | 1458 |
+| `outcomes:statuses` | 1719 |
 | `outcomes:structure` | 211 |
 | `outcomes:diagnostics` | 475 |
 | `protocols:bash` | 1340 |
@@ -204,6 +204,8 @@ A write result's status says what happened:
 - discarded: this conversation's pending source is gone.
 
 Repair from observed source plus confirmed exact edits.
+
+When a task needs multiple edits, send one write call at a time, including application_write and source-editing tools. Wait for its result. If it saved or was unchanged, continue with the next edit. Otherwise, follow the result’s guidance before continuing.
 
 A competing save invalidates an older draft; it stays until you merge or discard it, and a retry first rereads current source. A missing or uncertain result may have committed: call recover_write before any retry; when it reports unknown-invocation, read the draft to learn whether the edit landed.
 

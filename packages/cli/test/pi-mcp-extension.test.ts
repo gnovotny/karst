@@ -2226,6 +2226,42 @@ describe("bash as a standard source-target mutation", () => {
       inputSchema: { type: "object", properties: {}, additionalProperties: true },
     },
   ]);
+  it("resends a blocked source edit after the in-flight application write settles", async () => {
+    await withRecoveryPath(async (recordPath) => {
+      const started = deferred<void>();
+      const firstResult = deferred<PiMcpBridgeCallResult>();
+      const saved = resultOf({ revision: 1, status: "saved" });
+      const calls: string[] = [];
+      const pi = await start(
+        orderedTools(sourceTargetToolSpecsV1({ protocols: ["source-edit"] })),
+        async ({ name }) => {
+          calls.push(name);
+          if (name === "application_write") {
+            started.resolve();
+            return firstResult.promise;
+          }
+          return saved;
+        },
+        recordPath,
+      );
+      const first = pi.tools
+        .get("application_write")!
+        .execute("first", { operations: [] }, undefined);
+      const edit = (id: string) =>
+        pi.tools.get("source_edit")!.execute(id, { files: [] }, undefined);
+      await started.promise;
+      try {
+        await expect(edit("blocked")).rejects.toThrow("Wait for its result if it is still running");
+        expect(calls).toEqual(["application_write"]);
+      } finally {
+        firstResult.resolve(saved);
+        await first;
+      }
+      await expect(edit("resent")).resolves.toMatchObject(saved);
+      expect(calls).toEqual(["application_write", "source_edit"]);
+    });
+  });
+
   it("a call the MCP client throws on says what to do next by tool: resend a read, recover a held write, re-read before resending any other", async () => {
     await withRecoveryPath(async (recordPath) => {
       const pi = await start(
@@ -2313,7 +2349,7 @@ describe("bash as a standard source-target mutation", () => {
       await expect(
         pi.tools.get("bash")!.execute("next", { script: "sed -i s/b/c/ src/app.tsx" }, undefined),
       ).rejects.toThrow(
-        "An earlier write is unsettled, so writes wait. Next: call recover_write with no arguments, then send this call again.",
+        "This write was not sent. An earlier write is unsettled. Wait for its result if it is still running. If its result is missing or uncertain, call recover_write with no arguments. Read the earlier result, then resend this call if it still applies.",
       );
       expect(await stopped("recover_write", {})).toBe(
         "recover_write was stopped before it finished. Next: call recover_write again with no arguments; writes wait until it answers.",

@@ -25,9 +25,9 @@ const write = (link: string) =>
   'send source_edit {"files":[{"kind":"write","path":"src/routes/index.tsx","source":"export default function Home() {\\n  return <main>…</main>;\\n}\\n"}]}, ' +
   `with what the request's home page shows in place of … and a link to each other page it needs, such as <a href="${link}">…</a>`;
 const CHECK =
-  'Check: the status is "saved", app_observe on / shows the page you placed there, and / links to the other pages the request needs.';
+  'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows the page you placed there. Check that / links to the other pages the request needs.';
 const MOVED_CHECK =
-  'Check: the status is "saved", app_observe on / shows the moved list or what you wrote there, and every other page the request needs is reachable by links starting at /.';
+  'Check that the status is "saved". Call app_observe with {"intent":"Check the home page","route":"/"} and confirm it shows the moved list or what you wrote there. Check that links starting at / reach every other page the request needs.';
 
 describe("KST_HOME_PAGE_REMOVED message", () => {
   it("leads with the move of the page that shows the home page's records and says it ends the page's old URL", () => {
